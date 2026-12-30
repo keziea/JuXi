@@ -1,0 +1,63 @@
+{
+  "name": "juxi-grammar",
+  "version": "1.1.0",
+  "private": true,
+  "description": "句析 · 英语语法句练工作台（Windows 桌面版）",
+  "main": "electron/main.cjs",
+  "author": "JuXi",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on tcp:127.0.0.1:5173 && electron . --dev\"",
+    "build:renderer": "vite build",
+    "start": "electron .",
+    "build": "npm run build:renderer && electron-builder --win --x64 --dir",
+    "dist": "npm run build:renderer && electron-builder --win --x64",
+    "dist:local": "npm run build:renderer && electron-builder --win --x64 -c.electronDist=node_modules/electron/dist",
+    "check:data": "node scripts/check-data.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "smoke:packaged": "node scripts/smoke-packaged.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.2.0",
+    "electron": "^33.4.11",
+    "electron-builder": "^26.0.12",
+    "playwright-core": "^1.54.2",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.5",
+    "wait-on": "^8.0.4"
+  },
+  "build": {
+    "appId": "com.juxi.grammar",
+    "productName": "句析",
+    "compression": "maximum",
+    "electronLanguages": ["zh-CN", "en-US"],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "JuXi-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "句析",
+      "unicode": true
+    }
+  }
+}

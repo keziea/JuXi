@@ -1,0 +1,141 @@
+export type Role = 'subj' | 'verb' | 'obj' | 'pred' | 'attr' | 'adv' | 'comp' | 'conn' | 'excl';
+
+export interface Chunk {
+  /** 原文片段（与英文原句按空格拼接后一致） */
+  t: string;
+  /** 句子成分 */
+  r: Role;
+  /** 中文释义 / 作用说明 */
+  g: string;
+}
+
+export interface Sentence {
+  id: string;
+  en: string;
+  zh: string;
+  chunks: Chunk[];
+  /** 本句语法点提示 */
+  tip: string;
+}
+
+export interface GuideCard {
+  h: string;
+  b: string;
+}
+
+export interface Unit {
+  id: string;
+  pack: string;
+  level: string;
+  title: string;
+  subtitle: string;
+  pattern: string;
+  guide: GuideCard[];
+  sentences: Sentence[];
+  /** 用户导入的课程会带 auto 标记 */
+  auto?: boolean;
+  /** 所属书籍 id（书籍导入时写入） */
+  bookId?: string;
+  /** 在书中的单元序号（从 1 开始） */
+  ord?: number;
+}
+
+export interface BookMeta {
+  id: string;
+  title: string;
+  createdAt: number;
+}
+
+export interface Settings {
+  theme: 'mist' | 'ink' | 'parchment';
+  fontSize: number;
+  rate: number;
+  engine: 'sys' | 'youdao';
+  accent: 'US' | 'UK';
+  fx: 'full' | 'lite' | 'off';
+  dailyGoal: number;
+  autoSpeak: boolean;
+}
+
+export interface SenProg {
+  lv: number;
+  due: number;
+  best: string;
+  reps: number;
+  wrong: number;
+  lastAt: number;
+}
+
+export interface LessonProg {
+  best: string;
+  done: boolean;
+  lastAt: number;
+  sessions: number;
+}
+
+export interface DayStat {
+  xp: number;
+  sentences: number;
+  steps: number;
+  correct: number;
+  total: number;
+  ms: number;
+}
+
+export interface WordNote {
+  word: string;
+  phonetic: string;
+  def: string;
+  at: number;
+}
+
+export interface State {
+  settings: Settings;
+  progress: Record<string, SenProg>;
+  lessons: Record<string, LessonProg>;
+  stats: {
+    daily: Record<string, DayStat>;
+    xp: number;
+    streak: number;
+    lastDay: string;
+  };
+  imported: Unit[];
+  books: BookMeta[];
+  words: Record<string, WordNote>;
+  notes: Record<string, string>;
+}
+
+export type SessionMode = 'mix' | 'recall' | 'dictation' | 'en2zh' | 'all' | 'review';
+
+export interface Route {
+  page: 'dashboard' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
+  unitId?: string;
+  /** book 详情页用：书 id 也放在 unitId 里 */
+  mode?: SessionMode;
+  nonce?: number;
+  /** 长单元分段练习：从第几句开始（0 起） */
+  offset?: number;
+}
+
+export interface Step {
+  key: string;
+  sentenceId: string;
+  unitId: string;
+  type: 'guess' | 'chunk' | 'cloze' | 'recall' | 'dictation' | 'en2zh';
+  /** 题面与判定所需的附加数据 */
+  data: any;
+}
+
+export const ROLE_ORDER: Role[] = ['subj', 'verb', 'obj', 'pred', 'attr', 'adv', 'comp', 'conn', 'excl'];
+
+export const ROLE_META: Record<Role, { zh: string; en: string; hint: string }> = {
+  subj: { zh: '主语', en: 'Subject', hint: '动作的发出者，或被陈述的对象' },
+  verb: { zh: '谓语', en: 'Verb', hint: '说明主语的动作或状态；助动词也归在这里' },
+  obj: { zh: '宾语', en: 'Object', hint: '动作的承受者，回答“做什么 / 谁”' },
+  pred: { zh: '表语', en: 'Predicative', hint: '跟在系动词后，说明主语是谁、怎么样' },
+  attr: { zh: '定语', en: 'Attributive', hint: '修饰名词，回答“哪一个 / 什么样的”' },
+  adv: { zh: '状语', en: 'Adverbial', hint: '修饰动词或整句：时间、地点、方式、原因、目的等' },
+  comp: { zh: '补语', en: 'Complement', hint: '补充说明宾语或主语的状态' },
+  conn: { zh: '连词/引导词', en: 'Connective', hint: '连词、从句引导词、关系词' },
+  excl: { zh: '独立成分', en: 'Exclamation', hint: '感叹词或独立于句子主干的插入语' }
+};

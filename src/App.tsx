@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Route } from './types';
+import { StoreProvider } from './state/store';
+import TitleBar from './components/TitleBar';
+import Sidebar from './components/Sidebar';
+import Dashboard from './pages/Dashboard';
+import Courses from './pages/Courses';
+import BooksPage from './pages/BooksPage';
+import BookPage from './pages/BookPage';
+import UnitPage from './pages/UnitPage';
+import Learn from './pages/Learn';
+import Review from './pages/Review';
+import Library from './pages/Library';
+import Phonetics from './pages/Phonetics';
+import Resources from './pages/Resources';
+import ImportPage from './pages/ImportPage';
+import WordsPage from './pages/WordsPage';
+import StatsPage from './pages/StatsPage';
+import SettingsPage from './pages/SettingsPage';
+
+function Shell() {
+  const [route, setRoute] = useState<Route>({ page: 'dashboard' });
+  const [stack, setStack] = useState<Route[]>([]);
+
+  const nav = useCallback((r: Route) => {
+    setStack((s) => [...s, route]);
+    setRoute(r);
+    requestAnimationFrame(() => {
+      document.querySelector('.content')?.scrollTo({ top: 0 });
+    });
+  }, [route]);
+
+  const back = useCallback(() => {
+    setStack((s) => {
+      if (!s.length) {
+        setRoute({ page: 'dashboard' });
+        return s;
+      }
+      setRoute(s[s.length - 1]);
+      return s.slice(0, -1);
+    });
+  }, []);
+
+  // Alt + 左方向键 = 返回
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === 'ArrowLeft') back();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [back]);
+
+  let page: React.ReactNode = null;
+  const props = { nav, back, route };
+  switch (route.page) {
+    case 'dashboard': page = <Dashboard {...props} />; break;
+    case 'courses': page = <Courses {...props} />; break;
+    case 'books': page = <BooksPage {...props} />; break;
+    case 'book': page = <BookPage {...props} />; break;
+    case 'unit': page = <UnitPage {...props} />; break;
+    case 'learn': page = <Learn key={route.nonce || 0} {...props} />; break;
+    case 'review': page = <Review {...props} />; break;
+    case 'library': page = <Library nav={nav} />; break;
+    case 'phonetics': page = <Phonetics />; break;
+    case 'resources': page = <Resources />; break;
+    case 'import': page = <ImportPage {...props} />; break;
+    case 'words': page = <WordsPage {...props} />; break;
+    case 'stats': page = <StatsPage {...props} />; break;
+    case 'settings': page = <SettingsPage {...props} />; break;
+    default: page = <Dashboard {...props} />;
+  }
+
+  return (
+    <div className="app">
+      <TitleBar />
+      <div className="body">
+        <Sidebar route={route} nav={nav} />
+        <main className="content">
+          <div className="page-key" key={route.page + (route.unitId || '') + (route.nonce || 0) + (route.offset || 0)}>
+            {page}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <Shell />
+    </StoreProvider>
+  );
+}

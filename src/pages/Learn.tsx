@@ -1,0 +1,369 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PageProps } from '../nav';
+import { Route, Step, Unit } from '../types';
+import { BUILTIN_UNITS, findUnit } from '../data/curriculum';
+import { buildReviewSteps, buildSession, indexSentences, PlayMode } from '../lib/exercises';
+import { rankOf, RANK_DESC } from '../lib/check';
+import { completeSentence, markLesson, recordStep, useStore } from '../state/store';
+import { useSay } from '../lib/useSay';
+import { ChunkSentence, WordAnchor } from '../components/SentenceView';
+import AnalysisCard from '../components/AnalysisCard';
+import WordPopover from '../components/WordPopover';
+import { Icon, RankBadge, Ring } from '../components/ui';
+import {
+  ChunkExercise,
+  ClozeExercise,
+  DictationExercise,
+  DoneInfo,
+  GuessExercise,
+  RecallExercise,
+  TYPE_LABEL,
+  TYPE_TIP
+} from '../components/Exercises';
+import TransExercise from '../components/TransExercise';
+
+const MODE_NAME: Record<string, string> = {
+  mix: '综合闯关',
+  recall: '中译英默写',
+  dictation: '听写训练',
+  en2zh: '英译中回译',
+  all: '混合挑战',
+  review: '间隔复习'
+};
+
+/** 书籍 / 导入的长单元：每次最多练 10 句，学完自动接下一段 */
+const SLICE_SIZE = 10;
+
+function sliceUnit(u: Unit, offset: number): Unit {
+  if (!u.auto || u.sentences.length <= SLICE_SIZE) return u;
+  return { ...u, sentences: u.sentences.slice(offset, offset + SLICE_SIZE) };
+}
+
+function playModeOf(m?: string): PlayMode {
+  if (m === 'recall' || m === 'dictation' || m === 'en2zh' || m === 'all') return m;
+  return 'mix';
+}
+
+export default function Learn({ route, nav, back }: PageProps) {
+  const { state, update } = useStore();
+  const say = useSay();
+  const units = useMemo(() => [...BUILTIN_UNITS, ...state.imported], []);
+
+  const [steps] = useState<Step[]>(() => {
+    if (route.mode === 'review') return buildReviewSteps(units, state.progress, 10, route.unitId);
+    const u = findUnit(units, route.unitId);
+    if (!u) return [];
+    return buildSession(sliceUnit(u, route.offset || 0), playModeOf(route.mode));
+  });
+  const map = useMemo(() => indexSentences(units), [units]);
+
+  const [idx, setIdx] = useState(0);
+  const [phase, setPhase] = useState<'work' | 'done'>('work');
+  const [lastInfo, setLastInfo] = useState<DoneInfo>({ success: true, hints: 0 });
+  const [rankNow, setRankNow] = useState<string | undefined>(undefined);
+  const [finished, setFinished] = useState(false);
+  const [xpGained, setXpGained] = useState(0);
+  const [pop, setPop] = useState<WordAnchor | null>(null);
+  const [sumRank, setSumRank] = useState('A');
+
+  const sessRef = useRef<Record<string, { wrong: number; hints: number; fail: boolean; start: number }>>({});
+  const ranksRef = useRef<Record<string, string>>({});
+  const stepStartRef = useRef(Date.now());
+  const sessionStartRef = useRef(Date.now());
+  const okRef = useRef(0);
+  const totalRef = useRef(0);
+
+  const step = steps[idx];
+  const found = step ? map.get(step.sentenceId) : undefined;
+  const sentence = found?.sentence;
+  const unit = found?.unit;
+
+  /* ------------------------------- 完成一步 ------------------------------- */
+  const handleDone = useCallback(
+    (info: DoneInfo) => {
+      if (phase !== 'work' || !sentence) return;
+      const ms = Date.now() - stepStartRef.current;
+      const rec = (sessRef.current[sentence.id] ||= { wrong: 0, hints: 0, fail: false, start: Date.now() });
+      if (!info.success) {
+        rec.wrong += 1;
+        rec.fail = true;
+      }
+      rec.hints += info.hints || 0;
+      totalRef.current += 1;
+      if (info.success) okRef.current += 1;
+
+      const xp = info.success ? Math.max(2, 10 - Math.min(6, (info.hints || 0) * 3)) : 2;
+      update((d) => recordStep(d, info.success, ms, xp));
+      setXpGained((g) => g + xp);
+
+      const isLastOfSentence = idx === steps.length - 1 || steps[idx + 1].sentenceId !== step.sentenceId;
+      if (isLastOfSentence) {
+        const totalMs = Date.now() - rec.start;
+        const score = Math.max(0, 100 - rec.wrong * 10 - rec.hints * 5 - Math.max(0, totalMs / 1000 - 50) * 0.4);
+        const rk = rankOf(score);
+        ranksRef.current[sentence.id] = rk;
+        setRankNow(rk);
+        const ok = !rec.fail;
+        update((d) => completeSentence(d, sentence.id, ok, rk));
+      } else {
+        setRankNow(undefined);
+      }
+      setLastInfo({ success: info.success, hints: info.hints || 0 });
+      setPhase('done');
+    },
+    [phase, sentence, idx, steps, step, update]
+  );
+
+  /* ------------------------------- 下一步 ------------------------------- */
+  const next = () => {
+    if (idx + 1 >= steps.length) {
+      const uid = step?.unitId;
+      if (route.mode !== 'review' && uid) {
+        const acc = totalRef.current ? okRef.current / totalRef.current : 1;
+        const rk = rankOf(Math.round(acc * 100));
+        setSumRank(rk);
+        const full = findUnit(units, uid);
+        update((d) => {
+          // 长单元分段练：只有整本单元每一句都学过，才算“已通关”
+          const allDone = full ? full.sentences.every((s) => !!d.progress[s.id]) : true;
+          markLesson(d, uid, rk, allDone);
+        });
+      }
+      setPhase('work');
+      setFinished(true);
+      requestAnimationFrame(() => document.querySelector('.content')?.scrollTo({ top: 0 }));
+      return;
+    }
+    window.scrollTo({ top: 0 });
+    document.querySelector('.content')?.scrollTo({ top: 0 });
+    setIdx(idx + 1);
+    setPhase('work');
+    setRankNow(undefined);
+    stepStartRef.current = Date.now();
+  };
+
+  /* --------------------------- 自动朗读 + 快捷键 --------------------------- */
+  useEffect(() => {
+    if (finished || !sentence) return;
+    if (phase === 'done') {
+      if (state.settings.autoSpeak) say(sentence.en);
+    } else if ((step.type === 'chunk' || step.type === 'en2zh') && state.settings.autoSpeak) {
+      say(sentence.en);
+    }
+  }, [idx, phase, finished]);
+
+  useEffect(() => {
+    if (phase !== 'done' || finished) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const tag = (e.target as HTMLElement)?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        e.preventDefault();
+        next();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, finished, idx]);
+
+  /* ------------------------------- 空状态 ------------------------------- */
+  if (!steps.length || !sentence || !unit) {
+    return (
+      <div className="page">
+        <div className="empty card">
+          <div className="empty-ico"><Icon name={route.mode === 'review' ? 'check' : 'book'} size={30} /></div>
+          <h3>{route.mode === 'review' ? '暂时没有到期的复习句子' : '没有找到这讲课程'}</h3>
+          <p>{route.mode === 'review' ? '学完新课之后，句子会按记忆曲线在合适的时间回来找你。' : '可能课程已被删除，回到课程列表重新选择。'}</p>
+          <div className="row gap">
+            <button className="btn primary" onClick={() => nav({ page: 'courses' })}>去课程列表</button>
+            <button className="btn soft" onClick={back}>返回</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ------------------------------- 结算页 ------------------------------- */
+  if (finished) {
+    const acc = totalRef.current ? Math.round((okRef.current / totalRef.current) * 100) : 100;
+    const elapsed = Math.round((Date.now() - sessionStartRef.current) / 1000);
+    const sentList = Array.from(new Set(steps.map((s) => s.sentenceId)));
+    const allUnits = units;
+    const nextUnit = route.mode !== 'review' && unit ? allUnits[allUnits.findIndex((u) => u.id === unit.id) + 1] : undefined;
+    const curOffset = route.offset || 0;
+    const hasMore = route.mode !== 'review' && !!unit?.auto && curOffset + SLICE_SIZE < (unit?.sentences.length || 0);
+    const nextOff = curOffset + SLICE_SIZE;
+    const endOff = Math.min(unit?.sentences.length || 0, nextOff + SLICE_SIZE);
+    return (
+      <div className="page learn-page">
+        <div className="summary card">
+          <div className="sum-hero">
+            <Ring value={acc / 100} size={132} stroke={11} track="var(--line)" color="var(--brand)">
+              <div className="sum-ring-num">
+                <b>{acc}%</b>
+                <span>正确率</span>
+              </div>
+            </Ring>
+            <div className="sum-text">
+              <div className="sum-kicker">{MODE_NAME[route.mode || 'mix']} · 完成</div>
+              <h1>{route.mode === 'review' ? '复习完成，记忆又牢了一点' : `《${unit.title}》练完了`}</h1>
+              <p>{route.mode === 'review' ? '到期句子已经重新排进复习计划。' : `本讲评级 ${sumRank} —— ${RANK_DESC[sumRank] || ''}`}</p>
+              <div className="sum-stats">
+                <div><b>{sentList.length}</b><span>句子</span></div>
+                <div><b>{totalRef.current}</b><span>步骤</span></div>
+                <div><b>+{xpGained}</b><span>XP</span></div>
+                <div><b>{elapsed < 60 ? `${elapsed}s` : `${Math.round(elapsed / 60)}min`}</b><span>用时</span></div>
+              </div>
+            </div>
+            <div className="sum-rank">
+              <RankBadge rank={sumRank} size="lg" />
+            </div>
+          </div>
+
+          <div className="sum-list">
+            <h3>本讲句子一览</h3>
+            {sentList.map((id, i) => {
+              const f = map.get(id);
+              if (!f) return null;
+              return (
+                <div className="sum-row" key={id}>
+                  <span className="sum-idx">{String(i + 1).padStart(2, '0')}</span>
+                  <div className="sum-sent">
+                    <div className="sum-en">{f.sentence.en}</div>
+                    <div className="sum-zh">{f.sentence.zh}</div>
+                  </div>
+                  <button className="icon-btn" onClick={() => say(f.sentence.en)} title="朗读"><Icon name="volume" size={18} /></button>
+                  <RankBadge rank={ranksRef.current[id]} size="sm" />
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="sum-actions">
+            {hasMore ? (
+              <button className="btn primary lg" onClick={() => nav({ page: 'learn', unitId: route.unitId, mode: route.mode, offset: nextOff, nonce: Date.now() })}>
+                继续下一段（第 {nextOff + 1}–{endOff} 句） <Icon name="right" size={18} />
+              </button>
+            ) : (
+              <button className="btn primary lg" onClick={() => nav({ page: 'learn', unitId: route.unitId, mode: route.mode, offset: curOffset, nonce: Date.now() })}>
+                <Icon name="refresh" size={18} /> 再练一遍
+              </button>
+            )}
+            {hasMore && (
+              <button className="btn soft lg" onClick={() => nav({ page: 'learn', unitId: route.unitId, mode: route.mode, offset: curOffset, nonce: Date.now() })}>
+                <Icon name="refresh" size={18} /> 再练这一段
+              </button>
+            )}
+            {nextUnit && route.mode !== 'review' && !hasMore && (
+              <button className="btn soft lg" onClick={() => nav({ page: 'unit', unitId: nextUnit.id })}>
+                下一讲：{nextUnit.title} <Icon name="right" size={18} />
+              </button>
+            )}
+            <button className="btn soft lg" onClick={() => nav({ page: route.mode === 'review' ? 'dashboard' : 'courses' })}>
+              返回{route.mode === 'review' ? '首页' : '课程列表'}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /* ------------------------------- 练习页 ------------------------------- */
+  const pct = idx / steps.length;
+  const isLastStep = idx === steps.length - 1;
+  const nextIsNewSentence = idx + 1 < steps.length && steps[idx + 1].sentenceId !== step.sentenceId;
+
+  return (
+    <div className="page learn-page">
+      <div className="learn-top">
+        <button className="icon-btn big" onClick={back} title="退出练习">
+          <Icon name="left" size={20} />
+        </button>
+        <div className="learn-head">
+          <div className="learn-title">{unit.title}</div>
+          <div className="learn-sub">{MODE_NAME[route.mode || 'mix']} · 第 {idx + 1} / {steps.length} 步</div>
+        </div>
+        <div className="learn-xp">+{xpGained} XP</div>
+      </div>
+      <div className="learn-progress">
+        <div className="lp-fill" style={{ width: `${Math.max(2, pct * 100)}%` }} />
+      </div>
+
+      <div className="stage" key={step.key}>
+        {phase === 'work' && (
+          <div className="stage-card card fade-up">
+            <div className="stage-meta">
+              <span className="type-chip">
+                <Icon name={step.type === 'dictation' ? 'volume' : step.type === 'guess' ? 'target' : step.type === 'chunk' ? 'magic' : 'book'} size={15} />
+                {TYPE_LABEL[step.type]}
+              </span>
+              <span className="stage-tip">{TYPE_TIP[step.type]}</span>
+            </div>
+
+            <div className="prompt-zone">
+              {step.type === 'guess' && (
+                <>
+                  <ChunkSentence sentence={sentence} dimOthers focusIdx={step.data.chunkIdx} />
+                  <p className="prompt-zh small">{sentence.zh}</p>
+                </>
+              )}
+              {step.type === 'chunk' && (
+                <>
+                  {sentence.zh ? <p className="prompt-zh">{sentence.zh}</p> : <p className="prompt-zh small">听发音，把语块拼成完整的英文句子。</p>}
+                </>
+              )}
+              {step.type === 'cloze' && <p className="prompt-zh">{sentence.zh || '把空格里的英文补全'}</p>}
+              {step.type === 'recall' && <p className="prompt-zh">{sentence.zh}</p>}
+              {step.type === 'en2zh' && (
+                <>
+                  <p className="prompt-en">{sentence.en}</p>
+                  <p className="prompt-zh small">把这句话的意思写成中文（意译也算对）。</p>
+                </>
+              )}
+              {step.type === 'dictation' && <p className="prompt-zh small">听发音，写出你听到的完整句子（中文在核对后显示）。</p>}
+            </div>
+
+            {step.type === 'guess' && <GuessExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {step.type === 'chunk' && <ChunkExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {step.type === 'cloze' && <ClozeExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {step.type === 'recall' && <RecallExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {step.type === 'dictation' && <DictationExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {step.type === 'en2zh' && <TransExercise sentence={sentence} step={step} onDone={handleDone} />}
+          </div>
+        )}
+
+        {phase === 'done' && (
+          <>
+            <div className={`stage-card card reveal-card fade-up ${lastInfo.success ? 'ok' : 'bad'}`}>
+              <div className="reveal-top">
+                <span className={`fb ${lastInfo.success ? 'ok' : 'bad'}`}>
+                  <Icon name={lastInfo.success ? 'check' : 'eye'} size={18} />
+                  {lastInfo.success ? '正确！' : '没关系，看懂这一句就是收获'}
+                </span>
+                <button className="btn soft sm" onClick={() => say(sentence.en)}>
+                  <Icon name="volume" size={16} /> 朗读整句
+                </button>
+              </div>
+
+              <ChunkSentence sentence={sentence} animate onWord={(a) => setPop(a)} />
+              <p className="reveal-zh">{sentence.zh || '（导入课程没有提供中文）'}</p>
+              <p className="reveal-hint">点击句中的任意单词，可查音标和英文释义。</p>
+            </div>
+
+            <AnalysisCard sentence={sentence} rank={rankNow} />
+
+            <div className="next-row">
+              <button className="btn primary xl" onClick={next}>
+                {isLastStep ? (route.mode === 'review' ? '完成复习' : '完成本讲') : nextIsNewSentence ? '下一句' : '继续'}
+                <Icon name="right" size={19} />
+              </button>
+              <span className="kbd-tip">按 Enter 继续</span>
+            </div>
+          </>
+        )}
+      </div>
+
+      {pop && <WordPopover word={pop.word} x={pop.x} y={pop.y} onClose={() => setPop(null)} />}
+    </div>
+  );
+}
