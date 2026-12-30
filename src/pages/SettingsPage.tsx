@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageProps } from '../nav';
-import { AudioEngine, Settings } from '../types';
+import { Settings } from '../types';
 import { defaultState, exportState, importState, listSnapshots, readSnapshot, SnapInfo, snapshotToday, useStore } from '../state/store';
 import { todayKey } from '../lib/check';
-import { cacheStats, clearCache, englishVoices, packCount, speak, speechSupported, SpeakSource } from '../lib/tts';
+import { cacheStats, clearCache, listVoiceProfiles, packCount, speak, speechSupported, SpeakSource, VoiceProfile } from '../lib/tts';
 import { SOURCE_NAME } from '../lib/useSay';
 import { Icon } from '../components/ui';
 
@@ -11,13 +11,6 @@ const THEMES: { k: Settings['theme']; name: string; desc: string }[] = [
   { k: 'mist', name: '晨雾', desc: '暖白纸面 · 墨绿点缀，白天最耐看' },
   { k: 'ink', name: '夜航', desc: '深墨蓝底 · 青玉高亮，夜里护眼' },
   { k: 'parchment', name: '羊皮纸', desc: '柔和米黄 · 像翻开的旧书' }
-];
-
-const ENGINES: { v: AudioEngine; label: string; desc: string }[] = [
-  { v: 'auto', label: '自动', desc: '内置离线包 → 本机缓存 → 在线真人 → 系统语音，逐级兜底（推荐）' },
-  { v: 'pack', label: '仅内置包', desc: '只用安装包自带的音频，完全断网也能读；包外内容交给系统语音' },
-  { v: 'youdao', label: '在线真人', desc: '每次都走在线真人发音（第一次听完会落进本机缓存）' },
-  { v: 'sys', label: '系统语音', desc: '只调用 Windows 自带英语语音，音色取决于系统装了哪些语音' }
 ];
 
 function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
@@ -45,14 +38,15 @@ const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.3.0');
+  const [version, setVersion] = useState('1.4.0');
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean } | null>(null);
   const [msg, setMsg] = useState('');
   const [cache, setCache] = useState<{ count: number; bytes: number; dir: string } | null>(null);
   const [srcNow, setSrcNow] = useState<SpeakSource | null>(null);
   const [snaps, setSnaps] = useState<SnapInfo[]>([]);
-  const [voices, setVoices] = useState<{ name: string; lang: string; uk: boolean }[]>([]);
+  const [profiles, setProfiles] = useState<VoiceProfile[]>([]);
+  const [sample, setSample] = useState('There is a small garden behind our house.');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const pack = packCount();
@@ -61,13 +55,19 @@ export default function SettingsPage({}: PageProps) {
     window.juxi?.version().then(setVersion).catch(() => {});
     cacheStats().then(setCache).catch(() => {});
     setSnaps(listSnapshots());
-    setVoices(englishVoices());
-    const t = setTimeout(() => setVoices(englishVoices()), 700);
+    const refreshProfiles = () => setProfiles(listVoiceProfiles());
+    refreshProfiles();
+    // 系统语音清单是异步加载的，进页面后再补刷两次
+    const t1 = setTimeout(refreshProfiles, 400);
+    const t2 = setTimeout(refreshProfiles, 1200);
 
     // 每次进入设置都补记一份当天快照，首日使用也能回滚
     snapshotToday(state);
 
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, []);
 
   const patch = (p: Partial<Settings>) => update((d) => Object.assign(d.settings, p));
@@ -76,10 +76,12 @@ export default function SettingsPage({}: PageProps) {
     setTimeout(() => setMsg(''), 2400);
   };
 
-  const preview = (accent: 'US' | 'UK', text = 'There is a small garden behind our house.') => {
+  const previewVoice = (voiceId: string, text = sample || 'There is a small garden behind our house.') => {
     setSrcNow(null);
-    speak(text, { engine: s.engine, accent, rate: s.rate, onSource: setSrcNow });
+    speak(text, { engine: s.engine, accent: s.accent, rate: s.rate, voice: voiceId, onSource: setSrcNow });
   };
+
+  const pickVoice = (id: string) => patch({ voice: id });
 
   const doClearCache = async () => {
     const ok = await clearCache();
@@ -226,25 +228,56 @@ export default function SettingsPage({}: PageProps) {
           </div>
 
           <div className="set-row col">
-            <span className="set-label">发音方式</span>
-            <div className="engine-pick">
-              {ENGINES.map((e) => (
-                <button key={e.v} className={`engine-tile ${s.engine === e.v ? 'on' : ''}`} onClick={() => patch({ engine: e.v })}>
-                  <b>{e.label}</b>
-                  <span>{e.desc}</span>
-                </button>
+            <span className="set-label">选择发音人</span>
+            <div className="voice-pick">
+              {profiles.map((p) => (
+                <div
+                  key={p.id}
+                  className={`voice-tile ${(s.voice || 'auto') === p.id ? 'on' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => pickVoice(p.id)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickVoice(p.id); } }}
+                >
+                  <span className="vt-dot" />
+                  <div className="vt-body">
+                    <div className="vt-top"><b>{p.name}</b><span className="vt-tag">{p.tag}</span></div>
+                    <span className="vt-desc">{p.desc}</span>
+                  </div>
+                  <button
+                    className="btn soft sm vt-play"
+                    onClick={(e) => { e.stopPropagation(); previewVoice(p.id); }}
+                    title="用这个发音人读一遍试听句"
+                  >
+                    <Icon name="volume" size={15} /> 试听
+                  </button>
+                </div>
               ))}
             </div>
           </div>
 
-          <div className="set-row">
-            <span className="set-label">口音</span>
-            <Seg
-              value={s.accent}
-              options={[{ v: 'US', label: '美音 US' }, { v: 'UK', label: '英音 UK' }]}
-              onChange={(v) => patch({ accent: v })}
+          <div className="set-row wrap">
+            <span className="set-label">试听句</span>
+            <input
+              className="txt"
+              style={{ flex: 1, minWidth: 260 }}
+              value={sample}
+              onChange={(e) => setSample(e.target.value)}
+              placeholder="输入任意英文，点上面任意发音人的「试听」"
+              spellCheck={false}
             />
           </div>
+          {(s.voice || 'auto') === 'auto' && (
+            <div className="set-row">
+              <span className="set-label">口音偏好</span>
+              <Seg
+                value={s.accent}
+                options={[{ v: 'US', label: '美音 US' }, { v: 'UK', label: '英音 UK' }]}
+                onChange={(v) => patch({ accent: v })}
+              />
+              <span className="set-note inline">只在「智能推荐」下生效；选了具体发音人就以它为准</span>
+            </div>
+          )}
           <div className="set-row">
             <span className="set-label">语速</span>
             <input type="range" min={0.6} max={1.4} step={0.05} value={s.rate} onChange={(e) => patch({ rate: Number(e.target.value) })} />
@@ -257,48 +290,21 @@ export default function SettingsPage({}: PageProps) {
           </div>
 
           <div className="set-row wrap">
-            <button className="btn primary sm" onClick={() => preview('US')}>
-              <Icon name="volume" size={16} /> 试听美音
-            </button>
-            <button className="btn soft sm" onClick={() => preview('UK')}>
-              <Icon name="volume" size={16} /> 试听英音
-            </button>
-            <button className="btn ghost sm" onClick={() => preview(s.accent, 'There is')}>
-              <Icon name="sound" size={16} /> 试听单词级（There is）
-            </button>
-            {srcNow && <span className="src-now">本次音源：{SOURCE_NAME[srcNow]}</span>}
-          </div>
-
-          <div className="set-row wrap">
             <span className="set-label">本机缓存</span>
             <span className="set-val">
               {cache ? `${cache.count} 条 · ${mb(cache.bytes)}` : '读取中…'}
             </span>
             <button className="btn ghost sm" onClick={doClearCache}><Icon name="trash" size={15} /> 清空缓存</button>
+            {srcNow && <span className="src-now">本次音源：{SOURCE_NAME[srcNow]}</span>}
           </div>
 
-          {!speechSupported() && (s.engine === 'sys' || s.engine === 'auto') && (
-            <p className="set-warn">当前系统没有可用的语音合成引擎，纯系统语音会没声音；建议保持“自动”或“仅内置包”。</p>
+          {!speechSupported() && (
+            <p className="set-warn">当前系统没有可用的语音合成引擎，标「系统语音」的发音人会没声音；建议用「智能推荐」或离线 / 在线发音人。</p>
           )}
 
           <p className="set-note">
-            音源说明：单词与两词短语用有道词典的真人语料（美音 / 英音都有）；整句用清晰美音合成音，支持任意长度。英音长句没有免费离线源，会退回系统英音朗读。导入的书籍按需自动抓取并落盘，第二次起不再联网。
+            发音人说明：离线发音人来自安装包自带的音频（断网可用、零延迟）；在线真人用有道词典真人语料，在线整句用百度合成音（第一次听完自动落进本机缓存，第二次起不再联网）；系统语音是 Windows 本机已装的英语语音（如 Zira / David / Mark，装有 Natural 神经语音时会排在前面）。逐个点「试听」挑一个最顺耳的即可。
           </p>
-
-          {voices.length > 0 && (
-            <details className="voice-list">
-              <summary>系统里可用的英语语音 {voices.length} 个</summary>
-              <ul>
-                {voices.map((v) => (
-                  <li key={v.name}>
-                    <span>{v.name}</span>
-                    <em>{v.uk ? '英音' : '美音/其他'}</em>
-                    <i>{v.lang}</i>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
         </section>
 
         <section className="card set-card">
