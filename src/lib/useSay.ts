@@ -2,15 +2,15 @@ import { useCallback } from 'react';
 import { useStore } from '../state/store';
 import { Accent, Engine, speak, SpeakOpts, SpeakSource } from './tts';
 
-/** 按当前设置朗读：把发音引擎、口音、语速统一带上 */
+/** 按当前设置朗读：把发音人、发音引擎、口音、语速统一带上 */
 export function useSay() {
   const { state } = useStore();
   const s = state.settings;
   return useCallback(
     (text: string, extra: SpeakOpts = {}) => {
-      speak(text, { engine: s.engine as Engine, accent: s.accent as Accent, rate: s.rate, ...extra });
+      speak(text, { voice: s.voice || 'auto', engine: s.engine as Engine, accent: s.accent as Accent, rate: s.rate, ...extra });
     },
-    [s.engine, s.accent, s.rate]
+    [s.voice, s.engine, s.accent, s.rate]
   );
 }
 
@@ -24,9 +24,9 @@ export function useAudioPrefs() {
     rate: s.rate,
     autoSpeak: s.autoSpeak,
     setEngine: (v: Engine) => update((d) => void (d.settings.engine = v)),
-    setAccent: (v: Accent) => update((d) => void (d.settings.accent = v)),
+    setAccent: (v: Accent) => update((d) => { d.settings.accent = v; d.settings.voice = 'auto'; }),
     setRate: (v: number) => update((d) => void (d.settings.rate = v)),
-    toggleAccent: () => update((d) => void (d.settings.accent = d.settings.accent === 'US' ? 'UK' : 'US'))
+    toggleAccent: () => update((d) => { d.settings.accent = d.settings.accent === 'US' ? 'UK' : 'US'; d.settings.voice = 'auto'; })
   };
 }
 
