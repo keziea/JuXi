@@ -1,4 +1,4 @@
-name: Publish source & v1.1.0 release
+name: Publish source & v1.2.0 release
 
 on:
   push:
@@ -22,7 +22,7 @@ jobs:
       - name: Import project source
         shell: bash
         run: |
-          curl -L --fail --retry 5 --retry-delay 3 -o /tmp/juxi-src.zip "https://aka.doubaocdn.com/s/lpQvJCfyBI"
+          curl -L --fail --retry 5 --retry-delay 3 -o /tmp/juxi-src.zip "https://aka.doubaocdn.com/s/5obakKpOPO"
           unzip -q -o /tmp/juxi-src.zip -d .
           ls -la
           git config user.name "github-actions[bot]"
@@ -31,34 +31,31 @@ jobs:
           if git diff --cached --quiet; then
             echo "No source changes"
           else
-            git commit -m "feat: update 句析 v1.1.0 README buttons, source zip & assets [skip ci]"
+            git commit -m "feat: import 句析 v1.2.0 source, docs & assets [skip ci]"
             git push origin HEAD:main
           fi
 
-      - name: Download tested installer
+      - name: Download tested installer and source archive
         shell: bash
         run: |
           mkdir -p release
-          curl -L --fail --retry 5 --retry-delay 3 -o release/JuXi-Setup-1.1.0.exe "https://aka.doubaocdn.com/s/PUf1xL4FCn"
-          cp release/JuXi-Setup-1.1.0.exe release/JuXi-Setup.exe
-
-      - name: Download source zip
-        shell: bash
-        run: |
-          curl -L --fail --retry 5 --retry-delay 3 -o release/JuXi-Source.zip "https://aka.doubaocdn.com/s/lpQvJCfyBI"
+          curl -L --fail --retry 5 --retry-delay 3 -o release/JuXi-Setup-1.2.0.exe "https://aka.doubaocdn.com/s/7tm5E6ZmsC"
+          cp release/JuXi-Setup-1.2.0.exe release/JuXi-Setup.exe
+          curl -L --fail --retry 5 --retry-delay 3 -o release/JuXi-Source.zip "https://aka.doubaocdn.com/s/5obakKpOPO"
           ls -lh release
-          sha256sum release/JuXi-Setup-1.1.0.exe release/JuXi-Source.zip
+          sha256sum release/JuXi-Setup-1.2.0.exe release/JuXi-Setup.exe release/JuXi-Source.zip
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release edit v1.1.0 --notes-file .github/release-notes-v1.1.0.md
-            gh release upload v1.1.0 release/JuXi-Setup-1.1.0.exe release/JuXi-Setup.exe release/JuXi-Source.zip --clobber
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            gh release upload v1.2.0 release/JuXi-Setup-1.2.0.exe release/JuXi-Setup.exe release/JuXi-Source.zip --clobber
+            gh release edit v1.2.0 --title "句析 v1.2.0 · 子路由自动导航" --notes-file .github/release-notes-v1.2.0.md --latest
           else
-            gh release create v1.1.0 release/JuXi-Setup-1.1.0.exe release/JuXi-Setup.exe release/JuXi-Source.zip \
-              --title "句析 v1.1.0 · 书籍导入、书库与多玩法" \
-              --notes-file .github/release-notes-v1.1.0.md
+            gh release create v1.2.0 release/JuXi-Setup-1.2.0.exe release/JuXi-Setup.exe release/JuXi-Source.zip \
+              --title "句析 v1.2.0 · 子路由自动导航" \
+              --notes-file .github/release-notes-v1.2.0.md \
+              --latest
           fi
-          echo "Release: https://github.com/${{ github.repository }}/releases/tag/v1.1.0"
+          echo "Release: https://github.com/${{ github.repository }}/releases/tag/v1.2.0"
