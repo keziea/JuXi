@@ -369,9 +369,14 @@ async function extractPdf(buf: ArrayBuffer, name: string): Promise<ExtractedBook
     }
     flush();
   }
+  const numPages = doc.numPages;
   await doc.destroy();
   if (!textChars) {
-    throw new Error('这个 PDF 没有可提取的文字：可能是扫描版或图片版 PDF，请先转成可复制文字的 PDF / EPUB / TXT 再导入');
+    // 扫描版（整页图片）PDF：没有文字层，交给「离线 OCR 识别」通道处理
+    const err: any = new Error('这个 PDF 没有文字层（扫描版 / 图片版），将用离线文字识别逐页读出课文。');
+    err.code = 'OCR_NEEDED';
+    err.pages = numPages;
+    throw err;
   }
   return { text: normalizeText(out.join('\n')), title, format: 'PDF', notes: [] };
 }
