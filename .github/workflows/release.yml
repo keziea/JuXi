@@ -1,3 +1,4 @@
+# Publish source + v1.1.0 release assets
 name: Publish source & v1.1.0 release
 
 on:
