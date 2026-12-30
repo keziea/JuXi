@@ -10,15 +10,15 @@
 
 <p>
   <a href="https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe">
-    <img src="docs/readme/btn-github.png" width="290" alt="GitHub 下载最新版" />
+    <img src="docs/readme/btn-installer.png" width="290" alt="下载安装包" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe">
-    <img src="docs/readme/btn-gitee.png" width="290" alt="Gitee 下载最新版" />
+  <a href="https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip">
+    <img src="docs/readme/btn-archive.png" width="290" alt="下载压缩包" />
   </a>
 </p>
 
-<p><sub><strong>v1.1.0</strong> · 两个按钮都始终指向<strong>最新版</strong>安装包 · Windows 64 位 · 约 77 MB · 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.1.0</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -87,9 +87,11 @@
 
 ## 🚀 快速开始
 
-1. 点顶部任意一个按钮下载 **`JuXi-Setup.exe`**（始终为最新版安装包）。
-2. 双击安装，可自选安装目录，完成后桌面与开始菜单出现「句析」。
+1. 点顶部 **「下载安装包」** 下载 **`JuXi-Setup.exe`**（始终为最新版安装程序）；或点 **「下载压缩包」** 下载 **`JuXi-Source.zip`**（始终为最新版完整源码）。
+2. 安装包双击即可安装，可自选安装目录，完成后桌面与开始菜单出现「句析」。
 3. 打开即学：首页点「开始第一讲」，或到「导入书籍」把整本书导进来按单元练。
+
+> **压缩包怎么用**：`JuXi-Source.zip` 内含完整工程源码、文档、图标与截图资源，不包含 `node_modules` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 > **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
 > 支持 Windows 10 / 11 64 位；除「有道在线发音」与「在线查词」外，其余功能**完全离线可用**。
@@ -192,6 +194,15 @@ npm run dist:local
 
 ---
 
+## 📦 两个压缩包/安装包入口说明
+
+| 入口 | 下载地址（GitHub） | 下载地址（Gitee） | 内容 |
+|---|---|---|---|
+| **安装包** | `releases/latest/download/JuXi-Setup.exe` | `releases/download/latest/JuXi-Setup.exe` | Windows x64 安装程序，约 77 MB |
+| **压缩包** | `releases/latest/download/JuXi-Source.zip` | `releases/download/latest/JuXi-Source.zip` | 完整源码、文档与资源 ZIP，约 1.8 MB |
+
+---
+
 ## 📜 版本历史
 
 | 版本 | 日期 | 主题 | 下载 |
@@ -199,7 +210,7 @@ npm run dist:local
 | **v1.1.0**（最新） | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [GitHub 最新版](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [Gitee 最新版](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
 
-> 顶部两个按钮永远指向**最新版**安装包：GitHub 端通过 `releases/latest/download/JuXi-Setup.exe` 固定入口实现，Gitee 端通过 `releases/download/latest/JuXi-Setup.exe` 固定入口实现；每次发版上传固定名 `JuXi-Setup.exe`（GitHub 同时保留带版本号的 `JuXi-Setup-<版本>.exe`），历史版本可在各平台的 Releases 页面查看。
+> 顶部两个按钮永远指向**最新版**：安装包固定入口为 `JuXi-Setup.exe`，压缩包固定入口为 `JuXi-Source.zip`。每次发版都会覆盖更新这两个固定名附件（GitHub 同时保留带版本号的 `JuXi-Setup-<版本>.exe`），因此按钮链接无需随版本变化，历史版本可在各平台的 Releases 页面查看。
 
 ---
 
