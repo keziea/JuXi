@@ -18,7 +18,7 @@
   </a>
 </p>
 
-<p><sub><strong>v1.2.0</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.2.1</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -85,27 +85,26 @@
 
 ---
 
-## 🧭 v1.2.0 新增：子路由自动导航
+## 🧭 v1.2.1 新增：子路由自动导航（目录页可见）
 
-安装时，安装器会在你选择的安装目录下自动创建一个 **`JuXi`** 子目录，把真正的程序文件（`句析.exe`、`resources`、`locales`、所需 DLL 等）全部放进去：
+安装时不用自己输英文文件夹名：在“选定安装位置”页点 **浏览** 选择任意文件夹，路径框会**立即自动补上 `JuXi`**——例如选 `E:\`，路径框马上显示 `E:\JuXi`；选 `D:\Apps`，马上显示 `D:\Apps\JuXi`，然后直接安装到这个子目录里：
 
 ```
-<你选择的安装目录>\
-├─ JuXi\                  ← 自动创建，真实程序都在这里
-│  ├─ 句析.exe
-│  ├─ resources\
-│  ├─ locales\
-│  └─ ...
-└─ Uninstall 句析.exe
+<你选择的父目录>\          例如 E:\
+└─ JuXi\                   ← 路径框自动补全，真实程序与卸载器都在这里
+   ├─ 句析.exe
+   ├─ resources\
+   ├─ locales\
+   └─ Uninstall 句析.exe
 ```
 
-桌面快捷方式、开始菜单快捷方式、安装完成页的“立即运行”和卸载信息里的程序图标都会**自动导航**到 `JuXi\句析.exe`；卸载时会连同 `JuXi` 子目录、快捷方式和卸载信息一起清理，学习数据保留。
+默认安装路径也是 `%LOCALAPPDATA%\Programs\JuXi`。桌面快捷方式、开始菜单快捷方式、安装完成页的“立即运行”和卸载信息里的程序图标都会**自动导航**到 `JuXi\句析.exe`；不会出现 `juxi-grammar\JuXi` 双层目录。卸载时清掉程序文件、快捷方式和卸载信息（若留下空的 `JuXi` 文件夹可直接删除），学习数据保留。
 
 ---
 ## 🚀 快速开始
 
 1. 点顶部 **「下载安装包」** 下载 **`JuXi-Setup.exe`**（始终为最新版安装程序）；或点 **「下载压缩包」** 下载 **`JuXi-Source.zip`**（始终为最新版完整源码）。
-2. 安装包双击即可安装，可自选安装目录；安装器会自动创建 `JuXi` 子目录放入真实程序，桌面与开始菜单快捷方式自动导航到 `JuXi\句析.exe`，无需手动找路径。
+2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\JuXi`，安装后桌面与开始菜单快捷方式自动指向 `JuXi\句析.exe`，无需手动找路径。
 3. 打开即学：首页点「开始第一讲」，或到「导入书籍」把整本书导进来按单元练。
 
 > **压缩包怎么用**：`JuXi-Source.zip` 内含完整工程源码、文档、图标与截图资源，不包含 `node_modules` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
@@ -224,7 +223,8 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.2.0**（最新） | 2026-12-30 | 子路由自动导航：安装自动创建 `JuXi` 子目录放入真实程序，快捷方式、启动入口与卸载图标自动导航 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.2.0) |
+| **v1.2.1**（最新） | 2026-12-30 | 子路由自动导航补全：安装目录页点“浏览”后路径框立即显示 `<所选目录>\JuXi`，程序与卸载器直接落在单层 `JuXi` 内 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.2.1) |
+| v1.2.0 | 2026-12-30 | 子路由自动导航初版：安装后创建 `JuXi` 子目录并自动改写快捷方式、启动入口与卸载图标 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.2.0) |
 | v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/v1.1.0/JuXi-Setup.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/v1.1.0/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
 
