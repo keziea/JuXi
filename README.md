@@ -9,11 +9,11 @@
 **把一句话拆开，语法就懂了。**
 
 <p>
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe">
+  <a href="https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe">
     <img src="docs/readme/btn-installer.png" width="290" alt="下载安装包" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source.zip">
+  <a href="https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip">
     <img src="docs/readme/btn-archive.png" width="290" alt="下载压缩包" />
   </a>
 </p>
@@ -207,10 +207,10 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.1.0**（最新） | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.1.0) |
+| **v1.1.0**（最新） | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [下载安装包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
 
-> 顶部两个按钮永远指向**最新版**：安装包固定入口为 `JuXi-Setup.exe`，压缩包固定入口为 `JuXi-Source.zip`。每次发版都会覆盖更新这两个固定名附件，因此按钮链接无需随版本变化，历史版本可在 Releases 页面查看。
+> 顶部两个按钮永远指向**最新版**：安装包固定入口为 `JuXi-Setup.exe`，压缩包固定入口为 `JuXi-Source.zip`。每次发版都会覆盖更新这两个固定名附件（GitHub 同时保留带版本号的 `JuXi-Setup-<版本>.exe`），因此按钮链接无需随版本变化，历史版本可在各平台的 Releases 页面查看。
 
 ---
 
