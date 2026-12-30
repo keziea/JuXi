@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageProps } from '../nav';
-import { Settings } from '../types';
-import { defaultState, exportState, importState, useStore } from '../state/store';
+import { AudioEngine, Settings } from '../types';
+import { defaultState, exportState, importState, listSnapshots, readSnapshot, SnapInfo, snapshotToday, useStore } from '../state/store';
 import { todayKey } from '../lib/check';
-import { speak, speechSupported } from '../lib/tts';
+import { cacheStats, clearCache, englishVoices, packCount, speak, speechSupported, SpeakSource } from '../lib/tts';
+import { SOURCE_NAME } from '../lib/useSay';
 import { Icon } from '../components/ui';
 
 const THEMES: { k: Settings['theme']; name: string; desc: string }[] = [
   { k: 'mist', name: '晨雾', desc: '暖白纸面 · 墨绿点缀，白天最耐看' },
   { k: 'ink', name: '夜航', desc: '深墨蓝底 · 青玉高亮，夜里护眼' },
   { k: 'parchment', name: '羊皮纸', desc: '柔和米黄 · 像翻开的旧书' }
+];
+
+const ENGINES: { v: AudioEngine; label: string; desc: string }[] = [
+  { v: 'auto', label: '自动', desc: '内置离线包 → 本机缓存 → 在线真人 → 系统语音，逐级兜底（推荐）' },
+  { v: 'pack', label: '仅内置包', desc: '只用安装包自带的音频，完全断网也能读；包外内容交给系统语音' },
+  { v: 'youdao', label: '在线真人', desc: '每次都走在线真人发音（第一次听完会落进本机缓存）' },
+  { v: 'sys', label: '系统语音', desc: '只调用 Windows 自带英语语音，音色取决于系统装了哪些语音' }
 ];
 
 function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
@@ -32,23 +40,52 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
   );
 }
 
+const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.2.2');
+  const [version, setVersion] = useState('1.3.0');
   const [armed, setArmed] = useState(false);
-  const [pending, setPending] = useState<{ data: any; name: string } | null>(null);
+  const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean } | null>(null);
   const [msg, setMsg] = useState('');
+  const [cache, setCache] = useState<{ count: number; bytes: number; dir: string } | null>(null);
+  const [srcNow, setSrcNow] = useState<SpeakSource | null>(null);
+  const [snaps, setSnaps] = useState<SnapInfo[]>([]);
+  const [voices, setVoices] = useState<{ name: string; lang: string; uk: boolean }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  const pack = packCount();
 
   useEffect(() => {
     window.juxi?.version().then(setVersion).catch(() => {});
+    cacheStats().then(setCache).catch(() => {});
+    setSnaps(listSnapshots());
+    setVoices(englishVoices());
+    const t = setTimeout(() => setVoices(englishVoices()), 700);
+
+    // 每次进入设置都补记一份当天快照，首日使用也能回滚
+    snapshotToday(state);
+
+    return () => clearTimeout(t);
   }, []);
 
   const patch = (p: Partial<Settings>) => update((d) => Object.assign(d.settings, p));
   const flash = (t: string) => {
     setMsg(t);
     setTimeout(() => setMsg(''), 2400);
+  };
+
+  const preview = (accent: 'US' | 'UK', text = 'There is a small garden behind our house.') => {
+    setSrcNow(null);
+    speak(text, { engine: s.engine, accent, rate: s.rate, onSource: setSrcNow });
+  };
+
+  const doClearCache = async () => {
+    const ok = await clearCache();
+    const st = await cacheStats();
+    setCache(st);
+    flash(ok ? '已清空本机发音缓存' : '清理失败，请重试');
   };
 
   const doExport = () => {
@@ -82,10 +119,32 @@ export default function SettingsPage({}: PageProps) {
     if (!pending) return;
     const data = pending.data;
     update((d) => {
+      const keepImported = d.imported;
+      const keepBooks = d.books;
       Object.assign(d, data);
+      // 瘦快照不含书籍正文，回滚时保留当前书库，避免书被“回滚没了”
+      if (pending.slim) {
+        d.imported = keepImported;
+        d.books = keepBooks;
+      }
     });
     setPending(null);
     flash('备份已恢复');
+  };
+
+  const restoreSnap = (snap: SnapInfo) => {
+    const st = readSnapshot(snap.key);
+    if (!st) {
+      flash('这个快照读不出来，可能已损坏');
+      return;
+    }
+    setPending({ data: st, name: `每日快照 ${snap.date}`, slim: snap.slim });
+  };
+
+  const doSnapshotNow = () => {
+    snapshotToday(state);
+    setSnaps(listSnapshots());
+    flash('已为今天留一份快照');
   };
 
   const doReset = () => {
@@ -94,11 +153,14 @@ export default function SettingsPage({}: PageProps) {
       setTimeout(() => setArmed(false), 3500);
       return;
     }
+    // 重置前先留一份快照，手滑也能捞回来
+    snapshotToday(state);
     update((d) => {
       Object.assign(d, defaultState());
     });
     setArmed(false);
-    flash('已恢复出厂设置');
+    setSnaps(listSnapshots());
+    flash('已恢复出厂设置（重置前的数据已留快照）');
   };
 
   return (
@@ -142,19 +204,39 @@ export default function SettingsPage({}: PageProps) {
               onChange={(v) => patch({ fx: v })}
             />
           </div>
+          <div className="set-row">
+            <span className="set-label">界面音效</span>
+            <Toggle on={s.sfx !== false} onChange={(v) => patch({ sfx: v })} />
+            <span className="set-note inline">答对、答错、练完时的轻提示音（现场合成，不占体积）</span>
+          </div>
           <p className="set-note">所有动画只使用 GPU 合成的 transform / opacity，适配 60–165Hz 高刷屏幕；觉得晃眼可调成“轻量”或“关闭”。</p>
         </section>
 
-        <section className="card set-card">
+        <section className="card set-card audio-card">
           <h2><Icon name="volume" size={19} /> 发音</h2>
-          <div className="set-row">
-            <span className="set-label">发音引擎</span>
-            <Seg
-              value={s.engine}
-              options={[{ v: 'sys', label: '系统离线语音' }, { v: 'youdao', label: '有道在线发音' }]}
-              onChange={(v) => patch({ engine: v })}
-            />
+
+          <div className="pack-badge">
+            <div className="pb-ico"><Icon name="sound" size={20} /></div>
+            <div className="pb-body">
+              <b>内置离线发音包已随安装包一起装好</b>
+              <span>
+                共 {pack.total} 条音频：美音 {pack.us} 条（整句 + 单词 + 音标例词） / 英音 {pack.uk} 条（单词 + 两词短语）。断网可用，点开就响。
+              </span>
+            </div>
           </div>
+
+          <div className="set-row col">
+            <span className="set-label">发音方式</span>
+            <div className="engine-pick">
+              {ENGINES.map((e) => (
+                <button key={e.v} className={`engine-tile ${s.engine === e.v ? 'on' : ''}`} onClick={() => patch({ engine: e.v })}>
+                  <b>{e.label}</b>
+                  <span>{e.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="set-row">
             <span className="set-label">口音</span>
             <Seg
@@ -173,16 +255,50 @@ export default function SettingsPage({}: PageProps) {
             <Toggle on={s.autoSpeak} onChange={(v) => patch({ autoSpeak: v })} />
             <span className="set-note inline">拼块、核对、听写时自动播放整句</span>
           </div>
-          <div className="set-row">
-            <button
-              className="btn primary sm"
-              onClick={() => speak('There is a small garden behind our house.', { engine: s.engine, accent: s.accent, rate: s.rate })}
-            >
-              <Icon name="volume" size={16} /> 试听一句
+
+          <div className="set-row wrap">
+            <button className="btn primary sm" onClick={() => preview('US')}>
+              <Icon name="volume" size={16} /> 试听美音
             </button>
-            {!speechSupported() && s.engine === 'sys' && <span className="set-warn">系统未提供语音合成，请改用有道在线发音</span>}
+            <button className="btn soft sm" onClick={() => preview('UK')}>
+              <Icon name="volume" size={16} /> 试听英音
+            </button>
+            <button className="btn ghost sm" onClick={() => preview(s.accent, 'There is')}>
+              <Icon name="sound" size={16} /> 试听单词级（There is）
+            </button>
+            {srcNow && <span className="src-now">本次音源：{SOURCE_NAME[srcNow]}</span>}
           </div>
-          <p className="set-note">系统离线语音断网可用、零延迟，调用 Windows 自带英语语音；有道在线发音带真人语调与连读，需要联网。在线不可用时会自动退回系统语音。</p>
+
+          <div className="set-row wrap">
+            <span className="set-label">本机缓存</span>
+            <span className="set-val">
+              {cache ? `${cache.count} 条 · ${mb(cache.bytes)}` : '读取中…'}
+            </span>
+            <button className="btn ghost sm" onClick={doClearCache}><Icon name="trash" size={15} /> 清空缓存</button>
+          </div>
+
+          {!speechSupported() && (s.engine === 'sys' || s.engine === 'auto') && (
+            <p className="set-warn">当前系统没有可用的语音合成引擎，纯系统语音会没声音；建议保持“自动”或“仅内置包”。</p>
+          )}
+
+          <p className="set-note">
+            音源说明：单词与两词短语用有道词典的真人语料（美音 / 英音都有）；整句用清晰美音合成音，支持任意长度。英音长句没有免费离线源，会退回系统英音朗读。导入的书籍按需自动抓取并落盘，第二次起不再联网。
+          </p>
+
+          {voices.length > 0 && (
+            <details className="voice-list">
+              <summary>系统里可用的英语语音 {voices.length} 个</summary>
+              <ul>
+                {voices.map((v) => (
+                  <li key={v.name}>
+                    <span>{v.name}</span>
+                    <em>{v.uk ? '英音' : '美音/其他'}</em>
+                    <i>{v.lang}</i>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
 
         <section className="card set-card">
@@ -209,14 +325,36 @@ export default function SettingsPage({}: PageProps) {
               accept=".json,application/json"
               style={{ display: 'none' }}
               onChange={(e) => {
-                onFile(e.target.files?.[0] || null);
-                e.target.value = '';
+                onFile(e.currentTarget.files?.[0] || null);
+                e.currentTarget.value = '';
               }}
             />
+            <button className="btn ghost sm" onClick={doSnapshotNow}><Icon name="clock" size={16} /> 立刻存快照</button>
             <button className={`btn sm ${armed ? 'danger solid' : 'ghost danger'}`} onClick={doReset}>
               <Icon name="trash" size={16} /> {armed ? '再点一次确认清空' : '重置全部数据'}
             </button>
           </div>
+
+          <div className="snap-box">
+            <div className="snap-head">
+              <b>每日自动快照</b>
+              <span>每天第一次打开软件自动留一份，保留最近 7 份；重置前也会补一份。</span>
+            </div>
+            {snaps.length === 0 && <p className="set-note">还没有快照。</p>}
+            <ul className="snap-list">
+              {snaps.map((sn) => (
+                <li key={sn.key}>
+                  <span className="snap-date">{sn.date}</span>
+                  <span className="snap-meta">
+                    {sn.sentences} 句进度 · {mb(sn.bytes)}
+                    {sn.slim && ' · 不含书籍正文'}
+                  </span>
+                  <button className="btn ghost sm" onClick={() => restoreSnap(sn)}>回滚到这一天</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {pending && (
             <div className="confirm-bar">
               <span>要用「{pending.name}」覆盖当前全部学习数据吗？</span>

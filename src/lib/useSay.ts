@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useStore } from '../state/store';
-import { speak, SpeakOpts } from './tts';
+import { Accent, Engine, speak, SpeakOpts, SpeakSource } from './tts';
 
 /** 按当前设置朗读：把发音引擎、口音、语速统一带上 */
 export function useSay() {
@@ -8,8 +8,31 @@ export function useSay() {
   const s = state.settings;
   return useCallback(
     (text: string, extra: SpeakOpts = {}) => {
-      speak(text, { engine: s.engine, accent: s.accent, rate: s.rate, ...extra });
+      speak(text, { engine: s.engine as Engine, accent: s.accent as Accent, rate: s.rate, ...extra });
     },
     [s.engine, s.accent, s.rate]
   );
 }
+
+/** 练习页 / 设置页共用：读写发音偏好（口音、语速、引擎） */
+export function useAudioPrefs() {
+  const { state, update } = useStore();
+  const s = state.settings;
+  return {
+    engine: (s.engine || 'auto') as Engine,
+    accent: (s.accent || 'US') as Accent,
+    rate: s.rate,
+    autoSpeak: s.autoSpeak,
+    setEngine: (v: Engine) => update((d) => void (d.settings.engine = v)),
+    setAccent: (v: Accent) => update((d) => void (d.settings.accent = v)),
+    setRate: (v: number) => update((d) => void (d.settings.rate = v)),
+    toggleAccent: () => update((d) => void (d.settings.accent = d.settings.accent === 'US' ? 'UK' : 'US'))
+  };
+}
+
+export const SOURCE_NAME: Record<SpeakSource, string> = {
+  pack: '内置离线包',
+  cache: '本机缓存',
+  online: '在线真人音',
+  system: '系统语音'
+};

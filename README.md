@@ -18,7 +18,7 @@
   </a>
 </p>
 
-<p><sub><strong>v1.2.2</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.3.0</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序，内置离线发音包）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -35,6 +35,20 @@
 | 例句 | 中文 | 逐块拆解 |
 |---|---|---|
 | `There is a book on the desk.` | 桌子上有一本书。 | `[主语]There` / `[谓语]is` / `[宾语]a book` / `[状语]on the desk` |
+
+---
+
+## 🆕 v1.3.0：发音开箱可用 · 断点续学 · 每日快照
+
+- 🔊 **内置离线发音包**：**878 条音频（美音 487 · 英音 391）**随安装包一起下载，装好就能断网朗读全部内置例句、单词与音标例词——不再依赖系统语音，也不用等联网。约 16 MB，双层发音（有道真人单词 + 百度清晰整句）。
+- 🪜 **四级音源链**：`内置离线包 → 本机缓存 → 在线真人 → 系统语音`，任一级失败自动降级，界面实时标出“音源：内置离线包 / 本机缓存 / 在线真人音 / 系统语音”；设置页四张磁贴可强制只用某一级。
+- 🎚 **练习页发音工具条**：美音 / 英音一键切、慢速 0.68×、重播按钮；`空格` 重播、`1`–`4` 选选项、`Enter` 继续。
+- ⏯ **断点续学**：练到一半关掉软件，首页出现「继续上次 · 《讲名》」+“上次停在《X》第 n/m 步”，一键回到原地。
+- 💾 **每日自动快照**：每天首启自动留一份，最多 7 天，设置页可回滚；重置数据前自动补一份，手滑也能救回。
+- 🎵 **界面音效**：答对 / 答错 / 练完三种轻提示音（Web Audio 现场合成），可一键关闭。
+- 🔎 **生词本更好用**：新增搜索框与「全部连读 / 停止连读」；点词弹窗打开即读，并可「慢速再读一遍」。
+
+> v1.2.2 的空书库 + 多格式电子书导入、v1.2.1 的子路由自动导航（选 `E:\` 立即显示 `E:\JuXi`）全部保留。
 
 ---
 
@@ -107,7 +121,7 @@
 | **音标教室** | 英式国际音标 **44 音**（12 单元音 + 8 双元音 + 24 辅音），每音标配中文定位、口型提示与多个可点读例词 |
 | **生词本** | 解析页点句中任意单词弹出单词卡（音标、英文释义、朗读、星标收藏），本地缓存，可随时复习 |
 | **语法来源（内置 8 个）** | English Grammar in Use · Cambridge Dictionary Grammar · Oxford Practice Grammar · 旋元佑《文法俱乐部》· 张道真《实用英语语法》· British Council LearnEnglish Grammar · Purdue OWL · 义务教育英语课程标准 2022 |
-| **发音来源（内置 7 个）** | 有道发音 · Windows 系统离线语音 · Free Dictionary API（以上 3 个已内置为软件引擎）· Cambridge Dictionary · Merriam-Webster · Oxford Learner's Dictionaries · BBC The Sounds of English；引擎支持美式 / 英式、语速 0.60×–1.40×，在线失败自动回退离线 |
+| **发音来源（内置 8 个）** | **内置离线发音包（878 条，装完可断网听）** · 有道发音（真人单词 / 短语）· 百度翻译发音（清晰整句）· Windows 系统离线语音（兜底）· Free Dictionary API（查词）· Cambridge Dictionary · Merriam-Webster · Oxford Learner's Dictionaries · BBC The Sounds of English；支持美式 / 英式、语速 0.60×–1.40×，四级音源自动降级 |
 
 ---
 
@@ -120,7 +134,7 @@
 > **压缩包怎么用**：`JuXi-Source.zip` 内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 > **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
-> 支持 Windows 10 / 11 64 位；除「有道在线发音」与「在线查词」外，其余功能**完全离线可用**。
+> 支持 Windows 10 / 11 64 位；**内置课程的发音已随安装包自带（878 条），断网也能听**；需要联网的只有「导入书籍里的新句子在线真人音」与「在线查词」，拿不到时自动降级为系统语音。
 
 ### 导入一本书：支持哪些格式
 
@@ -159,7 +173,9 @@ Let us go to school together.
 ## 🧭 功能一览
 
 - **学习**：今日学习首页（今日目标环、四格统计、复习提醒、16 讲语法地图）、语法课程、书库、间隔复习
-- **练习**：猜一猜 · 句子成分、拼块成句、挖空填空、中译英默写、英译中回译、听写训练、混合挑战、综合闯关、单句评级与结算页
+- **练习**：猜一猜 · 句子成分、拼块成句、挖空填空、中译英默写、英译中回译、听写训练、混合挑战、综合闯关、单句评级与结算页；键盘 `1`–`4` / `空格` / `Enter` 全程可用
+- **发音**：内置离线包 878 条（断网可听）→ 本机缓存 → 在线真人 → 系统语音；练习页工具条可切美音 / 英音 / 慢速
+- **顺手度**：断点续学（首页一键回到上次那一步）、每日自动快照（可回滚）、界面音效（可关）、生词本搜索与全部连读
 - **导入**：TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 多格式电子书选书或拖入；粘贴单讲课程；解析预览后导入书库
 - **查阅**：语法库、音标教室、生词本、权威资源
 - **数据**：本地持久化（`localStorage` 键 `juxi.state.v1`）、导出 / 导入 JSON 备份、两步确认重置
@@ -210,6 +226,8 @@ npm run smoke:packaged
 npm run dist:local
 ```
 
+> 改了内置课程、单词或音标例词后，先跑 `npm run audio:build` 重新生成内置离线发音包（增量、可反复跑），否则新文本没有离线音频。
+
 > 产物输出到 `release/`：`JuXi-Setup-<version>.exe` 与免安装目录 `release/win-unpacked/句析.exe`。  
 > 本机若 `npm run dist` 长时间卡在下载 Electron，请直接用 `npm run dist:local`。
 
@@ -221,11 +239,12 @@ npm run dist:local
 ├─ src/
 │  ├─ components/         图标、侧栏、题目组件（Guess / Chunk / Cloze / Recall / Dictation / TransExercise）
 │  ├─ pages/              Dashboard / Courses / Books / Book / Unit / Learn / Review / Library / Phonetics / Resources / Import / Words / Stats / Settings
-│  ├─ lib/                check（判定）/ srs（间隔复习）/ exercises（出题）/ importer（单讲与整本书拆章配对）/ bookFile（多格式电子书解析）/ books / tts / dict
-│  ├─ state/              store（本地状态、持久化、导入导出）
-│  ├─ data/               内置 16 讲课程、44 音标、语法库、权威资源
+│  ├─ lib/                check（判定）/ srs（间隔复习）/ exercises（出题）/ importer（单讲与整本书拆章配对）/ bookFile（多格式电子书解析）/ books / tts（四级音源链）/ useSay / sfx（界面音效）/ dict
+│  ├─ state/              store（本地状态、持久化、导入导出、断点续学、每日快照）
+│  ├─ data/               内置 16 讲课程、44 音标、语法库、权威资源、audio-manifest（离线发音清单）
 │  └─ styles.css          三主题变量与全部组件样式
-├─ scripts/               check-data / smoke / e2e / smoke-packaged
+├─ public/audio/          内置离线发音包 us/（487）uk/（391），构建时整体拷入 dist
+├─ scripts/               check-data / build-audio / smoke / e2e / smoke-packaged
 ├─ build/                 应用图标（ico / png 多尺寸）与安装脚本 installer.nsh
 ├─ docs/                  00–07 文档 + README 截图与按钮图
 └─ .github/               发布工作流（自动生成 Release 附件）
@@ -246,7 +265,8 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.2.2**（最新） | 2026-12-30 | 空书库 + 多格式电子书导入：移除示例书与示例文本，支持 TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 选书或拖入，按原书章节自动拆单元 | [下载安装包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.2) |
+| **v1.3.0**（最新） | 2026-12-30 | 发音开箱可用：内置离线发音包 878 条（断网可听）+ 四级音源链 + 练习页发音工具条；新增断点续学、每日自动快照、界面音效、生词本搜索与连读 | [下载安装包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.3.0) |
+| v1.2.2 | 2026-12-30 | 空书库 + 多格式电子书导入：移除示例书与示例文本，支持 TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 选书或拖入，按原书章节自动拆单元 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.2) |
 | v1.2.1 | 2026-12-30 | 子路由自动导航补全：安装目录页点“浏览”后路径框立即显示 `<所选目录>\JuXi`，程序与卸载器直接落在单层 `JuXi` 内 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.1) |
 | v1.2.0 | 2026-12-30 | 子路由自动导航初版：安装后创建 `JuXi` 子目录并自动改写快捷方式、启动入口与卸载图标 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.0) |
 | v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [下载安装包](https://github.com/keziea/JuXi/releases/download/v1.1.0/JuXi-Setup-1.1.0.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/v1.1.0/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
@@ -260,7 +280,7 @@ npm run dist:local
 
 - 本软件为个人学习工具，内置课程与语法 / 音标讲解为原创整理，内置的语法与发音来源仅提供名称与官方链接，不转载受版权保护的原文。
 - 软件不附带任何内置书籍或教材原文；导入的书籍、课文请确保你拥有用于个人学习的合法权利，请勿传播或商用，导入内容只保存在本机。
-- 第三方免费接口（有道在线发音、Free Dictionary API）不保证长期可用，失败时软件会自动回退到系统离线语音或给出提示。
+- 第三方免费接口（有道发音、百度翻译发音、Free Dictionary API）不保证长期可用；内置离线发音包是**构建期从这些公开接口缓存下来的音频**，定位为个人学习用发音缓存，随安装包分发、不作商业音库；任一接口失效时软件自动降级到下一级音源。
 - 开源协议：MIT。
 
 <div align="center">

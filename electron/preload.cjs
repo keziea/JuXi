@@ -7,6 +7,11 @@ contextBridge.exposeInMainWorld('juxi', {
   isMax: () => ipcRenderer.invoke('win:isMax'),
   version: () => ipcRenderer.invoke('app:version'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
+  tts: {
+    get: (text, accent) => ipcRenderer.invoke('tts:get', text, accent),
+    stats: () => ipcRenderer.invoke('tts:stats'),
+    clear: () => ipcRenderer.invoke('tts:clear')
+  },
   onWinState: (cb) => {
     const handler = (_e, s) => cb(s);
     ipcRenderer.on('win:state', handler);

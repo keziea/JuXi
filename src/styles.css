@@ -497,6 +497,17 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .learn-title { font-size: 16.5px; font-weight: 800; }
 .learn-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
 .learn-xp { font-size: 13px; font-weight: 800; color: var(--gold); background: var(--gold-soft); padding: 6px 13px; border-radius: 999px; font-variant-numeric: tabular-nums; flex: none; }
+
+/* 练习页顶部发音工具条（v1.3.0） */
+.say-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+.say-chip { height: 32px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--ink-2); background: var(--line-2); transition: background 0.16s, color 0.16s, box-shadow 0.16s; }
+.say-chip:hover { color: var(--ink); background: var(--line); }
+.say-chip.on { color: var(--brand-ink); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-line, rgba(0, 0, 0, 0.06)); }
+.say-btn { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--brand-ink); background: var(--brand-soft); transition: transform 0.15s var(--ease), background 0.16s; }
+.say-btn:hover { transform: translateY(-1px); }
+.say-btn:active { transform: scale(0.94); }
+.say-source { margin-left: 8px; font-size: 11.5px; color: var(--brand-ink); background: var(--brand-soft); padding: 2px 8px; border-radius: 999px; }
+.kbd-row { display: flex; justify-content: center; margin-top: 2px; }
 .learn-progress { height: 6px; background: var(--line-2); border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
 .lp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand-2), var(--brand)); transition: width 0.55s var(--ease); }
 .stage { display: flex; flex-direction: column; gap: 16px; }
@@ -843,7 +854,7 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .set-row.col { flex-direction: column; align-items: stretch; gap: 10px; }
 .set-row.wrap { flex-wrap: wrap; }
 .set-label { width: 104px; flex: none; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
-.set-val { width: 52px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.set-val { width: auto; min-width: 52px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .set-row input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--brand); height: 4px; }
 .set-note { font-size: 12.5px; color: var(--ink-3); line-height: 1.65; }
 .set-note.inline { margin-left: 4px; }
@@ -1161,3 +1172,39 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .bh-go-main { display: inline-flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; }
 .bh-actions .bh-go small { font-size: 12.5px; font-weight: 500; opacity: 0.86; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bu-side { display: flex; align-items: center; gap: 8px; flex: none; color: var(--ink-3); }
+
+/* --------------------- v1.3.0 发音设置卡 & 数据快照 --------------------- */
+.audio-card .pack-badge { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: 12px; background: var(--brand-soft); }
+.audio-card .pb-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--card); color: var(--brand-ink); flex: none; }
+.audio-card .pb-body { display: flex; flex-direction: column; gap: 4px; }
+.audio-card .pb-body b { font-size: 13.5px; color: var(--brand-ink); }
+.audio-card .pb-body span { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+.engine-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: 100%; }
+.engine-tile { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 11px 13px; border-radius: 11px; background: var(--line-2); transition: background 0.16s, box-shadow 0.16s, transform 0.16s var(--ease); }
+.engine-tile:hover { transform: translateY(-1px); }
+.engine-tile b { font-size: 13.5px; color: var(--ink); }
+.engine-tile span { font-size: 12px; color: var(--ink-3); line-height: 1.55; }
+.engine-tile.on { background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.engine-tile.on b { color: var(--brand-ink); }
+.src-now { font-size: 12px; color: var(--brand-ink); background: var(--brand-soft); padding: 4px 10px; border-radius: 999px; }
+.voice-list { margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+.voice-list summary { cursor: pointer; font-weight: 600; }
+.voice-list ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; max-height: 190px; overflow: auto; }
+.voice-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--line-2); }
+.voice-list li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.voice-list li em { font-style: normal; color: var(--brand-ink); }
+.voice-list li i { font-style: normal; color: var(--ink-3); font-family: var(--mono); }
+.snap-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--line-2); }
+.snap-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.snap-head b { font-size: 13px; color: var(--ink); }
+.snap-head span { font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+.snap-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.snap-list li { display: flex; align-items: center; gap: 10px; padding: 7px 11px; border-radius: 9px; background: var(--card); }
+.snap-date { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+.snap-meta { flex: 1; min-width: 0; font-size: 12px; color: var(--ink-3); }
+
+/* --------------------------- v1.3.0 生词本工具条 --------------------------- */
+.word-tools { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.word-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; height: 42px; padding: 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-1, 0 1px 2px rgba(0,0,0,.06)); color: var(--ink-3); }
+.word-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 13.5px; color: var(--ink); }
+.word-count { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }

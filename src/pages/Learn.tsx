@@ -4,8 +4,10 @@ import { Route, Step, Unit } from '../types';
 import { BUILTIN_UNITS, findUnit } from '../data/curriculum';
 import { buildReviewSteps, buildSession, indexSentences, PlayMode } from '../lib/exercises';
 import { rankOf, RANK_DESC } from '../lib/check';
-import { completeSentence, markLesson, recordStep, useStore } from '../state/store';
-import { useSay } from '../lib/useSay';
+import { clearSession, completeSentence, markLesson, noteSession, recordStep, useStore } from '../state/store';
+import { useAudioPrefs, useSay, SOURCE_NAME } from '../lib/useSay';
+import { setRateOverride, SpeakSource } from '../lib/tts';
+import { sfxBad, sfxDone, sfxOk } from '../lib/sfx';
 import { ChunkSentence, WordAnchor } from '../components/SentenceView';
 import AnalysisCard from '../components/AnalysisCard';
 import WordPopover from '../components/WordPopover';
@@ -47,6 +49,7 @@ function playModeOf(m?: string): PlayMode {
 export default function Learn({ route, nav, back }: PageProps) {
   const { state, update } = useStore();
   const say = useSay();
+  const { accent, toggleAccent } = useAudioPrefs();
   const units = useMemo(() => [...BUILTIN_UNITS, ...state.imported], []);
 
   const [steps] = useState<Step[]>(() => {
@@ -65,6 +68,16 @@ export default function Learn({ route, nav, back }: PageProps) {
   const [xpGained, setXpGained] = useState(0);
   const [pop, setPop] = useState<WordAnchor | null>(null);
   const [sumRank, setSumRank] = useState('A');
+  /** 慢速跟读开关 + 当前这一句用的是哪层音源（内置离线包 / 本机缓存 / 在线 / 系统） */
+  const [slow, setSlow] = useState(false);
+  const [srcLabel, setSrcLabel] = useState<SpeakSource | null>(null);
+
+  const sayIt = useCallback(
+    (text: string) => {
+      say(text, { onSource: (s) => setSrcLabel(s) });
+    },
+    [say]
+  );
 
   const sessRef = useRef<Record<string, { wrong: number; hints: number; fail: boolean; start: number }>>({});
   const ranksRef = useRef<Record<string, string>>({});
@@ -109,6 +122,8 @@ export default function Learn({ route, nav, back }: PageProps) {
         setRankNow(undefined);
       }
       setLastInfo({ success: info.success, hints: info.hints || 0 });
+      if (info.success) sfxOk();
+      else sfxBad();
       setPhase('done');
     },
     [phase, sentence, idx, steps, step, update]
@@ -123,14 +138,20 @@ export default function Learn({ route, nav, back }: PageProps) {
         const rk = rankOf(Math.round(acc * 100));
         setSumRank(rk);
         const full = findUnit(units, uid);
+        const nextOff = (route.offset || 0) + SLICE_SIZE;
+        const hasMore = !!full?.auto && nextOff < (full?.sentences.length || 0);
         update((d) => {
           // 长单元分段练：只有整本单元每一句都学过，才算“已通关”
           const allDone = full ? full.sentences.every((s) => !!d.progress[s.id]) : true;
           markLesson(d, uid, rk, allDone);
+          // 断点续学指向下一个待练段；本讲练完就清掉
+          if (hasMore) noteSession(d, { unitId: uid, mode: route.mode || 'mix', offset: nextOff, idx: 0, steps: 0 });
+          else clearSession(d);
         });
       }
       setPhase('work');
       setFinished(true);
+      sfxDone();
       requestAnimationFrame(() => document.querySelector('.content')?.scrollTo({ top: 0 }));
       return;
     }
@@ -146,11 +167,55 @@ export default function Learn({ route, nav, back }: PageProps) {
   useEffect(() => {
     if (finished || !sentence) return;
     if (phase === 'done') {
-      if (state.settings.autoSpeak) say(sentence.en);
+      if (state.settings.autoSpeak) sayIt(sentence.en);
     } else if ((step.type === 'chunk' || step.type === 'en2zh') && state.settings.autoSpeak) {
-      say(sentence.en);
+      sayIt(sentence.en);
     }
   }, [idx, phase, finished]);
+
+  /* 慢速跟读：打开后这一页所有朗读都放慢，退出练习自动复位 */
+  useEffect(() => {
+    setRateOverride(slow ? 0.68 : null);
+  }, [slow]);
+  useEffect(() => () => setRateOverride(null), []);
+
+  /* 断点续学：每走一步记下位置，下次打开首页可以一键接着练 */
+  useEffect(() => {
+    if (finished || !unit || route.mode === 'review') return;
+    update((d) =>
+      noteSession(d, {
+        unitId: unit.id,
+        mode: route.mode || 'mix',
+        offset: route.offset || 0,
+        idx,
+        steps: steps.length
+      })
+    );
+  }, [idx, finished, unit?.id]);
+
+  /* 键盘：数字键选选项、空格重播这一句 */
+  useEffect(() => {
+    if (finished) return;
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space' && phase === 'work' && sentence) {
+        e.preventDefault();
+        sayIt(sentence.en);
+        return;
+      }
+      if (phase === 'work' && /^[1-9]$/.test(e.key)) {
+        const btns = document.querySelectorAll<HTMLButtonElement>('.stage .opt-btn');
+        const b = btns[Number(e.key) - 1];
+        if (b && !b.disabled) {
+          e.preventDefault();
+          b.click();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, finished, idx, sentence?.id]);
 
   useEffect(() => {
     if (phase !== 'done' || finished) return;
@@ -232,7 +297,7 @@ export default function Learn({ route, nav, back }: PageProps) {
                     <div className="sum-en">{f.sentence.en}</div>
                     <div className="sum-zh">{f.sentence.zh}</div>
                   </div>
-                  <button className="icon-btn" onClick={() => say(f.sentence.en)} title="朗读"><Icon name="volume" size={18} /></button>
+                  <button className="icon-btn" onClick={() => sayIt(f.sentence.en)} title="朗读"><Icon name="volume" size={18} /></button>
                   <RankBadge rank={ranksRef.current[id]} size="sm" />
                 </div>
               );
@@ -281,7 +346,21 @@ export default function Learn({ route, nav, back }: PageProps) {
         </button>
         <div className="learn-head">
           <div className="learn-title">{unit.title}</div>
-          <div className="learn-sub">{MODE_NAME[route.mode || 'mix']} · 第 {idx + 1} / {steps.length} 步</div>
+          <div className="learn-sub">
+            {MODE_NAME[route.mode || 'mix']} · 第 {idx + 1} / {steps.length} 步
+            {srcLabel && <span className="say-source">音源：{SOURCE_NAME[srcLabel]}</span>}
+          </div>
+        </div>
+        <div className="say-tools">
+          <button className={`say-chip ${accent === 'UK' ? 'on' : ''}`} onClick={toggleAccent} title="切换美音 / 英音">
+            {accent === 'US' ? '美音 US' : '英音 UK'}
+          </button>
+          <button className={`say-chip ${slow ? 'on' : ''}`} onClick={() => setSlow((v) => !v)} title="慢速跟读">
+            {slow ? '慢速 0.68×' : '常速'}
+          </button>
+          <button className="say-btn" onClick={() => sayIt(sentence.en)} title="重播这一句（空格）">
+            <Icon name="volume" size={18} />
+          </button>
         </div>
         <div className="learn-xp">+{xpGained} XP</div>
       </div>
@@ -331,6 +410,13 @@ export default function Learn({ route, nav, back }: PageProps) {
             {step.type === 'en2zh' && <TransExercise sentence={sentence} step={step} onDone={handleDone} />}
           </div>
         )}
+        {phase === 'work' && (
+          <div className="kbd-row">
+            <span className="kbd-tip">
+              {step.type === 'guess' ? '数字键 1–4 选择 · ' : ''}空格 重播这一句 · 右上角可切美音 / 英音 / 慢速
+            </span>
+          </div>
+        )}
 
         {phase === 'done' && (
           <>
@@ -340,7 +426,7 @@ export default function Learn({ route, nav, back }: PageProps) {
                   <Icon name={lastInfo.success ? 'check' : 'eye'} size={18} />
                   {lastInfo.success ? '正确！' : '没关系，看懂这一句就是收获'}
                 </span>
-                <button className="btn soft sm" onClick={() => say(sentence.en)}>
+                <button className="btn soft sm" onClick={() => sayIt(sentence.en)}>
                   <Icon name="volume" size={16} /> 朗读整句
                 </button>
               </div>

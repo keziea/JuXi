@@ -1,9 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { BookMeta, DayStat, State, Unit } from '../types';
+import { BookMeta, DayStat, LastSession, State, Unit } from '../types';
 import { todayKey, dateKeyOffset } from '../lib/check';
 import { schedule } from '../lib/srs';
+import { setSfxMuted } from '../lib/sfx';
 
 const KEY = 'juxi.state.v1';
+const SNAP_PREFIX = 'juxi.snap.';
+const SNAP_KEEP = 7;
+/** 发音设置版本：1 = 内置离线发音包成为默认（v1.3.0 起） */
+const AUDIO_VER = 1;
 
 export function defaultState(): State {
   return {
@@ -11,11 +16,13 @@ export function defaultState(): State {
       theme: 'mist',
       fontSize: 17,
       rate: 1.0,
-      engine: 'sys',
+      engine: 'auto',
       accent: 'US',
       fx: 'full',
       dailyGoal: 6,
-      autoSpeak: true
+      autoSpeak: true,
+      sfx: true,
+      audioVer: AUDIO_VER
     },
     progress: {},
     lessons: {},
@@ -29,10 +36,17 @@ export function defaultState(): State {
 
 function normalizeState(s: any): State {
   const d = defaultState();
+  const settings = { ...d.settings, ...(s.settings || {}) };
+  // 老版本默认是机械的系统语音，升级到 v1.3.0 时统一迁到「自动（内置离线包优先）」
+  if (settings.audioVer !== AUDIO_VER) {
+    settings.engine = 'auto';
+    settings.audioVer = AUDIO_VER;
+  }
+  if (!['auto', 'pack', 'youdao', 'sys'].includes(settings.engine)) settings.engine = 'auto';
   return {
     ...d,
     ...s,
-    settings: { ...d.settings, ...(s.settings || {}) },
+    settings,
     stats: { ...d.stats, ...(s.stats || {}) },
     imported: Array.isArray(s.imported) ? s.imported : [],
     books: Array.isArray(s.books) ? s.books : []
@@ -82,6 +96,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     el.dataset.fx = state.settings.fx;
     el.style.setProperty('--font-base', `${state.settings.fontSize}px`);
   }, [state.settings.theme, state.settings.fx, state.settings.fontSize]);
+
+  useEffect(() => {
+    setSfxMuted(state.settings.sfx === false);
+  }, [state.settings.sfx]);
+
+  // 每天第一次打开软件时自动留一份快照，误重置也能捞回来
+  useEffect(() => {
+    snapshotToday(state);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return <Ctx.Provider value={{ state, update }}>{children}</Ctx.Provider>;
 }
@@ -181,6 +205,114 @@ export function importState(raw: string): State | null {
     const data = json && json.state ? json.state : json;
     if (!data || typeof data !== 'object' || !data.settings) return null;
     return normalizeState(data);
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------ 断点续学 ------------------------------ */
+
+export function noteSession(d: State, s: Omit<LastSession, 'at'>) {
+  d.lastSession = { ...s, at: Date.now() };
+}
+
+export function clearSession(d: State) {
+  d.lastSession = undefined;
+}
+
+/* --------------------------- 每日自动快照（可回滚） --------------------------- */
+
+export interface SnapInfo {
+  key: string;
+  date: string;
+  at: number;
+  bytes: number;
+  slim: boolean;
+  sentences: number;
+}
+
+interface SnapPayload {
+  app: 'juxi';
+  version: 1;
+  at: number;
+  slim?: boolean;
+  state: State;
+}
+
+function snapKeys(): string[] {
+  const out: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(SNAP_PREFIX)) out.push(k);
+    }
+  } catch {}
+  return out.sort();
+}
+
+function pruneSnapshots() {
+  const keys = snapKeys();
+  const over = keys.length - SNAP_KEEP;
+  for (let i = 0; i < over; i++) {
+    try {
+      localStorage.removeItem(keys[i]);
+    } catch {}
+  }
+}
+
+function writeSnap(key: string, payload: SnapPayload): boolean {
+  try {
+    localStorage.setItem(key, JSON.stringify(payload));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 今天还没有快照就存一份；配额不够时退化成“不含导入书籍”的瘦快照 */
+export function snapshotToday(state: State) {
+  const key = SNAP_PREFIX + todayKey();
+  try {
+    if (localStorage.getItem(key)) return;
+  } catch {
+    return;
+  }
+  const full: SnapPayload = { app: 'juxi', version: 1, at: Date.now(), state };
+  if (writeSnap(key, full)) {
+    pruneSnapshots();
+    return;
+  }
+  const slimState: State = { ...state, imported: [], books: [] };
+  const slim: SnapPayload = { app: 'juxi', version: 1, at: Date.now(), slim: true, state: slimState };
+  if (writeSnap(key, slim)) pruneSnapshots();
+}
+
+export function listSnapshots(): SnapInfo[] {
+  const out: SnapInfo[] = [];
+  for (const key of snapKeys()) {
+    try {
+      const raw = localStorage.getItem(key) || '';
+      const p = JSON.parse(raw) as SnapPayload;
+      out.push({
+        key,
+        date: key.slice(SNAP_PREFIX.length),
+        at: p.at || 0,
+        bytes: raw.length,
+        slim: !!p.slim,
+        sentences: p.state ? Object.keys(p.state.progress || {}).length : 0
+      });
+    } catch {}
+  }
+  return out.sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+export function readSnapshot(key: string): State | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as SnapPayload;
+    if (!p || !p.state) return null;
+    return normalizeState(p.state);
   } catch {
     return null;
   }

@@ -2,20 +2,6 @@ import { useEffect, useState } from 'react';
 import { Icon } from './ui';
 import { LogoMark } from './Logo';
 
-declare global {
-  interface Window {
-    juxi?: {
-      min(): void;
-      max(): void;
-      close(): void;
-      isMax(): Promise<boolean>;
-      version(): Promise<string>;
-      openExternal(url: string): Promise<void>;
-      onWinState(cb: (s: { maximized: boolean }) => void): () => void;
-    };
-  }
-}
-
 export default function TitleBar() {
   const [max, setMax] = useState(false);
   useEffect(() => {

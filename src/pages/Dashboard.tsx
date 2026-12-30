@@ -39,6 +39,14 @@ export default function Dashboard({ nav }: PageProps) {
   const touchedUnit = touched ? findUnit(units, touched[0]) : undefined;
   const ctaLabel = touchedUnit && !state.lessons[touchedUnit.id]?.done ? '继续学习' : touched ? '继续下一讲' : '开始第一讲';
 
+  // 断点续学：上次练到哪一步，首页直接一键接着
+  const ls = state.lastSession;
+  const lsUnit = ls && ls.steps > 0 ? findUnit(units, ls.unitId) : undefined;
+  const resume = ls && lsUnit ? { unit: lsUnit, sess: ls } : null;
+  const resumeText = resume
+    ? `上次停在《${resume.unit.title}》第 ${resume.sess.idx + 1}/${resume.sess.steps} 步，接着往下练。`
+    : '';
+
   return (
     <div className="page">
       <section className="hero">
@@ -51,14 +59,28 @@ export default function Dashboard({ nav }: PageProps) {
           <p className="hero-sub">
             {due > 0
               ? `有 ${due} 个句子到了该复习的时间，先复习 5 分钟，再学新课。`
+              : resume
+              ? resumeText
               : touched
               ? `上次学到《${touchedUnit?.title}》。接着往下练，句子会越拆越顺。`
               : '从 There is 开始，把每一句拆开、拼回、写出来。每天 10 分钟就够。'}
           </p>
           <div className="hero-actions">
-            <button className="btn light lg" onClick={() => nav({ page: 'unit', unitId: nextUnit.id })}>
-              <Icon name="play" size={18} /> {ctaLabel} · {nextUnit.title}
-            </button>
+            {resume && (
+              <button
+                className="btn light lg"
+                onClick={() =>
+                  nav({ page: 'learn', unitId: resume.sess.unitId, mode: resume.sess.mode, offset: resume.sess.offset, nonce: Date.now() })
+                }
+              >
+                <Icon name="play" size={18} /> 继续上次 · {resume.unit.title}
+              </button>
+            )}
+            {(!resume || resume.unit.id !== nextUnit.id) && (
+              <button className={`btn ${resume ? 'glass' : 'light'} lg`} onClick={() => nav({ page: 'unit', unitId: nextUnit.id })}>
+                <Icon name="play" size={18} /> {ctaLabel} · {nextUnit.title}
+              </button>
+            )}
             {due > 0 && (
               <button className="btn glass lg" onClick={() => nav({ page: 'review' })}>
                 <Icon name="review" size={18} /> 今日复习 {due}

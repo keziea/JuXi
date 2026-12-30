@@ -188,6 +188,89 @@ try {
   errors.push(`[book-flow] ${e.message}`);
 }
 
+/* ------------------- v1.3.0：内置离线发音包 + 断点续学 + 快照 ------------------- */
+try {
+  // 1) 构建产物里音频包是否真被打进 dist
+  const manifestPath = path.join(root, 'src', 'data', 'audio-manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const usKeys = Object.keys(manifest.us || {});
+  const ukKeys = Object.keys(manifest.uk || {});
+  const distAudio = path.join(root, 'dist', 'audio');
+  if (!fs.existsSync(distAudio)) throw new Error('dist/audio 不存在：离线发音包没被打包');
+  const distCount = fs.readdirSync(path.join(distAudio, 'us')).length + fs.readdirSync(path.join(distAudio, 'uk')).length;
+  if (usKeys.length < 480) throw new Error(`美音条目偏少：${usKeys.length}`);
+  if (ukKeys.length < 380) throw new Error(`英音条目偏少：${ukKeys.length}`);
+  if (distCount < 800) throw new Error(`dist 音频文件偏少：${distCount}`);
+  console.log(`pack ok: us=${usKeys.length} uk=${ukKeys.length} distFiles=${distCount}`);
+
+  // 2) 渲染层能不能真的把内置音频解码出来（断网也能放）
+  const decode = await page.evaluate(async () => {
+    const test = (url) =>
+      new Promise((resolve) => {
+        const a = new Audio(url);
+        const t = setTimeout(() => resolve({ url, ok: false, why: 'timeout' }), 8000);
+        a.onloadedmetadata = () => {
+          clearTimeout(t);
+          resolve({ url, ok: a.duration > 0.2, dur: Math.round(a.duration * 100) / 100 });
+        };
+        a.onerror = () => {
+          clearTimeout(t);
+          resolve({ url, ok: false, why: 'error' });
+        };
+      });
+    return Promise.all([test('./audio/us/us-0001.mp3'), test('./audio/uk/uk-0097.mp3')]);
+  });
+  for (const r of decode) {
+    if (!r.ok) throw new Error(`内置音频无法播放 ${r.url} (${r.why || 'dur=0'})`);
+    console.log(`pack playable: ${r.url} ${r.dur}s`);
+  }
+
+  // 3) 主进程发音缓存桥在不在
+  const bridge = await page.evaluate(() => !!(window.juxi && window.juxi.tts && typeof window.juxi.tts.get === 'function'));
+  if (!bridge) throw new Error('缺少 window.juxi.tts 发音缓存桥');
+
+  // 4) 设置页：四种发音方式 + 离线包状态 + 快照列表
+  await page.locator('.sidebar >> text=设置').first().click();
+  await page.waitForTimeout(900);
+  const engineCount = await page.locator('.engine-tile').count();
+  if (engineCount !== 4) throw new Error(`发音方式应有 4 种，实际 ${engineCount}`);
+  const autoOn = await page.locator('.engine-tile.on b').first().innerText();
+  if (!autoOn.includes('自动')) throw new Error(`默认发音方式不是自动：${autoOn}`);
+  const badge = await page.locator('.pack-badge').innerText();
+  if (!badge.includes('内置离线发音包')) throw new Error('设置页缺少离线发音包状态');
+  const snapCount = await page.locator('.snap-list li').count();
+  if (snapCount < 1) throw new Error('没有生成每日快照');
+  await page.screenshot({ path: path.join(outDir, `${idx}-发音设置.png`) });
+  idx++;
+  console.log('settings audio ok');
+
+  // 5) 断点续学：练一步 → 退出 → 首页出现“继续上次”
+  await page.locator('.sidebar >> text=今日学习').first().click();
+  await page.waitForTimeout(700);
+  await page.locator('.unit-card').first().click();
+  await page.waitForTimeout(700);
+  await page.locator('button:has-text("综合闯关")').first().click();
+  await page.waitForTimeout(900);
+  const opt = page.locator('.stage .opt-btn').first();
+  await page.screenshot({ path: path.join(outDir, `${idx}-练习页发音工具条.png`) });
+  idx++;
+  if (await opt.count()) {
+    await opt.click();
+    await page.waitForTimeout(1200);
+  }
+  await page.locator('.learn-top .icon-btn').first().click();
+  await page.waitForTimeout(700);
+  await page.locator('.sidebar >> text=今日学习').first().click();
+  await page.waitForTimeout(900);
+  const heroBtns = await page.locator('.hero-actions').innerText();
+  if (!heroBtns.includes('继续上次')) throw new Error(`首页没有“继续上次”：${heroBtns}`);
+  await page.screenshot({ path: path.join(outDir, `${idx}-断点续学.png`) });
+  idx++;
+  console.log('resume ok');
+} catch (e) {
+  errors.push(`[audio-flow] ${e.message}`);
+}
+
 console.log('ERRORS:', errors.length);
 errors.forEach((e) => console.log(' ', e));
 console.log('LOGS:', logs.length);

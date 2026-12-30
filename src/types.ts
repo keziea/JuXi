@@ -46,15 +46,22 @@ export interface BookMeta {
   createdAt: number;
 }
 
+/** 发音引擎：auto 全链路自动 / pack 只用内置离线包 / youdao 在线真人优先 / sys 只用系统语音 */
+export type AudioEngine = 'auto' | 'pack' | 'youdao' | 'sys';
+
 export interface Settings {
   theme: 'mist' | 'ink' | 'parchment';
   fontSize: number;
   rate: number;
-  engine: 'sys' | 'youdao';
+  engine: AudioEngine;
   accent: 'US' | 'UK';
   fx: 'full' | 'lite' | 'off';
   dailyGoal: number;
   autoSpeak: boolean;
+  /** 界面音效（答对 / 答错 / 完成），默认开 */
+  sfx?: boolean;
+  /** 发音设置版本号，用于把老版本默认值迁移到离线发音包（见 store.normalizeState） */
+  audioVer?: number;
 }
 
 export interface SenProg {
@@ -103,9 +110,21 @@ export interface State {
   books: BookMeta[];
   words: Record<string, WordNote>;
   notes: Record<string, string>;
+  /** 上次练习位置（用于首页“继续上次”） */
+  lastSession?: LastSession;
 }
 
 export type SessionMode = 'mix' | 'recall' | 'dictation' | 'en2zh' | 'all' | 'review';
+
+/** 断点续学：上次练到哪一讲、哪种模式、第几步 */
+export interface LastSession {
+  unitId: string;
+  mode: SessionMode;
+  offset: number;
+  idx: number;
+  steps: number;
+  at: number;
+}
 
 export interface Route {
   page: 'dashboard' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';

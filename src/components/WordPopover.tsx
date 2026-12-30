@@ -25,6 +25,12 @@ export default function WordPopover({ word, x, y, onClose }: { word: string; x: 
     };
   }, [word]);
 
+  // 点开单词就把它读出来（可在设置里关掉自动朗读）
+  useEffect(() => {
+    if (state.settings.autoSpeak) say(word);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [word]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -64,6 +70,9 @@ export default function WordPopover({ word, x, y, onClose }: { word: string; x: 
           <div className="wp-actions">
             <button className="icon-btn" title="朗读" onClick={() => say(word)}>
               <Icon name="volume" size={18} />
+            </button>
+            <button className="icon-btn" title="慢速再读一遍" onClick={() => say(word, { rate: 0.58 })}>
+              <Icon name="pause" size={16} />
             </button>
             <button className={`icon-btn ${saved ? 'on' : ''}`} title={saved ? '移出生词本' : '收藏到生词本'} onClick={toggleSave}>
               <Icon name="star" size={18} />
