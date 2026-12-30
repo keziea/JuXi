@@ -132,18 +132,24 @@ function pruneCache() {
   } catch {}
 }
 
-async function fetchAudio(text, accent) {
+async function fetchAudio(text, accent, source = 'auto') {
   const words = (text.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
   const sources = [];
-  if (words <= 2) {
-    sources.push({
-      url: `https://dict.youdao.com/dictvoice?le=eng&audio=${encodeURIComponent(text)}&type=${accent === 'UK' ? 1 : 2}`,
-      referer: 'https://dict.youdao.com/'
-    });
-  }
-  if (accent !== 'UK' || words <= 2) {
+  const youdao = {
+    url: `https://dict.youdao.com/dictvoice?le=eng&audio=${encodeURIComponent(text)}&type=${accent === 'UK' ? 1 : 2}`,
+    referer: 'https://dict.youdao.com/'
+  };
+  const baidu = { url: `https://fanyi.baidu.com/gettts?lan=en&text=${encodeURIComponent(text)}&spd=3&source=web` };
+  if (source === 'youdao') {
+    sources.push(youdao);
+  } else if (source === 'baidu') {
+    sources.push(baidu);
+  } else {
+    if (words <= 2) sources.push(youdao);
     // 英音长句没有免费整句源，交给系统英音；美音长句走百度
-    if (words > 2) sources.push({ url: `https://fanyi.baidu.com/gettts?lan=en&text=${encodeURIComponent(text)}&spd=3&source=web` });
+    if (accent !== 'UK' || words <= 2) {
+      if (words > 2) sources.push(baidu);
+    }
   }
 
   for (const s of sources) {
@@ -167,11 +173,12 @@ async function fetchAudio(text, accent) {
   return null;
 }
 
-ipcMain.handle('tts:get', async (_e, text, accent) => {
+ipcMain.handle('tts:get', async (_e, text, accent, source) => {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   if (!t || t.length > 400) return { ok: false };
   const acc = accent === 'UK' ? 'UK' : 'US';
-  const keyBase = audioKey(t, acc);
+  const src = source === 'youdao' || source === 'baidu' ? source : 'auto';
+  const keyBase = audioKey(t, src === 'auto' ? acc : `${acc}|${src}`);
   const dir = audioDir();
   try {
     fs.mkdirSync(dir, { recursive: true });
@@ -185,7 +192,7 @@ ipcMain.handle('tts:get', async (_e, text, accent) => {
     } catch {}
   }
 
-  const fresh = await fetchAudio(t, acc);
+  const fresh = await fetchAudio(t, acc, src);
   if (!fresh) return { ok: false };
   const file = path.join(dir, `${keyBase}.${fresh.ext}`);
   try {
@@ -230,6 +237,115 @@ ipcMain.handle('tts:clear', () => {
   }
 });
 
+/* ----------------------------- 扫描版 PDF：离线 OCR（tesseract.js，纯本机） -----------------------------
+ * 渲染层把 PDF 每页画成 PNG（英文 2.4 倍、中文 3.0 倍），逐页发给主进程识别；
+ * 英文通道 eng 读正文、中文通道 chi_sim 读参考译文（分开识别最准）。
+ * 识别结果按「文件指纹 + 页码 + 语言」缓存在 userData/ocr-cache，同一本书第二次导瞬间完成。
+ */
+let tessModule = null;
+const ocrWorkers = new Map();
+const ocrCacheDir = () => path.join(app.getPath('userData'), 'ocr-cache');
+const ocrCacheKey = (key, pageNo, lang) =>
+  crypto.createHash('sha1').update(`${key}|${pageNo}|${lang}`).digest('hex');
+
+function ocrLangDir() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'app', 'dist', 'ocr', 'lang')
+    : path.join(app.getAppPath(), 'dist', 'ocr', 'lang');
+}
+
+function pngSize(buf) {
+  try {
+    if (buf.length > 24 && buf[0] === 0x89 && buf[1] === 0x50) {
+      return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+    }
+  } catch {}
+  return { w: 0, h: 0 };
+}
+
+async function getOcrWorker(lang) {
+  if (!ocrWorkers.has(lang)) {
+    const p = (async () => {
+      if (!tessModule) tessModule = require('tesseract.js');
+      const langPath = ocrLangDir();
+      const cachePath = path.join(app.getPath('userData'), 'ocr-lang-cache');
+      try { fs.mkdirSync(cachePath, { recursive: true }); } catch {}
+      return await tessModule.createWorker(lang, 1, { langPath, cachePath, gzip: true });
+    })();
+    ocrWorkers.set(lang, p);
+    p.catch(() => ocrWorkers.delete(lang));
+  }
+  return ocrWorkers.get(lang);
+}
+
+ipcMain.handle('ocr:page', async (_e, payload) => {
+  const t0 = Date.now();
+  try {
+    const key = String(payload?.key || '');
+    const pageNo = Number(payload?.page || 0);
+    const lang = payload?.lang === 'chi_sim' ? 'chi_sim' : 'eng';
+    const png = String(payload?.png || '');
+    if (!key || !pageNo || !png.startsWith('data:image/png;base64,')) return { ok: false, error: '参数不完整' };
+    const dir = ocrCacheDir();
+    try { fs.mkdirSync(dir, { recursive: true }); } catch {}
+    const cfile = path.join(dir, `${ocrCacheKey(key, pageNo, lang)}.json`);
+    if (fs.existsSync(cfile)) {
+      try {
+        const hit = JSON.parse(fs.readFileSync(cfile, 'utf8'));
+        if (hit && Array.isArray(hit.lines)) return { ok: true, ...hit, cached: true, ms: Date.now() - t0 };
+      } catch {}
+    }
+    const buf = Buffer.from(png.slice(png.indexOf(',') + 1), 'base64');
+    const worker = await getOcrWorker(lang);
+    const { data } = await worker.recognize(buf, {}, { blocks: true, text: false });
+    const lines = [];
+    for (const b of data.blocks || []) {
+      for (const pa of b.paragraphs || []) {
+        for (const l of pa.lines || []) {
+          const txt = (l.text || '').replace(/\n/g, ' ').trim();
+          const words = (l.words || [])
+            .map((w) => ({ t: w.text, x0: w.bbox.x0, x1: w.bbox.x1 }))
+            .filter((w) => w.t && w.t.trim());
+          if (txt) lines.push({ t: txt, x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1, c: Math.round(l.confidence), words });
+        }
+      }
+    }
+    const { w, h } = pngSize(buf);
+    const out = { w, h, lines };
+    try { fs.writeFileSync(cfile, JSON.stringify(out)); } catch {}
+    return { ok: true, ...out, cached: false, ms: Date.now() - t0 };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+});
+
+ipcMain.handle('ocr:stats', () => {
+  const dir = ocrCacheDir();
+  let count = 0;
+  let bytes = 0;
+  try {
+    if (fs.existsSync(dir)) {
+      for (const n of fs.readdirSync(dir)) {
+        try {
+          const st = fs.statSync(path.join(dir, n));
+          if (st.isFile()) { count++; bytes += st.size; }
+        } catch {}
+      }
+    }
+  } catch {}
+  return { count, bytes, dir };
+});
+
+ipcMain.handle('ocr:clear', () => {
+  const dir = ocrCacheDir();
+  try {
+    if (fs.existsSync(dir)) for (const n of fs.readdirSync(dir)) fs.unlinkSync(path.join(dir, n));
+    return true;
+  } catch {
+    return false;
+  }
+});
+
 ipcMain.on('win:min', () => win && win.minimize());
 ipcMain.on('win:max', () => {
   if (!win) return;
@@ -255,5 +371,8 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
+  for (const p of ocrWorkers.values()) {
+    p.then((w) => w && w.terminate && w.terminate()).catch(() => {});
+  }
   if (process.platform !== 'darwin') app.quit();
 });
