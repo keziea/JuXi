@@ -60,6 +60,8 @@ export interface Settings {
   autoSpeak: boolean;
   /** 界面音效（答对 / 答错 / 完成），默认开 */
   sfx?: boolean;
+  /** 发音人 id（v1.4.0）：'auto' 或 pack-us / youdao-us / baidu-us / sys:<系统语音名> 等 */
+  voice?: string;
   /** 发音设置版本号，用于把老版本默认值迁移到离线发音包（见 store.normalizeState） */
   audioVer?: number;
 }
