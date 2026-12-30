@@ -18,7 +18,9 @@ fs.mkdirSync(outDir, { recursive: true });
 const errors = [];
 const logs = [];
 
-const app = await electron.launch({ executablePath: electronPath, args: [root], cwd: root });
+const profileDir = path.join(outDir, 'electron-e2e-profile');
+fs.rmSync(profileDir, { recursive: true, force: true });
+const app = await electron.launch({ executablePath: electronPath, args: [root, `--user-data-dir=${profileDir}`], cwd: root });
 const page = await app.firstWindow();
 page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
 page.on('pageerror', (e) => errors.push(e.message));

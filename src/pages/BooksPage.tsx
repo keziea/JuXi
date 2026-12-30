@@ -16,7 +16,7 @@ export default function BooksPage({ nav }: PageProps) {
     <div className="page">
       <PageHead
         title="书库"
-        sub="把整本书导进来，按它自己的单元一课一课练：听写、中译英默写、英译中回译、混合挑战，你自己挑。"
+        sub="从电脑里选一本电子书，按它自己的单元一课一课练：听写、中译英默写、英译中回译、混合挑战，你自己挑。"
         action={
           <button className="btn primary" onClick={() => nav({ page: 'import' })}>
             <Icon name="plus" size={17} /> 导入书籍
@@ -28,9 +28,9 @@ export default function BooksPage({ nav }: PageProps) {
         <div className="empty card">
           <div className="empty-ico"><Icon name="library" size={30} /></div>
           <h3>书库还是空的</h3>
-          <p>把一本 .txt / .md 电子书（或者直接粘贴课文）导进来，软件会自动按「Lesson / Unit / 第 X 课 / 第 X 章」拆成一个个单元，每个单元都能单独选玩法。</p>
+          <p>从电脑里选一本电子书导进来（TXT、EPUB、DOCX、PDF、MD、HTML 等都可以），软件会按原书的「Lesson / Unit / 章节 / 第 X 课」拆成一个个单元，每个单元都能单独选玩法。</p>
           <div className="row gap">
-            <button className="btn primary" onClick={() => nav({ page: 'import' })}><Icon name="plus" size={17} /> 导入第一本书</button>
+            <button className="btn primary" onClick={() => nav({ page: 'import' })}><Icon name="plus" size={17} /> 选择一本书导入</button>
             <button className="btn soft" onClick={() => nav({ page: 'courses' })}>先看内置 16 讲</button>
           </div>
         </div>

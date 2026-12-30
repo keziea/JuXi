@@ -172,14 +172,6 @@ export function buildImportedUnit(text: string, name: string): { unit: Unit | nu
   return { unit, errors: res.errors, count: res.sentences.length };
 }
 
-export const IMPORT_SAMPLE = `# 我的第一课：日常问候
-How are you doing today? ||| 你今天过得怎么样？
-I'm fine, thank you. ||| 我很好，谢谢。
-Nice to meet you. ||| 很高兴认识你。
-Where are you from? ||| 你来自哪里？
-I am from Chengdu. ||| 我来自成都。
-See you tomorrow! ||| 明天见！`;
-
 /* =========================================================================
    书籍导入：把一整本书（txt / md / 粘贴文本）按「单元 / 课 / 章」自动分章，
    每章成为一个可独立选择玩法的单元（Unit），自动拆块；支持中英对照、
@@ -319,10 +311,12 @@ export function parseBook(text: string, fallbackTitle = '我的书'): ParsedBook
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
-    // 文件最顶部的 # 标题作为书名（还没开章时）
+    // 文件最顶部的 # 标题作为书名（还没开章时）；同时留作“书名同章”，若后面没有内容会自动跳过
     const md = line.match(/^#\s+(.+)$/);
     if (md && !cur && !bookTitle) {
       bookTitle = md[1].trim();
+      cur = { title: bookTitle, lines: [] };
+      rawChapters.push(cur);
       continue;
     }
     const h = headingOf(line);
@@ -388,26 +382,3 @@ export function buildBook(text: string, name: string): BuiltBook {
   const sentenceCount = units.reduce((n, u) => n + u.sentences.length, 0);
   return { book, units, errors: [], chapterCount: units.length, sentenceCount };
 }
-
-export const BOOK_SAMPLE = `# 我的第一本英语读本
-
-Lesson 1 A new morning
-Good morning, Tom. How are you today?
-I am fine, thank you. And you?
-I am fine too. It is a nice day.
-Let us go to school together.
-好的，早上好，汤姆。你今天好吗？
-我很好，谢谢。你呢？
-我也很好。今天天气真好。
-我们一起去上学吧。
-
-Lesson 2 At the station
-The train is coming.
-Please stand behind the yellow line.
-Where are you going this weekend?
-I am going to visit my grandparents.
-火车就要进站了。
-请站在黄线后面。
-这个周末你要去哪里？
-我要去看望我的爷爷奶奶。
-`;

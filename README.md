@@ -18,7 +18,7 @@
   </a>
 </p>
 
-<p><sub><strong>v1.2.1</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.2.2</strong> · 两个按钮都始终指向<strong>最新版</strong> · 安装包（Windows x64 安装程序）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -30,7 +30,7 @@
 
 > **看**（认语块）→ **猜**（判成分）→ **拼 · 填**（拼块成句 / 挖空填空）→ **写 · 听**（中译英默写 / 听写）
 
-它还支持**导入整本书**：把你手里的电子书（如新概念课文、英语读本）导进来，自动按原书的 Lesson / Unit / 第 X 课拆成单元，一个单元一个单元地练——听写、中译英、英译中回译、综合闯关、混合挑战，**每个单元自己挑玩法**。
+它还支持**导入整本书**：全新安装后书库是空的，你自己从电脑里选一本书（EPUB / TXT / DOCX / PDF 等常见格式都行），软件自动抽字、按原书的 Lesson / Unit / 第 X 课拆成单元，一个单元一个单元地练——听写、中译英、英译中回译、综合闯关、混合挑战，**每个单元自己挑玩法**。
 
 | 例句 | 中文 | 逐块拆解 |
 |---|---|---|
@@ -38,11 +38,40 @@
 
 ---
 
+## 🆕 v1.2.2：空书库 + 任意常见电子书导入
+
+- 📭 **初始书库为空、无示例书**：全新安装后没有任何内置书或示例书，第一本书由你自己选；内置 16 讲语法课程照旧保留。
+- 📚 **多格式电子书直接导入**：支持 `TXT`、`MD`、`EPUB`、`DOCX`、`PDF`（文字版）、`HTML`、`FB2`、`ODT`、`RTF`；点击选书或把书拖进导入区即可，自动抽字并实时预览书名、单元数、句数。
+- 🧱 **按原书结构拆单元**：EPUB 按 `spine` 章节顺序读取，Word 按 Heading / Title 转单元标题，PDF 按标题行识别 `Lesson / Unit / Chapter / 第 N 课`；中英文按序配对，一个单元一个单元练。
+- 🔤 **中文编码自动识别**：TXT 自动识别 UTF-8、UTF-16 BOM 与 GB18030（兼容 GBK），老中文记事本文件也不乱码。
+- 💬 **边界有中文提示**：`MOBI / AZW3` 提示先转 EPUB；扫描版 PDF 提示没有可提取的文字；加密或损坏文件、超过 300 MB 文件都会明确说明原因，不会偷偷失败。
+
+> v1.2.1 的子路由自动导航继续保留：安装目录页点 **浏览** 选 `E:\` 后，路径框立即自动补成 `E:\JuXi`。
+
+---
+
+## 🆕 v1.2.1：子路由自动导航（目录页可见）
+
+安装时不用自己输英文文件夹名：在“选定安装位置”页点 **浏览** 选择任意文件夹，路径框会**立即自动补上 `JuXi`**——例如选 `E:\`，路径框马上显示 `E:\JuXi`；选 `D:\Apps`，马上显示 `D:\Apps\JuXi`，然后直接安装到这个子目录里：
+
+```
+<你选择的父目录>\          例如 E:\
+└─ JuXi\                   ← 路径框自动补全，真实程序与卸载器都在这里
+   ├─ 句析.exe
+   ├─ resources\
+   ├─ locales\
+   └─ Uninstall 句析.exe
+```
+
+默认安装路径也是 `%LOCALAPPDATA%\Programs\JuXi`。桌面快捷方式、开始菜单快捷方式、安装完成页的“立即运行”和卸载信息里的程序图标都会**自动导航**到 `JuXi\句析.exe`；不会出现 `juxi-grammar\JuXi` 双层目录。卸载时清掉程序文件、快捷方式和卸载信息（若留下空的 `JuXi` 文件夹可直接删除），学习数据保留。
+
+---
+
 ## 🆕 v1.1.0：整本书导入 · 书库 · 多玩法
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/import.jpg" alt="导入整本书" /><br/><sub><b>导入整本书</b>：选 .txt / .md 或直接粘贴，实时预览自动拆出的单元</sub></td>
+<td width="50%"><img src="docs/screenshots/import.jpg" alt="导入整本书" /><br/><sub><b>导入整本书</b>：选书或拖入电子书，实时预览自动拆出的单元</sub></td>
 <td width="50%"><img src="docs/screenshots/library.jpg" alt="书库" /><br/><sub><b>书库</b>：所有导入的书一目了然，带整书进度</sub></td>
 </tr>
 <tr>
@@ -55,9 +84,6 @@
 </tr>
 </table>
 
-### 本轮新增
-
-- 📚 **导入整本书**：支持 `.txt` / `.md`（UTF-8）文件或直接粘贴；自动识别 `Lesson 1`、`Unit 2`、`Chapter 3`、`第 1 课`、`# 标题` 等章节标题拆成单元；中英文支持「先英后中按序配对」「逐行交替」「`英文 ||| 中文`」三种写法，实时解析预览。
 - 📖 **书库与书目**：书卡、渐变书封、整书进度条、「继续学」自动定位到第一个未通关单元；单元目录逐行显示句数、是否含中文、本单元进度与最佳评级。
 - 🎮 **五种玩法按单元任选**：
   - **综合闯关**：句析四步法完整过一遍；
@@ -85,34 +111,32 @@
 
 ---
 
-## 🧭 v1.2.1 新增：子路由自动导航（目录页可见）
-
-安装时不用自己输英文文件夹名：在“选定安装位置”页点 **浏览** 选择任意文件夹，路径框会**立即自动补上 `JuXi`**——例如选 `E:\`，路径框马上显示 `E:\JuXi`；选 `D:\Apps`，马上显示 `D:\Apps\JuXi`，然后直接安装到这个子目录里：
-
-```
-<你选择的父目录>\          例如 E:\
-└─ JuXi\                   ← 路径框自动补全，真实程序与卸载器都在这里
-   ├─ 句析.exe
-   ├─ resources\
-   ├─ locales\
-   └─ Uninstall 句析.exe
-```
-
-默认安装路径也是 `%LOCALAPPDATA%\Programs\JuXi`。桌面快捷方式、开始菜单快捷方式、安装完成页的“立即运行”和卸载信息里的程序图标都会**自动导航**到 `JuXi\句析.exe`；不会出现 `juxi-grammar\JuXi` 双层目录。卸载时清掉程序文件、快捷方式和卸载信息（若留下空的 `JuXi` 文件夹可直接删除），学习数据保留。
-
----
 ## 🚀 快速开始
 
 1. 点顶部 **「下载安装包」** 下载 **`JuXi-Setup.exe`**（始终为最新版安装程序）；或点 **「下载压缩包」** 下载 **`JuXi-Source.zip`**（始终为最新版完整源码）。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\JuXi`，安装后桌面与开始菜单快捷方式自动指向 `JuXi\句析.exe`，无需手动找路径。
-3. 打开即学：首页点「开始第一讲」，或到「导入书籍」把整本书导进来按单元练。
+3. 打开即学：首页点「开始第一讲」，或到「导入书籍」点击或拖入你自己的第一本书，按原书单元练。
 
-> **压缩包怎么用**：`JuXi-Source.zip` 内含完整工程源码、文档、图标与截图资源，不包含 `node_modules` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`JuXi-Source.zip` 内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 > **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
 > 支持 Windows 10 / 11 64 位；除「有道在线发音」与「在线查词」外，其余功能**完全离线可用**。
 
-### 导入整本书的格式（节选）
+### 导入一本书：支持哪些格式
+
+| 格式 | 说明 |
+|---|---|
+| `TXT` / `MD` | 自动识别 UTF-8 / UTF-16 BOM / GB18030（兼容 GBK） |
+| `EPUB` | 读取 `container.xml → OPF → spine`，按章节顺序拆单元，`dc:title` 作书名 |
+| `DOCX` | 读 `word/document.xml`，Heading / Title 段落转单元标题，`core.xml` 取书名 |
+| `PDF`（文字版） | 读文字层，识别 `Lesson / Unit / Chapter / 第 N 课` 等标题行；扫描版无文字层会提示 |
+| `HTML` / `XHTML` | 读 `<title>`、`h1–h6` 与段落 / 列表块级文字 |
+| `FB2` / `ODT` / `RTF` | 读取 `book-title` / `section`、`text:h` / `text:p`、基础 RTF 控制字 |
+| `MOBI` / `AZW3` | 不直接解析，请先用 Calibre 等工具转成 EPUB 再导入 |
+
+- 单元标题识别：`Lesson / Unit / Chapter / Part / Module / Section / Text / Passage / Dialogue / Reading` 开头、`第 N 课 / 单元 / 章…`、`#` Markdown 标题、短编号行 `1. 标题`、短全大写英文行。
+- 单元内配对：`英文 ||| 中文`、英中混排一行、或英文段落在前中文段落在后按句序配对；只有英文的书同样可以练。
+- 自己准备 TXT 时，可以按下面的写法（导入后书库会显示为《我的第一本英语读本》）：
 
 ```
 # 我的第一本英语读本
@@ -128,9 +152,7 @@ Let us go to school together.
 我们一起去上学吧。
 ```
 
-- 标题行满足任一条即开一个新单元：`Lesson / Unit / Chapter / Part / Module / Section / Text / Passage / Dialogue / Reading` 开头、`第 N 课 / 单元 / 章…`、`#` Markdown 标题、短编号行 `1. 标题`、短全大写英文行。
-- 正文支持 `英文 ||| 中文`、英中混排一行、英文段落在前中文段落在后按句序配对；只有英文的书同样可以练。
-- 文件请用 **UTF-8** 保存（Windows 记事本「另存为」编码选 UTF-8）；详细规则见 [02 用户操作文档](docs/02_用户操作文档.md) 与 [05 课程与资源文档](docs/05_课程与资源文档.md)。
+详细规则见 [02 用户操作文档](docs/02_用户操作文档.md) 与 [05 课程与资源文档](docs/05_课程与资源文档.md)。
 
 ---
 
@@ -138,6 +160,7 @@ Let us go to school together.
 
 - **学习**：今日学习首页（今日目标环、四格统计、复习提醒、16 讲语法地图）、语法课程、书库、间隔复习
 - **练习**：猜一猜 · 句子成分、拼块成句、挖空填空、中译英默写、英译中回译、听写训练、混合挑战、综合闯关、单句评级与结算页
+- **导入**：TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 多格式电子书选书或拖入；粘贴单讲课程；解析预览后导入书库
 - **查阅**：语法库、音标教室、生词本、权威资源
 - **数据**：本地持久化（`localStorage` 键 `juxi.state.v1`）、导出 / 导入 JSON 备份、两步确认重置
 - **外观**：晨雾（默认）/ 夜航 / 羊皮纸三套主题；字号 14–22px；动效 完整 / 轻量 / 关闭
@@ -155,9 +178,9 @@ Let us go to school together.
 | 00 | [总操作文档](docs/00_总操作文档.md) | 文档地图、依赖关系、变更影响矩阵、升级联动流程、唯一事实来源（SSOT） |
 | 01 | [UI 设计文档](docs/01_UI设计文档.md) | 主题色板、字体字号、空间与组件规范、动效与高帧率原则、文案语气 |
 | 02 | [用户操作文档](docs/02_用户操作文档.md) | 安装、每个页面怎么用、五种玩法与混合挑战、书籍导入与按单元练、常见问题 |
-| 03 | [技术架构文档](docs/03_技术架构文档.md) | 技术栈、目录结构、进程模型与 IPC、状态存储、核心算法、构建与打包 |
+| 03 | [技术架构文档](docs/03_技术架构文档.md) | 技术栈、目录结构、进程模型与 IPC、状态存储、核心算法、电子书多格式解析、构建与打包 |
 | 04 | [功能规格文档](docs/04_功能规格文档.md) | 功能清单（FR 编号）、输入 / 行为 / 结果 / 验收标准、边界与异常 |
-| 05 | [课程与资源文档](docs/05_课程与资源文档.md) | 16 讲课程清单、数据字段规范、单讲与整本书导入格式、语法 / 发音来源 |
+| 05 | [课程与资源文档](docs/05_课程与资源文档.md) | 16 讲课程清单、数据字段规范、单讲与多格式电子书导入格式、语法 / 发音来源 |
 | 06 | [测试验收文档](docs/06_测试验收文档.md) | 自检脚本、最近一次执行结果、手工验收清单、已知问题、回归范围 |
 | 07 | [更新日志](docs/07_更新日志.md) | 每个版本的新增 / 变更 / 修复 / 已知问题 / 升级注意 |
 
@@ -198,12 +221,12 @@ npm run dist:local
 ├─ src/
 │  ├─ components/         图标、侧栏、题目组件（Guess / Chunk / Cloze / Recall / Dictation / TransExercise）
 │  ├─ pages/              Dashboard / Courses / Books / Book / Unit / Learn / Review / Library / Phonetics / Resources / Import / Words / Stats / Settings
-│  ├─ lib/                check（判定）/ srs（间隔复习）/ exercises（出题）/ importer（单讲与整本书解析）/ books / tts / dict
+│  ├─ lib/                check（判定）/ srs（间隔复习）/ exercises（出题）/ importer（单讲与整本书拆章配对）/ bookFile（多格式电子书解析）/ books / tts / dict
 │  ├─ state/              store（本地状态、持久化、导入导出）
 │  ├─ data/               内置 16 讲课程、44 音标、语法库、权威资源
 │  └─ styles.css          三主题变量与全部组件样式
 ├─ scripts/               check-data / smoke / e2e / smoke-packaged
-├─ build/                 应用图标（ico / png 多尺寸）
+├─ build/                 应用图标（ico / png 多尺寸）与安装脚本 installer.nsh
 ├─ docs/                  00–07 文档 + README 截图与按钮图
 └─ .github/               发布工作流（自动生成 Release 附件）
 ```
@@ -214,7 +237,7 @@ npm run dist:local
 
 | 平台 | 安装包固定入口 | 压缩包固定入口 | 内容 |
 |---|---|---|---|
-| **GitHub** | `releases/latest/download/JuXi-Setup.exe` | `releases/latest/download/JuXi-Source.zip` | 安装包约 77 MB；压缩包约 4.6 MB（完整源码、文档与资源） |
+| **GitHub** | `releases/latest/download/JuXi-Setup.exe` | `releases/latest/download/JuXi-Source.zip` | 安装包约 77.7 MB；压缩包约 4.6 MB（完整源码、文档与资源） |
 | **Gitee** | `releases/download/latest/JuXi-Setup.exe` | `releases/download/latest/JuXi-Source.zip` | 同上，Gitee 镜像下载 |
 
 ---
@@ -223,7 +246,8 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.2.1**（最新） | 2026-12-30 | 子路由自动导航补全：安装目录页点“浏览”后路径框立即显示 `<所选目录>\JuXi`，程序与卸载器直接落在单层 `JuXi` 内 | [下载安装包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.1) |
+| **v1.2.2**（最新） | 2026-12-30 | 空书库 + 多格式电子书导入：移除示例书与示例文本，支持 TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 选书或拖入，按原书章节自动拆单元 | [下载安装包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.2) |
+| v1.2.1 | 2026-12-30 | 子路由自动导航补全：安装目录页点“浏览”后路径框立即显示 `<所选目录>\JuXi`，程序与卸载器直接落在单层 `JuXi` 内 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.1) |
 | v1.2.0 | 2026-12-30 | 子路由自动导航初版：安装后创建 `JuXi` 子目录并自动改写快捷方式、启动入口与卸载图标 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.2.0) |
 | v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [下载安装包](https://github.com/keziea/JuXi/releases/download/v1.1.0/JuXi-Setup-1.1.0.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/v1.1.0/JuXi-Source.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
@@ -235,7 +259,7 @@ npm run dist:local
 ## 📄 声明
 
 - 本软件为个人学习工具，内置课程与语法 / 音标讲解为原创整理，内置的语法与发音来源仅提供名称与官方链接，不转载受版权保护的原文。
-- 导入的书籍、课文请确保你拥有用于个人学习的合法权利，请勿传播或商用；软件不附带任何教材原文，导入内容只保存在本机。
+- 软件不附带任何内置书籍或教材原文；导入的书籍、课文请确保你拥有用于个人学习的合法权利，请勿传播或商用，导入内容只保存在本机。
 - 第三方免费接口（有道在线发音、Free Dictionary API）不保证长期可用，失败时软件会自动回退到系统离线语音或给出提示。
 - 开源协议：MIT。
 

@@ -1,6 +1,6 @@
 {
   "name": "juxi-grammar",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "句析 · 英语语法句练工作台（Windows 桌面版）",
   "main": "electron/main.cjs",
@@ -27,6 +27,8 @@
     "concurrently": "^9.2.0",
     "electron": "^33.4.11",
     "electron-builder": "^26.0.12",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^4.10.38",
     "playwright-core": "^1.54.2",
     "typescript": "^5.8.3",
     "vite": "^7.0.5",
@@ -36,7 +38,10 @@
     "appId": "com.juxi.grammar",
     "productName": "句析",
     "compression": "maximum",
-    "electronLanguages": ["zh-CN", "en-US"],
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -47,7 +52,14 @@
       "package.json"
     ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.ico",
       "artifactName": "JuXi-Setup-${version}.${ext}"
     },

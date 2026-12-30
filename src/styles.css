@@ -952,6 +952,43 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .file-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .file-name { font-size: 14px; color: var(--ink-2); }
 .txt.book-area { min-height: 300px; font-family: var(--mono); font-size: 14.5px; line-height: 1.65; }
+.book-drop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1.6px dashed color-mix(in srgb, var(--brand) 42%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 8%, var(--card)) 0%, var(--card-2) 100%);
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+.book-drop:hover, .book-drop.drag {
+  border-color: var(--brand);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, var(--card)) 0%, var(--card) 100%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--brand) 12%, transparent);
+  transform: translateY(-1px);
+}
+.book-drop.busy { cursor: wait; opacity: 0.85; transform: none; }
+.book-drop-ico {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-2) 100%);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--brand) 28%, transparent);
+}
+.book-drop-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.book-drop-main b { font-size: 16px; font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book-drop-main span { font-size: 13px; color: var(--ink-2); }
+.book-drop-main small { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+.book-drop-btn { flex: 0 0 auto; pointer-events: none; }
+.book-file-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.book-file-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-3); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* 解析预览 */
 .pv-chapter {

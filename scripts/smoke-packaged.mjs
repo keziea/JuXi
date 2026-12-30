@@ -14,7 +14,9 @@ const outDir = path.join(root, 'test-out');
 fs.mkdirSync(outDir, { recursive: true });
 
 const errors = [];
-const app = await electron.launch({ executablePath: exe, args: [] });
+const profileDir = path.join(outDir, 'electron-packaged-profile');
+fs.rmSync(profileDir, { recursive: true, force: true });
+const app = await electron.launch({ executablePath: exe, args: [`--user-data-dir=${profileDir}`] });
 const page = await app.firstWindow();
 page.on('pageerror', (e) => errors.push(e.message));
 await page.waitForTimeout(2200);
