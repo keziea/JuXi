@@ -1,2 +1,225 @@
-# JuXi
-句析 · 英语语法句练工作台 —— 拆开句子学语法，导入整本书按单元练，Windows 桌面应用（Electron + React）。
+<div align="center">
+
+<img src="build/icon-256.png" width="120" height="120" alt="句析图标" />
+
+# 句析 · JuXi
+
+### 英语语法句练工作台
+
+**把一句话拆开，语法就懂了。**
+
+<p>
+  <a href="https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe">
+    <img src="docs/readme/btn-github.png" width="290" alt="GitHub 下载最新版" />
+  </a>
+  &nbsp;
+  <a href="https://gitee.com/azs_A/juxi/releases/latest/download/JuXi-Setup.exe">
+    <img src="docs/readme/btn-gitee.png" width="290" alt="Gitee 下载最新版" />
+  </a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/版本-v1.1.0-1F7A6C?style=flat-square" alt="版本" />
+  <img src="https://img.shields.io/badge/平台-Windows%2010%20%2F%2011%20x64-2AA08C?style=flat-square" alt="平台" />
+  <img src="https://img.shields.io/badge/Electron-33-2d333b?style=flat-square&logo=electron" alt="Electron" />
+  <img src="https://img.shields.io/badge/React-18-2d333b?style=flat-square&logo=react" alt="React" />
+  <img src="https://img.shields.io/badge/离线可用-%E2%9C%93-1F8A5B?style=flat-square" alt="离线可用" />
+</p>
+
+<p><sub>两个按钮都始终指向<strong>最新版</strong>安装包 · Windows 64 位 · 约 77 MB · 免费 · 数据只存本机</sub></p>
+
+</div>
+
+---
+
+## ✨ 这是什么
+
+**句析**是一款专注「拆句子学语法」的 Windows 桌面软件。它不让你背干巴巴的规则表，而是把一句英文切成**语块**，用四种动作反复过一遍，直到这句话真正变成你的：
+
+> **看**（认语块）→ **猜**（判成分）→ **拼 · 填**（拼块成句 / 挖空填空）→ **写 · 听**（中译英默写 / 听写）
+
+它还支持**导入整本书**：把你手里的电子书（如新概念课文、英语读本）导进来，自动按原书的 Lesson / Unit / 第 X 课拆成单元，一个单元一个单元地练——听写、中译英、英译中回译、综合闯关、混合挑战，**每个单元自己挑玩法**。
+
+| 例句 | 中文 | 逐块拆解 |
+|---|---|---|
+| `There is a book on the desk.` | 桌子上有一本书。 | `[主语]There` / `[谓语]is` / `[宾语]a book` / `[状语]on the desk` |
+
+---
+
+## 🆕 v1.1.0：整本书导入 · 书库 · 多玩法
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/import.jpg" alt="导入整本书" /><br/><sub><b>导入整本书</b>：选 .txt / .md 或直接粘贴，实时预览自动拆出的单元</sub></td>
+<td width="50%"><img src="docs/screenshots/library.jpg" alt="书库" /><br/><sub><b>书库</b>：所有导入的书一目了然，带整书进度</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/book.jpg" alt="书目详情" /><br/><sub><b>书目 · 按单元练</b>：目录逐单元展示进度、通关标签与评级</sub></td>
+<td width="50%"><img src="docs/screenshots/unit.jpg" alt="单元页" /><br/><sub><b>单元页五个入口</b>：综合闯关 / 中译英 / 英译中 / 听写 / 混合挑战</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/en2zh.jpg" alt="英译中回译" /><br/><sub><b>英译中回译</b>：看英文写中文，意译按相似度判对</sub></td>
+<td width="50%"><img src="docs/screenshots/dashboard.jpg" alt="今日学习" /><br/><sub><b>今日学习</b>：今日目标环、间隔复习提醒与 16 讲语法地图</sub></td>
+</tr>
+</table>
+
+### 本轮新增
+
+- 📚 **导入整本书**：支持 `.txt` / `.md`（UTF-8）文件或直接粘贴；自动识别 `Lesson 1`、`Unit 2`、`Chapter 3`、`第 1 课`、`# 标题` 等章节标题拆成单元；中英文支持「先英后中按序配对」「逐行交替」「`英文 ||| 中文`」三种写法，实时解析预览。
+- 📖 **书库与书目**：书卡、渐变书封、整书进度条、「继续学」自动定位到第一个未通关单元；单元目录逐行显示句数、是否含中文、本单元进度与最佳评级。
+- 🎮 **五种玩法按单元任选**：
+  - **综合闯关**：句析四步法完整过一遍；
+  - **中译英默写**：看中文写英文，逐词对照差异；
+  - **英译中回译**：看英文写中文，多解（`/ ／ | ｜ ; ；`）任选其一，相似度 ≥ 80% 判对；
+  - **听写训练**：播放发音、慢速 0.7×、提示首词；
+  - **混合挑战**：每句确定性随机抽 3 种题型，换着花样练。
+- 🧩 **长单元自动分段**：书摘与长课文每 10 句一段，学完一段结算页出现「继续下一段」，全部段落学完该单元才算已通关。
+- 🌐 **纯英文书也能练**：没有中文的句子自动跳过中英互译题型，改为默写 / 听写，其余玩法照常。
+
+---
+
+## 🎯 内置内容与资源
+
+| 模块 | 内容 |
+|---|---|
+| **内置课程** | 16 讲 × 6 句 = **96 句**、**484 个语块**：基础篇 A1（be 动词 / There be / 名词冠词所有格 / 一般现在 / 现在进行 / 一般过去）、进阶篇 A2（一般将来 / 情态动词 / 现在完成 / 比较最高级 / 被动语态）、提升篇 B1（宾语从句 / 定语从句 / 状语从句 / 非谓语动词 / 虚拟语气与倒装），每讲配 3 张语法讲堂卡 |
+| **句析四步法** | 看（认语块）→ 猜（判成分）→ 拼块成句 / 挖空填空 → 中译英默写 / 听写；单句评级 S / SS / SSS / A / B / C，经验值 XP |
+| **间隔复习** | 8 级记忆等级（新句 → 长驻），间隔 8h / 1d / 3d / 7d / 14d / 30d；答错降级 15 分钟后再来 |
+| **语法库** | 句子成分九类卡片、8 大时态、6 大句型、6 类从句、16 讲讲堂手风琴，例句均可朗读 |
+| **音标教室** | 英式国际音标 **44 音**（12 单元音 + 8 双元音 + 24 辅音），每音标配中文定位、口型提示与多个可点读例词 |
+| **生词本** | 解析页点句中任意单词弹出单词卡（音标、英文释义、朗读、星标收藏），本地缓存，可随时复习 |
+| **语法来源（内置 8 个）** | English Grammar in Use · Cambridge Dictionary Grammar · Oxford Practice Grammar · 旋元佑《文法俱乐部》· 张道真《实用英语语法》· British Council LearnEnglish Grammar · Purdue OWL · 义务教育英语课程标准 2022 |
+| **发音来源（内置 7 个）** | 有道发音 · Windows 系统离线语音 · Free Dictionary API（以上 3 个已内置为软件引擎）· Cambridge Dictionary · Merriam-Webster · Oxford Learner's Dictionaries · BBC The Sounds of English；引擎支持美式 / 英式、语速 0.60×–1.40×，在线失败自动回退离线 |
+
+---
+
+## 🚀 快速开始
+
+1. 点顶部任意一个按钮下载 **`JuXi-Setup.exe`**（始终为最新版安装包）。
+2. 双击安装，可自选安装目录，完成后桌面与开始菜单出现「句析」。
+3. 打开即学：首页点「开始第一讲」，或到「导入书籍」把整本书导进来按单元练。
+
+> **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
+> 支持 Windows 10 / 11 64 位；除「有道在线发音」与「在线查词」外，其余功能**完全离线可用**。
+
+### 导入整本书的格式（节选）
+
+```
+# 我的第一本英语读本
+
+Lesson 1 A new morning
+Good morning, Tom. How are you today?
+I am fine, thank you. And you?
+I am fine too. It is a nice day.
+Let us go to school together.
+好的，早上好，汤姆。你今天好吗？
+我很好，谢谢。你呢？
+我也很好。今天天气真好。
+我们一起去上学吧。
+```
+
+- 标题行满足任一条即开一个新单元：`Lesson / Unit / Chapter / Part / Module / Section / Text / Passage / Dialogue / Reading` 开头、`第 N 课 / 单元 / 章…`、`#` Markdown 标题、短编号行 `1. 标题`、短全大写英文行。
+- 正文支持 `英文 ||| 中文`、英中混排一行、英文段落在前中文段落在后按句序配对；只有英文的书同样可以练。
+- 文件请用 **UTF-8** 保存（Windows 记事本「另存为」编码选 UTF-8）；详细规则见 [02 用户操作文档](docs/02_用户操作文档.md) 与 [05 课程与资源文档](docs/05_课程与资源文档.md)。
+
+---
+
+## 🧭 功能一览
+
+- **学习**：今日学习首页（今日目标环、四格统计、复习提醒、16 讲语法地图）、语法课程、书库、间隔复习
+- **练习**：猜一猜 · 句子成分、拼块成句、挖空填空、中译英默写、英译中回译、听写训练、混合挑战、综合闯关、单句评级与结算页
+- **查阅**：语法库、音标教室、生词本、权威资源
+- **数据**：本地持久化（`localStorage` 键 `juxi.state.v1`）、导出 / 导入 JSON 备份、两步确认重置
+- **外观**：晨雾（默认）/ 夜航 / 羊皮纸三套主题；字号 14–22px；动效 完整 / 轻量 / 关闭
+- **性能**：动画只动 `transform` / `opacity`，主进程开启 GPU 光栅化与零拷贝，适配 **60–165Hz** 高刷新率
+- **快捷键**：`Alt + ←` 返回上一页；解析阶段 `Enter` 继续；输入框 `Enter` 提交、`Shift + Enter` 换行
+
+---
+
+## 📚 文档体系
+
+仓库 `docs/` 下共 8 篇文档，**00 总操作文档只管文档联动、不管 UI**，升级时联动更新：
+
+| 编号 | 文档 | 管什么 |
+|---|---|---|
+| 00 | [总操作文档](docs/00_总操作文档.md) | 文档地图、依赖关系、变更影响矩阵、升级联动流程、唯一事实来源（SSOT） |
+| 01 | [UI 设计文档](docs/01_UI设计文档.md) | 主题色板、字体字号、空间与组件规范、动效与高帧率原则、文案语气 |
+| 02 | [用户操作文档](docs/02_用户操作文档.md) | 安装、每个页面怎么用、五种玩法与混合挑战、书籍导入与按单元练、常见问题 |
+| 03 | [技术架构文档](docs/03_技术架构文档.md) | 技术栈、目录结构、进程模型与 IPC、状态存储、核心算法、构建与打包 |
+| 04 | [功能规格文档](docs/04_功能规格文档.md) | 功能清单（FR 编号）、输入 / 行为 / 结果 / 验收标准、边界与异常 |
+| 05 | [课程与资源文档](docs/05_课程与资源文档.md) | 16 讲课程清单、数据字段规范、单讲与整本书导入格式、语法 / 发音来源 |
+| 06 | [测试验收文档](docs/06_测试验收文档.md) | 自检脚本、最近一次执行结果、手工验收清单、已知问题、回归范围 |
+| 07 | [更新日志](docs/07_更新日志.md) | 每个版本的新增 / 变更 / 修复 / 已知问题 / 升级注意 |
+
+---
+
+## 🛠 开发与构建
+
+环境要求：Node.js ≥ 20、npm ≥ 10、Windows 10 / 11 x64。
+
+```bash
+# 安装依赖
+npm install
+
+# 开发模式（Vite + Electron 热更新）
+npm run dev
+
+# 仅构建渲染层
+npm run build:renderer
+
+# 数据校验 / 冒烟 / 端到端 / 打包产物冒烟
+npm run check:data
+npm run smoke
+npm run e2e
+npm run smoke:packaged
+
+# 打包 Windows 安装包（本机使用 dist:local，跳过在线下载 Electron）
+npm run dist:local
+```
+
+> 产物输出到 `release/`：`JuXi-Setup-<version>.exe` 与免安装目录 `release/win-unpacked/句析.exe`。  
+> 本机若 `npm run dist` 长时间卡在下载 Electron，请直接用 `npm run dist:local`。
+
+### 项目结构
+
+```
+英语语法/
+├─ electron/              主进程与预加载（无边框窗口、IPC、CSP、GPU 开关）
+├─ src/
+│  ├─ components/         图标、侧栏、题目组件（Guess / Chunk / Cloze / Recall / Dictation / TransExercise）
+│  ├─ pages/              Dashboard / Courses / Books / Book / Unit / Learn / Review / Library / Phonetics / Resources / Import / Words / Stats / Settings
+│  ├─ lib/                check（判定）/ srs（间隔复习）/ exercises（出题）/ importer（单讲与整本书解析）/ books / tts / dict
+│  ├─ state/              store（本地状态、持久化、导入导出）
+│  ├─ data/               内置 16 讲课程、44 音标、语法库、权威资源
+│  └─ styles.css          三主题变量与全部组件样式
+├─ scripts/               check-data / smoke / e2e / smoke-packaged
+├─ build/                 应用图标（ico / png 多尺寸）
+├─ docs/                  00–07 文档 + README 截图与按钮图
+└─ .github/               发布工作流（自动生成 Release 附件）
+```
+
+---
+
+## 📜 版本历史
+
+| 版本 | 日期 | 主题 | 下载 |
+|---|---|---|---|
+| **v1.1.0**（最新） | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [GitHub 最新版](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [Gitee 最新版](https://gitee.com/azs_A/juxi/releases/latest/download/JuXi-Setup.exe) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
+| v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
+
+> 顶部两个按钮永远指向**最新版**安装包：GitHub 端通过 `releases/latest/download/JuXi-Setup.exe` 固定入口实现；每次发版同时上传带版本号的安装包与固定名 `JuXi-Setup.exe`，历史版本可在各平台的 Releases 页面查看。
+
+---
+
+## 📄 声明
+
+- 本软件为个人学习工具，内置课程与语法 / 音标讲解为原创整理，内置的语法与发音来源仅提供名称与官方链接，不转载受版权保护的原文。
+- 导入的书籍、课文请确保你拥有用于个人学习的合法权利，请勿传播或商用；软件不附带任何教材原文，导入内容只保存在本机。
+- 第三方免费接口（有道在线发音、Free Dictionary API）不保证长期可用，失败时软件会自动回退到系统离线语音或给出提示。
+- 开源协议：MIT。
+
+<div align="center">
+<br/>
+<b>拆开一句话，语法就懂了。</b><br/>
+<sub>如果句析对你有帮助，欢迎点个 ⭐ Star</sub>
+</div>
