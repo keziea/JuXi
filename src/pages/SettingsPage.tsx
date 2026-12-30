@@ -35,7 +35,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.1.0');
+  const [version, setVersion] = useState('1.2.0');
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<{ data: any; name: string } | null>(null);
   const [msg, setMsg] = useState('');
