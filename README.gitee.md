@@ -272,7 +272,7 @@ npm run dist:local
 
 | 平台 | 安装包固定入口 | 压缩包固定入口 | 内容 |
 |---|---|---|---|
-| **GitHub** | `releases/latest/download/JuXi-Setup.exe` | `releases/latest/download/JuXi-Source.zip` | 安装包约 105 MB（含离线发音包与离线 OCR 语言包）；压缩包约 20 MB（完整源码、文档与资源） |
+| **GitHub** | `releases/latest/download/JuXi-Setup.exe` | `releases/latest/download/JuXi-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 20 MB（完整源码、文档与资源） |
 | **Gitee** | `releases/download/latest/JuXi-Setup.exe` | `releases/download/latest/JuXi-Source.zip` | 同上，Gitee 镜像下载 |
 
 ---
