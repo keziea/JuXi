@@ -8,9 +8,14 @@ contextBridge.exposeInMainWorld('juxi', {
   version: () => ipcRenderer.invoke('app:version'),
   openExternal: (url) => ipcRenderer.invoke('open:external', url),
   tts: {
-    get: (text, accent) => ipcRenderer.invoke('tts:get', text, accent),
+    get: (text, accent, source) => ipcRenderer.invoke('tts:get', text, accent, source),
     stats: () => ipcRenderer.invoke('tts:stats'),
     clear: () => ipcRenderer.invoke('tts:clear')
+  },
+  ocr: {
+    page: (payload) => ipcRenderer.invoke('ocr:page', payload),
+    stats: () => ipcRenderer.invoke('ocr:stats'),
+    clear: () => ipcRenderer.invoke('ocr:clear')
   },
   onWinState: (cb) => {
     const handler = (_e, s) => cb(s);
