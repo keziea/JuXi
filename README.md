@@ -13,20 +13,12 @@
     <img src="docs/readme/btn-github.png" width="290" alt="GitHub 下载最新版" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/juxi/releases/latest/download/JuXi-Setup.exe">
+  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe">
     <img src="docs/readme/btn-gitee.png" width="290" alt="Gitee 下载最新版" />
   </a>
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/版本-v1.1.0-1F7A6C?style=flat-square" alt="版本" />
-  <img src="https://img.shields.io/badge/平台-Windows%2010%20%2F%2011%20x64-2AA08C?style=flat-square" alt="平台" />
-  <img src="https://img.shields.io/badge/Electron-33-2d333b?style=flat-square&logo=electron" alt="Electron" />
-  <img src="https://img.shields.io/badge/React-18-2d333b?style=flat-square&logo=react" alt="React" />
-  <img src="https://img.shields.io/badge/离线可用-%E2%9C%93-1F8A5B?style=flat-square" alt="离线可用" />
-</p>
-
-<p><sub>两个按钮都始终指向<strong>最新版</strong>安装包 · Windows 64 位 · 约 77 MB · 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.1.0</strong> · 两个按钮都始终指向<strong>最新版</strong>安装包 · Windows 64 位 · 约 77 MB · 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -204,10 +196,10 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.1.0**（最新） | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [GitHub 最新版](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [Gitee 最新版](https://gitee.com/azs_A/juxi/releases/latest/download/JuXi-Setup.exe) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
+| **v1.1.0**（最新） | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [GitHub 最新版](https://github.com/keziea/JuXi/releases/latest/download/JuXi-Setup.exe) · [Gitee 最新版](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup.exe) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
 
-> 顶部两个按钮永远指向**最新版**安装包：GitHub 端通过 `releases/latest/download/JuXi-Setup.exe` 固定入口实现；每次发版同时上传带版本号的安装包与固定名 `JuXi-Setup.exe`，历史版本可在各平台的 Releases 页面查看。
+> 顶部两个按钮永远指向**最新版**安装包：GitHub 端通过 `releases/latest/download/JuXi-Setup.exe` 固定入口实现，Gitee 端通过 `releases/download/latest/JuXi-Setup.exe` 固定入口实现；每次发版上传固定名 `JuXi-Setup.exe`（GitHub 同时保留带版本号的 `JuXi-Setup-<版本>.exe`），历史版本可在各平台的 Releases 页面查看。
 
 ---
 
