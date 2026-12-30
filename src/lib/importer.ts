@@ -350,23 +350,19 @@ export interface BuiltBook {
   sentenceCount: number;
 }
 
-/** 书籍导入：解析 → 生成一个书 meta + 若干 auto 单元（每章一个） */
-export function buildBook(text: string, name: string): BuiltBook {
-  const parsed = parseBook(text, name || '我的书');
-  if (!parsed.chapters.length) {
-    return { book: null, units: [], errors: parsed.errors, chapterCount: 0, sentenceCount: 0 };
-  }
+/** 由「标题 + 句子对」组装书与单元（普通解析与扫描版 PDF 的 OCR 解析共用） */
+function assembleBook(title: string, chapters: BookChapter[]): BuiltBook {
   const bid = `bk-${Date.now().toString(36)}`;
-  const book: BookMeta = { id: bid, title: parsed.title, createdAt: Date.now() };
+  const book: BookMeta = { id: bid, title, createdAt: Date.now() };
   const units: Unit[] = [];
-  parsed.chapters.forEach((ch, ci) => {
+  chapters.forEach((ch, ci) => {
     const uid = `${bid}-u${String(ci + 1).padStart(2, '0')}`;
     const sentences: Sentence[] = ch.sentences.map((s, si) => ({ ...s, id: `${uid}-s${si + 1}` }));
     units.push({
       id: uid,
       bookId: bid,
       ord: ci + 1,
-      pack: parsed.title,
+      pack: title,
       level: '书摘',
       title: ch.title || `第 ${ci + 1} 单元`,
       subtitle: `${sentences.length} 句 · 自动拆解`,
@@ -381,4 +377,44 @@ export function buildBook(text: string, name: string): BuiltBook {
   });
   const sentenceCount = units.reduce((n, u) => n + u.sentences.length, 0);
   return { book, units, errors: [], chapterCount: units.length, sentenceCount };
+}
+
+/** 书籍导入：解析 → 生成一个书 meta + 若干 auto 单元（每章一个） */
+export function buildBook(text: string, name: string): BuiltBook {
+  const parsed = parseBook(text, name || '我的书');
+  if (!parsed.chapters.length) {
+    return { book: null, units: [], errors: parsed.errors, chapterCount: 0, sentenceCount: 0 };
+  }
+  return assembleBook(parsed.title, parsed.chapters);
+}
+
+/**
+ * 扫描版 PDF（OCR）导入：OCR 已经按「课 / 篇」拆好章、按「句」拆好行并配好中文，
+ * 这里直接组装成书与单元，不再走纯文本的按行猜测解析。
+ */
+export function buildBookFromChapters(
+  name: string,
+  chapters: { title: string; sentences: { en: string; zh: string }[] }[]
+): BuiltBook {
+  const errors: string[] = [];
+  const built: BookChapter[] = [];
+  for (const ch of chapters) {
+    const sentences: Omit<Sentence, 'id'>[] = [];
+    const seen = new Set<string>();
+    for (const pair of ch.sentences) {
+      const en = (pair.en || '').replace(/\s+/g, ' ').trim();
+      const zh = (pair.zh || '').trim();
+      if (!en || !/[A-Za-z]/.test(en)) continue;
+      const k = en.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      sentences.push({ en, zh, chunks: autoChunks(en), tip: '扫描版 PDF 识别句子：语块由程序按规则自动拆解，仅作断句、拼块与听写参考，欢迎进入单元后手动校正。' });
+    }
+    if (sentences.length) built.push({ title: ch.title || `第 ${built.length + 1} 篇`, sentences });
+  }
+  if (!built.length) {
+    errors.push('没有从这份 PDF 里认出课文：请确认它是一个英文教材或读物的扫描版 PDF（含“Lesson / Unit / Chapter / 第 N 课”等标题）。');
+    return { book: null, units: [], errors, chapterCount: 0, sentenceCount: 0 };
+  }
+  return assembleBook(name || '我的书', built);
 }
