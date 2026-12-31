@@ -31,7 +31,7 @@ export default function Library({ nav }: { nav?: (r: any) => void }) {
 
   return (
     <div className="page">
-      <PageHead title="语法库" sub="随时翻查：句子成分、8 大时态、6 大句型、从句速查。想一句一句练，去「拾语课程」或「书库」。" />
+      <PageHead title="语法库" sub="随时翻查：句子成分、8 大时态、6 大句型、从句速查。想一句一句练，去「鹿鸣课程」或「书库」。" />
 
       <div className="tabs">
         {TABS.map((t) => (
