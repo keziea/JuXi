@@ -4,6 +4,7 @@ import { BUILTIN_UNITS, PACKS } from '../data/curriculum';
 import { listBooks } from './books';
 import { isDrillMode, modeName, modeBookStats, SESSION_MODES } from './modes';
 import { exportState, summaryOfState } from '../state/store';
+import { deckList, deckStats, formatWordDue, WORD_STAGE_NAMES } from './vocab';
 
 function iso(at: number): string {
   if (!at) return '';
@@ -34,12 +35,20 @@ function buildStudyReport(state: State, appVersion: string): string {
   const lp = state.lastPos;
   const books = listBooks(state);
   const lines: string[] = [];
-  lines.push('# 句析 · 学习报告', '');
+  lines.push('# 词句 · 学习报告', '');
   lines.push(`- 导出时间：${iso(Date.now())}`);
   lines.push(`- 软件版本：v${appVersion}`);
   lines.push(`- 书库书籍：${books.length} 本；导入 / 内置单元：${state.imported.length} 个；内置语法课程：${BUILTIN_UNITS.length} 讲（${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句）`);
   lines.push(`- 已学句子：${s.progress} 句；学过的课：${s.lessons} 节；生词本：${s.words} 条；学习记录：${s.records || 0} 条`);
+  lines.push(`- 背单词：学过 ${s.wordProgress || 0} 个词，已掌握 ${s.wordMastered || 0} 个词`);
   lines.push(`- 累计 XP：${state.stats.xp || 0}；连续打卡：${state.stats.streak || 0} 天`, '');
+  lines.push('## 背单词进度', '');
+  const now = Date.now();
+  for (const d of deckList(state)) {
+    const st = deckStats(state, d.id, now);
+    lines.push(`- ${d.name}：学过 ${st.learned} / ${st.total} 词，已掌握 ${st.mastered} 词，待复习 ${st.due} 词，未学 ${st.unseen} 词`);
+  }
+  lines.push('');
   lines.push('## 按闯关类型进度（每种类型独立记录）', '');
   const allUnits = [...BUILTIN_UNITS, ...state.imported];
   for (const m of SESSION_MODES) {
@@ -86,7 +95,7 @@ function buildStudyReport(state: State, appVersion: string): string {
 
 function buildBooksReport(state: State): string {
   const books = listBooks(state);
-  const lines: string[] = ['# 句析 · 书库进度', ''];
+  const lines: string[] = ['# 词句 · 书库进度', ''];
   lines.push('每本书按课列出：已学句数、评级、通关状态、最近学习时间与上次学到的句子。全部单元与句子正文见 `data/books.json` 与 `state.json`。', '');
   if (!books.length) lines.push('书库暂无书籍。');
   for (const b of books) {
@@ -112,7 +121,7 @@ function buildBooksReport(state: State): string {
 }
 
 function buildGrammarReport(state: State): string {
-  const lines: string[] = ['# 句析 · 内置语法课程进度', ''];
+  const lines: string[] = ['# 词句 · 内置语法课程进度', ''];
   lines.push('内置 16 讲共 96 句，按讲列出每句的学习状态。完整句子、语块与语法点见 `data/grammar-lessons.json`。', '');
   for (const pack of PACKS) {
     const list = pack.ids.map((id) => BUILTIN_UNITS.find((u) => u.id === id)).filter(Boolean) as Unit[];
@@ -147,8 +156,39 @@ function buildRecordsCsv(state: State): string {
 }
 
 function buildWordsCsv(state: State): string {
-  const rows: any[][] = [['单词', '音标', '释义', '加入时间']];
-  for (const w of Object.values(state.words || {})) rows.push([w.word, w.phonetic || '', w.def || '', iso(w.at)]);
+  const rows: any[][] = [['单词', '音标', '释义', '加入时间', '记忆阶段', '下次复习', '会/对次数', '忘/错次数']];
+  const list = Object.values(state.words || {});
+  const seen = new Set<string>();
+  for (const w of list) {
+    const key = w.word.toLowerCase();
+    seen.add(key);
+    const p = state.wordProgress?.[key];
+    rows.push([
+      w.word,
+      w.phonetic || '',
+      w.def || '',
+      iso(w.at),
+      p ? WORD_STAGE_NAMES[Math.min(8, Math.max(0, p.stage || 0))] : '未学',
+      p ? iso(p.due) : '',
+      p ? p.correct || 0 : 0,
+      p ? p.wrong || p.lapses || 0 : 0
+    ]);
+  }
+  // 内置词库里背过、但没收藏进生词本的词也一起导出，保证换电脑后单词进度可核对
+  for (const [word, p] of Object.entries(state.wordProgress || {})) {
+    if (seen.has(word)) continue;
+    const prog = p as { stage?: number; due?: number; correct?: number; wrong?: number; lapses?: number };
+    rows.push([
+      word,
+      '',
+      '',
+      '',
+      WORD_STAGE_NAMES[Math.min(8, Math.max(0, prog.stage || 0))],
+      prog.due ? iso(prog.due) : '',
+      prog.correct || 0,
+      prog.wrong || prog.lapses || 0
+    ]);
+  }
   return csv(rows);
 }
 
@@ -233,7 +273,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
   const manifest = {
     app: 'juxi',
     kind: 'juxi-full-backup',
-    version: 4,
+    version: 5,
     appVersion,
     exportedAt,
     summary: { ...summary, books: summary.books, importedUnits: state.imported.length, grammarLessons: BUILTIN_UNITS.length },
@@ -259,7 +299,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
     base64: bytesToBase64(bytes),
     blob,
     bytes: bytes.length,
-    defaultName: `JuXi-Backup-v${appVersion}-${dateTag}.zip`,
+    defaultName: `CiJu-Backup-v${appVersion}-${dateTag}.zip`,
     summary
   };
 }
