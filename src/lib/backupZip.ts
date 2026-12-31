@@ -2,18 +2,8 @@ import JSZip from 'jszip';
 import { State, StudyRecord, Unit } from '../types';
 import { BUILTIN_UNITS, PACKS } from '../data/curriculum';
 import { listBooks } from './books';
+import { isDrillMode, modeName, modeBookStats, SESSION_MODES } from './modes';
 import { exportState, summaryOfState } from '../state/store';
-
-const MODE_NAME: Record<string, string> = {
-  mix: '综合闯关',
-  recall: '中译英默写',
-  dictation: '听写训练',
-  en2zh: '英译中回译',
-  all: '混合挑战',
-  review: '间隔复习'
-};
-
-const modeName = (m?: string) => MODE_NAME[m || 'mix'] || m || '综合闯关';
 
 function iso(at: number): string {
   if (!at) return '';
@@ -50,6 +40,14 @@ function buildStudyReport(state: State, appVersion: string): string {
   lines.push(`- 书库书籍：${books.length} 本；导入 / 内置单元：${state.imported.length} 个；内置语法课程：${BUILTIN_UNITS.length} 讲（${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句）`);
   lines.push(`- 已学句子：${s.progress} 句；学过的课：${s.lessons} 节；生词本：${s.words} 条；学习记录：${s.records || 0} 条`);
   lines.push(`- 累计 XP：${state.stats.xp || 0}；连续打卡：${state.stats.streak || 0} 天`, '');
+  lines.push('## 按闯关类型进度（每种类型独立记录）', '');
+  const allUnits = [...BUILTIN_UNITS, ...state.imported];
+  for (const m of SESSION_MODES) {
+    if (!isDrillMode(m)) continue;
+    const ms = modeBookStats(state, allUnits, m);
+    lines.push(`- ${modeName(m)}：已练 ${ms.done} / ${ms.total} 句（${ms.pct}%），已通过 ${ms.passedUnits} / ${ms.totalUnits} 课`);
+  }
+  lines.push('');
   lines.push('## 上次学到', '');
   if (lp) {
     const book = lp.bookId ? books.find((b) => b.id === lp.bookId) : undefined;
@@ -235,7 +233,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
   const manifest = {
     app: 'juxi',
     kind: 'juxi-full-backup',
-    version: 3,
+    version: 4,
     appVersion,
     exportedAt,
     summary: { ...summary, books: summary.books, importedUnits: state.imported.length, grammarLessons: BUILTIN_UNITS.length },
