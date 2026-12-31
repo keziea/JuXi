@@ -2,6 +2,7 @@ import { PageProps } from '../nav';
 import { Unit } from '../types';
 import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
 import { countDue } from '../lib/exercises';
+import { isDrillMode, modeName } from '../lib/modes';
 import { LEVEL_NAME, dueCount } from '../lib/srs';
 import { useStore } from '../state/store';
 import { todayKey } from '../lib/check';
@@ -52,7 +53,7 @@ export default function Dashboard({ nav }: PageProps) {
   const lpBook = lp?.bookId ? (state.books || []).find((b) => b.id === lp.bookId) : undefined;
   const lpText =
     lp && lpUnit
-      ? `上次学到${lpBook ? `《${lpBook.title}》· ` : ''}「${lp.unitTitle}」第 ${lp.sentenceIndex} / ${lp.sentenceTotal} 句（${lp.mode === 'review' ? '间隔复习' : lp.mode === 'dictation' ? '听写训练' : lp.mode === 'recall' ? '中译英默写' : lp.mode === 'en2zh' ? '英译中回译' : lp.mode === 'all' ? '混合挑战' : '综合闯关'}），共完成 ${state.records?.length || 0} 条句子记录。`
+      ? `上次学到${lpBook ? `《${lpBook.title}》· ` : ''}「${lp.unitTitle}」第 ${lp.sentenceIndex} / ${lp.sentenceTotal} 句（${modeName(lp.mode)}），共完成 ${state.records?.length || 0} 条句子记录。`
       : '';
 
   return (
@@ -79,7 +80,13 @@ export default function Dashboard({ nav }: PageProps) {
               <button
                 className="btn light lg"
                 onClick={() =>
-                  nav({ page: 'learn', unitId: resume.sess.unitId, mode: resume.sess.mode, offset: resume.sess.offset, nonce: Date.now() })
+                  nav({
+                    page: 'learn',
+                    unitId: resume.sess.unitId,
+                    mode: resume.sess.mode,
+                    ...(isDrillMode(resume.sess.mode) ? {} : { offset: resume.sess.offset }),
+                    nonce: Date.now()
+                  })
                 }
               >
                 <Icon name="play" size={18} /> 继续上次 · {resume.unit.title}
@@ -153,7 +160,7 @@ export default function Dashboard({ nav }: PageProps) {
             <div className="method"><i>1</i><b>看</b><span>听读整句，认识语块</span></div>
             <div className="method"><i>2</i><b>猜</b><span>判断语块是什么成分</span></div>
             <div className="method"><i>3</i><b>拼 / 填</b><span>拼回句子，补全空缺</span></div>
-            <div className="method"><i>4</i><b>写 / 听</b><span>中译英默写，听写巩固</span></div>
+            <div className="method"><i>4</i><b>写 / 听 / 闯关</b><span>默写、听写、看英写中、看中写英，按类型各记进度</span></div>
           </div>
         </div>
       </section>
