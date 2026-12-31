@@ -1,6 +1,7 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const crypto = require('crypto');
 
 const isDev = process.argv.includes('--dev');
@@ -243,12 +244,45 @@ ipcMain.handle('tts:clear', () => {
  * 渲染层把 PDF 每页画成 PNG（英文 2.4 倍、中文 3.0 倍），逐页发给主进程识别；
  * 英文通道 eng 读正文、中文通道 chi_sim 读参考译文（分开识别最准）。
  * 识别结果按「文件指纹 + 页码 + 语言」缓存在 userData/ocr-cache，同一本书第二次导瞬间完成。
+ * v1.4.2：按 CPU 核数开多个 tesseract worker 组成并发池（最多 6 个），渲染层多页并行调度；
+ *        另外提供 ocr:cache 预检，缓存命中页不再重复渲染 PNG，二次导入接近秒开。
  */
 let tessModule = null;
-const ocrWorkers = new Map();
 const ocrCacheDir = () => path.join(app.getPath('userData'), 'ocr-cache');
 const ocrCacheKey = (key, pageNo, lang) =>
   crypto.createHash('sha1').update(`${key}|${pageNo}|${lang}`).digest('hex');
+
+function ocrCacheFile(key, pageNo, lang) {
+  return path.join(ocrCacheDir(), `${ocrCacheKey(key, pageNo, lang)}.json`);
+}
+
+function readOcrCache(key, pageNo, lang) {
+  try {
+    const cfile = ocrCacheFile(key, pageNo, lang);
+    if (!fs.existsSync(cfile)) return null;
+    const hit = JSON.parse(fs.readFileSync(cfile, 'utf8'));
+    if (hit && Array.isArray(hit.lines)) return hit;
+  } catch {}
+  return null;
+}
+
+/** 每门语言一个并发池：CPU 逻辑核数的一半，限制在 2–6 个（可用 JUXI_OCR_WORKERS 覆盖） */
+const OCR_POOL_MAX = (() => {
+  const env = Math.floor(Number(process.env.JUXI_OCR_WORKERS || 0));
+  if (env >= 1) return Math.min(8, env);
+  const n = (os.cpus() || []).length || 4;
+  return Math.max(2, Math.min(6, Math.floor(n / 2)));
+})();
+const ocrPools = new Map(); // lang -> { idle: Worker[], total: number, waiters: {resolve,reject}[] }
+
+function ocrPoolOf(lang) {
+  let p = ocrPools.get(lang);
+  if (!p) {
+    p = { idle: [], total: 0, waiters: [] };
+    ocrPools.set(lang, p);
+  }
+  return p;
+}
 
 function ocrLangDir() {
   return app.isPackaged
@@ -265,40 +299,80 @@ function pngSize(buf) {
   return { w: 0, h: 0 };
 }
 
-async function getOcrWorker(lang) {
-  if (!ocrWorkers.has(lang)) {
-    const p = (async () => {
-      if (!tessModule) tessModule = require('tesseract.js');
-      const langPath = ocrLangDir();
-      const cachePath = path.join(app.getPath('userData'), 'ocr-lang-cache');
-      try { fs.mkdirSync(cachePath, { recursive: true }); } catch {}
-      return await tessModule.createWorker(lang, 1, { langPath, cachePath, gzip: true });
-    })();
-    ocrWorkers.set(lang, p);
-    p.catch(() => ocrWorkers.delete(lang));
-  }
-  return ocrWorkers.get(lang);
+async function createOcrWorker(lang) {
+  if (!tessModule) tessModule = require('tesseract.js');
+  const langPath = ocrLangDir();
+  const cachePath = path.join(app.getPath('userData'), 'ocr-lang-cache');
+  try { fs.mkdirSync(cachePath, { recursive: true }); } catch {}
+  return tessModule.createWorker(lang, 1, { langPath, cachePath, gzip: true });
 }
+
+function acquireOcrWorker(lang) {
+  const pool = ocrPoolOf(lang);
+  if (pool.idle.length) return Promise.resolve(pool.idle.pop());
+  if (pool.total < OCR_POOL_MAX) {
+    pool.total++;
+    return createOcrWorker(lang).catch((err) => {
+      pool.total--;
+      throw err;
+    });
+  }
+  // 池已满：排队等空闲 worker
+  return new Promise((resolve, reject) => {
+    pool.waiters.push({ resolve, reject });
+  });
+}
+
+function releaseOcrWorker(lang, worker, broken = false) {
+  const pool = ocrPoolOf(lang);
+  const next = pool.waiters.shift();
+  if (broken) {
+    pool.total--;
+    try { worker && worker.terminate && worker.terminate().catch(() => {}); } catch {}
+    if (!next) return;
+    pool.total++;
+    createOcrWorker(lang).then(next.resolve, next.reject);
+    return;
+  }
+  if (next) next.resolve(worker);
+  else pool.idle.push(worker);
+}
+
+async function terminateOcrPools() {
+  for (const pool of ocrPools.values()) {
+    for (const w of pool.idle) { try { await w.terminate(); } catch {} }
+    pool.idle = [];
+    pool.waiters = [];
+  }
+}
+
+/** 缓存预检：命中直接返回上次识别结果，没有命中返回 hit:false（渲染层据此跳过重复渲染） */
+ipcMain.handle('ocr:cache', (_e, payload) => {
+  const key = String(payload?.key || '');
+  const pageNo = Number(payload?.page || 0);
+  const lang = payload?.lang === 'chi_sim' ? 'chi_sim' : 'eng';
+  if (!key || !pageNo) return { ok: false, hit: false };
+  const hit = readOcrCache(key, pageNo, lang);
+  return hit ? { ok: true, hit: true, ...hit, cached: true } : { ok: true, hit: false };
+});
 
 ipcMain.handle('ocr:page', async (_e, payload) => {
   const t0 = Date.now();
+  let acquired = null;
+  let lang = 'eng';
   try {
     const key = String(payload?.key || '');
     const pageNo = Number(payload?.page || 0);
-    const lang = payload?.lang === 'chi_sim' ? 'chi_sim' : 'eng';
+    lang = payload?.lang === 'chi_sim' ? 'chi_sim' : 'eng';
     const png = String(payload?.png || '');
     if (!key || !pageNo || !png.startsWith('data:image/png;base64,')) return { ok: false, error: '参数不完整' };
     const dir = ocrCacheDir();
     try { fs.mkdirSync(dir, { recursive: true }); } catch {}
-    const cfile = path.join(dir, `${ocrCacheKey(key, pageNo, lang)}.json`);
-    if (fs.existsSync(cfile)) {
-      try {
-        const hit = JSON.parse(fs.readFileSync(cfile, 'utf8'));
-        if (hit && Array.isArray(hit.lines)) return { ok: true, ...hit, cached: true, ms: Date.now() - t0 };
-      } catch {}
-    }
+    const hit = readOcrCache(key, pageNo, lang);
+    if (hit) return { ok: true, ...hit, cached: true, ms: Date.now() - t0 };
     const buf = Buffer.from(png.slice(png.indexOf(',') + 1), 'base64');
-    const worker = await getOcrWorker(lang);
+    const worker = await acquireOcrWorker(lang);
+    acquired = worker;
     const { data } = await worker.recognize(buf, {}, { blocks: true, text: false });
     const lines = [];
     for (const b of data.blocks || []) {
@@ -314,9 +388,12 @@ ipcMain.handle('ocr:page', async (_e, payload) => {
     }
     const { w, h } = pngSize(buf);
     const out = { w, h, lines };
-    try { fs.writeFileSync(cfile, JSON.stringify(out)); } catch {}
+    try { fs.writeFileSync(ocrCacheFile(key, pageNo, lang), JSON.stringify(out)); } catch {}
+    releaseOcrWorker(lang, worker, false);
+    acquired = null;
     return { ok: true, ...out, cached: false, ms: Date.now() - t0 };
   } catch (err) {
+    if (acquired) releaseOcrWorker(lang, acquired, true);
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
 });
@@ -348,6 +425,49 @@ ipcMain.handle('ocr:clear', () => {
   }
 });
 
+/* ----------------------------- 数据备份：导出 / 导入（系统文件对话框） -----------------------------
+ * 渲染层把整份学习数据（设置 + 书库 + 单元 + 进度 + 统计 + 生词本）序列化成 JSON 交过来，
+ * 主进程弹系统「另存为」让用户选位置；导入同理弹「打开文件」并回传文件内容。
+ * 不弹浏览器下载条，也不强制落到“下载”文件夹。
+ */
+ipcMain.handle('data:export', async (_e, payload) => {
+  try {
+    const json = String(payload?.json || '');
+    if (!json) return { ok: false, error: '没有可导出的数据' };
+    const safeName = String(payload?.defaultName || 'JuXi-Backup.json').replace(/[\\/:*?"<>|]/g, '_');
+    const baseDir = app.getPath('documents') || app.getPath('userData');
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: '导出句析数据备份',
+      defaultPath: path.join(baseDir, safeName),
+      filters: [{ name: '句析备份文件 (JSON)', extensions: ['json'] }]
+    });
+    if (canceled || !filePath) return { ok: false, canceled: true };
+    const target = /\.json$/i.test(filePath) ? filePath : `${filePath}.json`;
+    await fs.promises.writeFile(target, json, 'utf8');
+    return { ok: true, path: target, name: path.basename(target), bytes: Buffer.byteLength(json, 'utf8') };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+});
+
+ipcMain.handle('data:import', async () => {
+  try {
+    const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+      title: '选择句析备份文件',
+      properties: ['openFile'],
+      filters: [{ name: '句析备份文件 (JSON)', extensions: ['json'] }]
+    });
+    if (canceled || !filePaths || !filePaths.length) return { ok: false, canceled: true };
+    const fp = filePaths[0];
+    const st = await fs.promises.stat(fp);
+    if (st.size > 200 * 1024 * 1024) return { ok: false, error: '备份文件超过 200MB，无法导入' };
+    const content = await fs.promises.readFile(fp, 'utf8');
+    return { ok: true, path: fp, name: path.basename(fp), bytes: st.size, content };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+});
+
 ipcMain.on('win:min', () => win && win.minimize());
 ipcMain.on('win:max', () => {
   if (!win) return;
@@ -373,8 +493,6 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
-  for (const p of ocrWorkers.values()) {
-    p.then((w) => w && w.terminate && w.terminate()).catch(() => {});
-  }
+  terminateOcrPools().catch(() => {});
   if (process.platform !== 'darwin') app.quit();
 });
