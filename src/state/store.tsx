@@ -376,7 +376,7 @@ export function summaryOfState(s: Partial<State> | null | undefined): BackupSumm
   };
 }
 
-export function exportState(state: State, appVersion = '1.8.1'): string {
+export function exportState(state: State, appVersion = '1.9.0'): string {
   return JSON.stringify(
     {
       app: 'juxi',
