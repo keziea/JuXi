@@ -40,7 +40,7 @@ export default function RecordsPage({ nav }: PageProps) {
     ? lpInBook
       ? `《${lpInBook.title}》`
       : lpUnit && BUILTIN_UNITS.some((u) => u.id === lpUnit.id)
-        ? `拾语自编 · ${lpUnit.pack}`
+        ? `鹿鸣自编 · ${lpUnit.pack}`
         : lp.pack || '导入课程'
     : '';
 
@@ -150,7 +150,7 @@ export default function RecordsPage({ nav }: PageProps) {
             <div className="rec-now-main">
               <div className="rec-now-kicker">学习记录</div>
               <h2>还没有学习记录</h2>
-              <p>去「拾语课程」或「书库」选一册、一册里选一课开始闯关，学完第一句就会记在这里：哪本书、第几课、第几句、什么模式。</p>
+              <p>去「鹿鸣课程」或「书库」选一册、一册里选一课开始闯关，学完第一句就会记在这里：哪本书、第几课、第几句、什么模式。</p>
             </div>
             <button className="btn primary xl" onClick={() => nav({ page: 'courses' })}>
               <Icon name="play" size={18} /> 开始学习
@@ -289,9 +289,9 @@ export default function RecordsPage({ nav }: PageProps) {
         )}
       </section>
 
-      {/* 拾语自编课程进度（v1.9.0：四册阶梯教材） */}
+      {/* 鹿鸣自编课程进度（v2.0.0：六阶阶梯课程） */}
       <section className="rec-section">
-        <h2 className="sec-title">拾语自编课程进度 <span className="sec-hint">四册 · 每册 8 课 · 每课 6 句</span></h2>
+        <h2 className="sec-title">鹿鸣自编课程进度 <span className="sec-hint">六阶 · 每阶 6–8 课 · 每课 6 句 · 每课先过单词再练句子</span></h2>
         <div className="rec-books">
           {PACKS.map((pack) => {
             const list = pack.ids.map((id) => findUnit(BUILTIN_UNITS, id)).filter(Boolean) as Unit[];
@@ -336,7 +336,7 @@ export default function RecordsPage({ nav }: PageProps) {
                 <div className="rec-item-time">{fmtTime(r.at)}</div>
                 <div className="rec-item-main">
                   <div className="rec-item-meta">
-                    <span className="tag">{r.pack || '拾语课程'}</span>
+                    <span className="tag">{r.pack || '鹿鸣课程'}</span>
                     <span className="tag level">{r.unitTitle}</span>
                     <span className="tag warn">第 {r.sentenceIndex} / {r.sentenceTotal} 句</span>
                     <span className="tag">{modeName(r.mode)}</span>
