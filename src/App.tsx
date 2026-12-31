@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Route } from './types';
-import { StoreProvider } from './state/store';
+import { StoreProvider, useStore } from './state/store';
+import { installKeyFx, setKeyFx } from './lib/keyfx';
 import TitleBar from './components/TitleBar';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import VocabPage from './pages/VocabPage';
 import RecordsPage from './pages/RecordsPage';
 import Courses from './pages/Courses';
+import LessonPage from './pages/LessonPage';
 import BooksPage from './pages/BooksPage';
 import BookPage from './pages/BookPage';
+import ReadPage from './pages/ReadPage';
 import UnitPage from './pages/UnitPage';
 import Learn from './pages/Learn';
 import Review from './pages/Review';
@@ -21,8 +24,17 @@ import StatsPage from './pages/StatsPage';
 import SettingsPage from './pages/SettingsPage';
 
 function Shell() {
+  const { state } = useStore();
   const [route, setRoute] = useState<Route>({ page: 'dashboard' });
   const [stack, setStack] = useState<Route[]>([]);
+
+  // v2.0.0：键盘敲击反馈（声音 + 输入框下压回弹），设置里有开关
+  useEffect(() => {
+    installKeyFx();
+  }, []);
+  useEffect(() => {
+    setKeyFx(state.settings.keyFx !== false);
+  }, [state.settings.keyFx]);
 
   const nav = useCallback((r: Route) => {
     setStack((s) => [...s, route]);
@@ -59,8 +71,10 @@ function Shell() {
     case 'vocab': page = <VocabPage {...props} />; break;
     case 'records': page = <RecordsPage {...props} />; break;
     case 'courses': page = <Courses {...props} />; break;
+    case 'lesson': page = <LessonPage {...props} />; break;
     case 'books': page = <BooksPage {...props} />; break;
     case 'book': page = <BookPage {...props} />; break;
+    case 'read': page = <ReadPage {...props} />; break;
     case 'unit': page = <UnitPage {...props} />; break;
     case 'learn': page = <Learn key={route.nonce || 0} {...props} />; break;
     case 'review': page = <Review {...props} />; break;
