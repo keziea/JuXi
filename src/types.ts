@@ -136,6 +136,20 @@ export interface LastPos {
   at: number;
 }
 
+/** 某一练习模式在某一课里的独立进度（v1.6.0：默写 / 听写·选英文 / 听写·选中文 各自记到哪一句） */
+export interface ModeUnitProg {
+  /** 已在该模式下完成的句子 id */
+  done: string[];
+  /** 该模式下最近练到的句子 id 与原课第几句（1 起） */
+  lastSentenceId?: string;
+  lastIndex: number;
+  /** 该模式下拿过的最好评级 */
+  best?: string;
+  /** 该模式下这一课是否全部学完（通关） */
+  passed?: boolean;
+  lastAt: number;
+}
+
 export interface State {
   settings: Settings;
   progress: Record<string, SenProg>;
@@ -156,9 +170,20 @@ export interface State {
   lastPos?: LastPos;
   /** 句子学习记录（v1.5.0，按时间倒序保留最近 500 条） */
   records?: StudyRecord[];
+  /** 按练习模式分开记录的进度：mode -> unitId -> 进度（v1.6.0） */
+  modeProgress?: Record<string, Record<string, ModeUnitProg>>;
 }
 
-export type SessionMode = 'mix' | 'recall' | 'dictation' | 'en2zh' | 'all' | 'review';
+export type SessionMode =
+  | 'listen-en'
+  | 'listen-zh'
+  | 'recall'
+  | 'zh2en'
+  | 'en2zh'
+  | 'dictation'
+  | 'mix'
+  | 'all'
+  | 'review';
 
 /** 断点续学：上次练到哪一讲、哪种模式、第几步 */
 export interface LastSession {
@@ -184,7 +209,7 @@ export interface Step {
   key: string;
   sentenceId: string;
   unitId: string;
-  type: 'guess' | 'chunk' | 'cloze' | 'recall' | 'dictation' | 'en2zh';
+  type: 'guess' | 'chunk' | 'cloze' | 'recall' | 'zh2en' | 'dictation' | 'en2zh' | 'listen';
   /** 题面与判定所需的附加数据 */
   data: any;
 }
