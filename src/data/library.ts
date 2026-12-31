@@ -1,4 +1,7 @@
-import { BUILTIN_UNITS } from './curriculum';
+import { BUILTIN_BOOKS } from './curriculum';
+
+/** v1.9.0：旧的「16 讲语法讲堂」已删除，语法库只保留时态 / 句型 / 从句三张速查表 */
+export const GRAMMAR_BOOK_COUNT = BUILTIN_BOOKS.length;
 
 export interface TenseRow {
   name: string;
@@ -49,15 +52,3 @@ export const CLAUSES: ClausalRow[] = [
   { kind: '让步状语从句', words: 'although / though', point: 'although 与 but 不能同时用', ex: 'Although it was raining, they still went hiking.' },
   { kind: '原因 / 结果状语从句', words: 'because / since / as；so ... that ...', point: 'because 与 so 不能同时用', ex: 'She was so tired that she fell asleep at once.' }
 ];
-
-/** 语法讲堂：直接复用 16 讲里的讲解卡片 */
-export const GUIDE_UNITS = BUILTIN_UNITS.map((u) => ({
-  id: u.id,
-  title: u.title,
-  pack: u.pack,
-  level: u.level,
-  pattern: u.pattern,
-  subtitle: u.subtitle,
-  guide: u.guide,
-  examples: u.sentences.map((s) => ({ en: s.en, zh: s.zh }))
-}));
