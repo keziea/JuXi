@@ -24,7 +24,9 @@ import {
   StudyWord,
   WORD_STAGE_NAMES,
   WORD_STATUS_NAME,
-  wordStatus
+  WRONG_DECK,
+  wordStatus,
+  wrongWordsOf
 } from '../lib/vocab';
 
 type View = 'home' | 'study' | 'browse';
@@ -43,11 +45,49 @@ interface SessionState {
   /** 每个词在本次会话里已经回炉过几次（最多一次） */
   retries: Record<string, number>;
   results: { word: string; ok: boolean; isNew: boolean; retry?: boolean }[];
+  /** 拼写答错后必须照着重抄一遍正确拼写，抄对之前不许进下一词 */
+  needRewrite?: boolean;
+  rewrite?: string;
+  rewriteOk?: boolean;
 }
 
-type Filter = 'all' | 'new' | 'learning' | 'reviewing' | 'mastered';
+type Filter = 'all' | 'new' | 'learning' | 'reviewing' | 'mastered' | 'wrong';
 
 const DECK_STORAGE_KEY = 'juxi.vocab.deck';
+const SESSION_STORAGE_KEY = 'juxi.vocab.session';
+
+interface SessionSnapshot {
+  deckId: string;
+  label: string;
+  items: StudyPlanItem[];
+  idx: number;
+  retries: Record<string, number>;
+  results: { word: string; ok: boolean; isNew: boolean; retry?: boolean }[];
+  ts: number;
+}
+
+/** 中途离开（关窗口、切换页面）后还能接着背：把当前这一组的进度存在本地 */
+function readSnapshot(): SessionSnapshot | null {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as SessionSnapshot;
+    if (!s || !Array.isArray(s.items) || !s.items.length) return null;
+    // 超过 7 天的旧进度就不再提示，免得一直挂着
+    if (Date.now() - (s.ts || 0) > 7 * 86400000) return null;
+    if ((s.idx || 0) >= s.items.length) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+function writeSnapshot(s: SessionSnapshot | null) {
+  try {
+    if (!s) localStorage.removeItem(SESSION_STORAGE_KEY);
+    else localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(s));
+  } catch {}
+}
 
 function storedDeck(): string {
   try {
@@ -68,6 +108,8 @@ export default function VocabPage({ nav }: PageProps) {
   const [session, setSession] = useState<SessionState | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
+  const [resume, setResume] = useState<SessionSnapshot | null>(() => readSnapshot());
+  const [helpOpen, setHelpOpen] = useState(false);
   const cardStartRef = useRef<number>(Date.now());
 
   useEffect(() => () => stopSpeak(), []);
@@ -93,7 +135,7 @@ export default function VocabPage({ nav }: PageProps) {
   const startWithItems = (items: StudyPlanItem[], label: string, sid = deckId) => {
     if (!items.length) return;
     cardStartRef.current = Date.now();
-    setDeckId(sid);
+    if (sid !== WRONG_DECK) setDeckId(sid);
     const frozen: StudyPlanItem[] = items.map((it) =>
       it.isNew
         ? { ...it }
@@ -111,7 +153,10 @@ export default function VocabPage({ nav }: PageProps) {
       typed: '',
       correct: false,
       retries: {},
-      results: []
+      results: [],
+      needRewrite: false,
+      rewrite: '',
+      rewriteOk: false
     });
     setView('study');
   };
@@ -126,6 +171,61 @@ export default function VocabPage({ nav }: PageProps) {
     const items = buildFreePlan(state, id, 20);
     startWithItems(items, '自由复习', id);
   };
+
+  /** 错题重练：把答错过又还没背熟的词单独拎出来再背一遍 */
+  const wrongList = useMemo(() => wrongWordsOf(state), [state.wordProgress, state.words]);
+  const startWrong = () => {
+    const list = wrongList.slice(0, 20);
+    if (!list.length) return;
+    startWithItems(list.map((w) => ({ word: w, isNew: false })), '错题重练', WRONG_DECK);
+  };
+
+  /** 接着上次没背完的那一组继续 */
+  const continueSession = () => {
+    const s = resume;
+    if (!s) return;
+    cardStartRef.current = Date.now();
+    setSession({
+      key: Date.now(),
+      deckId: s.deckId,
+      label: s.label,
+      items: s.items,
+      idx: s.idx,
+      revealed: false,
+      answered: false,
+      selected: '',
+      typed: '',
+      correct: false,
+      retries: s.retries || {},
+      results: s.results || [],
+      needRewrite: false,
+      rewrite: '',
+      rewriteOk: false
+    });
+    setView('study');
+  };
+
+  // 每走一张卡就把进度写进本地，关掉窗口也不会丢这一组的进度
+  useEffect(() => {
+    if (!session) return;
+    if (session.idx >= session.items.length) {
+      writeSnapshot(null);
+      if (resume) setResume(null);
+      return;
+    }
+    const snap: SessionSnapshot = {
+      deckId: session.deckId,
+      label: session.label,
+      items: session.items,
+      idx: session.idx,
+      retries: session.retries || {},
+      results: session.results || [],
+      ts: Date.now()
+    };
+    writeSnapshot(snap);
+    setResume(snap);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.key, session?.idx]);
 
   const exitStudy = () => {
     if (session && session.idx > 0 && session.idx < session.items.length) {
@@ -176,7 +276,10 @@ export default function VocabPage({ nav }: PageProps) {
         answered: false,
         selected: '',
         typed: '',
-        correct: false
+        correct: false,
+        needRewrite: false,
+        rewrite: '',
+        rewriteOk: false
       };
     });
   };
@@ -216,6 +319,8 @@ export default function VocabPage({ nav }: PageProps) {
       });
     });
     if (correct) say(item.word.display);
+    // 拼写题答错：要求照着重抄一遍正确拼写（设置里可关）
+    const needRewrite = curQType === 'spell' && !correct && state.settings.wordSpellRewrite !== false;
     setSession((s) =>
       s
         ? {
@@ -224,6 +329,9 @@ export default function VocabPage({ nav }: PageProps) {
             correct,
             selected: value,
             typed: curQType === 'spell' ? value : s.typed,
+            needRewrite,
+            rewrite: '',
+            rewriteOk: false,
             results: [...s.results, { word: item.word.word, ok: correct, isNew: false, retry: !!item.retry }]
           }
         : s
@@ -233,6 +341,8 @@ export default function VocabPage({ nav }: PageProps) {
   const nextReview = () => {
     if (!session || !cur) return;
     if (!session.answered) return;
+    // 拼写答错还没照着重抄对，不许进下一词
+    if (session.needRewrite && !session.rewriteOk) return;
     const item = cur;
     const wrong = !session.correct;
     const done = session.retries?.[item.word.word] || 0;
@@ -254,15 +364,42 @@ export default function VocabPage({ nav }: PageProps) {
         answered: false,
         selected: '',
         typed: '',
-        correct: false
+        correct: false,
+        needRewrite: false,
+        rewrite: '',
+        rewriteOk: false
       };
     });
+  };
+
+  /** 拼写答错后的重抄：抄到完全正确才算过 */
+  const onRewrite = (v: string) => {
+    if (!cur) return;
+    const ok = v.trim().toLowerCase() === cur.word.word.toLowerCase();
+    setSession((s) => (s ? { ...s, rewrite: v, rewriteOk: ok } : s));
   };
 
   const revealNew = () => {
     if (!session) return;
     setSession((s) => (s ? { ...s, revealed: true } : s));
   };
+
+  // 快捷键说明：任意时候按 ? 打开，Esc 关闭
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (e.key === '?' && !inInput) {
+        e.preventDefault();
+        setHelpOpen((v) => !v);
+      } else if (e.key === 'Escape' && helpOpen) {
+        e.preventDefault();
+        setHelpOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [helpOpen]);
 
   // 键盘快捷键：空格/回车翻释义，1–4 自评或选项，回车下一题
   useEffect(() => {
@@ -316,10 +453,19 @@ export default function VocabPage({ nav }: PageProps) {
     const kw = q.trim().toLowerCase();
     return deckWordsList
       .map((w) => ({ w, p: state.wordProgress?.[w.word], st: wordStatus(state.wordProgress?.[w.word]) }))
-      .filter(({ w, st }) => (filter === 'all' || st === filter) && (!kw || w.display.toLowerCase().includes(kw) || w.zh.toLowerCase().includes(kw) || w.pos.toLowerCase().includes(kw)));
+      .filter(({ w, p, st }) => {
+        const hit = filter === 'all'
+          ? true
+          : filter === 'wrong'
+            ? !!p && (p.wrong || 0) > 0 && (p.stage || 0) < 5
+            : st === filter;
+        return hit && (!kw || w.display.toLowerCase().includes(kw) || w.zh.toLowerCase().includes(kw) || w.pos.toLowerCase().includes(kw));
+      });
   }, [deckWordsList, filter, q, state.wordProgress]);
 
   /* =============================== 渲染 =============================== */
+
+  const helpNode = helpOpen ? <ShortcutSheet onClose={() => setHelpOpen(false)} /> : null;
 
   if (view === 'study' && session) {
     return (
@@ -369,15 +515,24 @@ export default function VocabPage({ nav }: PageProps) {
             onAnswer={answerReview}
             onNext={nextReview}
             onTyped={(v) => setSession((s) => (s ? { ...s, typed: v } : s))}
+            needRewrite={!!session.needRewrite}
+            rewrite={session.rewrite || ''}
+            rewriteOk={!!session.rewriteOk}
+            onRewrite={onRewrite}
           />
         )}
+        {helpNode}
       </div>
     );
   }
 
   if (view === 'browse') {
-    const counts: Record<Filter, number> = { all: deckWordsList.length, new: 0, learning: 0, reviewing: 0, mastered: 0 };
-    for (const w of deckWordsList) counts[wordStatus(state.wordProgress?.[w.word])] += 1;
+    const counts: Record<Filter, number> = { all: deckWordsList.length, new: 0, learning: 0, reviewing: 0, mastered: 0, wrong: 0 };
+    for (const w of deckWordsList) {
+      counts[wordStatus(state.wordProgress?.[w.word])] += 1;
+      const p = state.wordProgress?.[w.word];
+      if (p && (p.wrong || 0) > 0 && (p.stage || 0) < 5) counts.wrong += 1;
+    }
     return (
       <div className="page vocab-page">
         <PageHead
@@ -402,9 +557,10 @@ export default function VocabPage({ nav }: PageProps) {
               ['new', `未学 ${counts.new}`],
               ['learning', `初学 ${counts.learning}`],
               ['reviewing', `复习中 ${counts.reviewing}`],
-              ['mastered', `已掌握 ${counts.mastered}`]
+              ['mastered', `已掌握 ${counts.mastered}`],
+              ['wrong', `错题 ${counts.wrong}`]
             ] as [Filter, string][]).map(([k, label]) => (
-              <button key={k} className={`chip ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)}>{label}</button>
+              <button key={k} className={`chip ${filter === k ? 'on' : ''}`} onClick={() => setFilter(k)} data-testid={`vocab-filter-${k}`}>{label}</button>
             ))}
           </div>
         </div>
@@ -477,6 +633,7 @@ export default function VocabPage({ nav }: PageProps) {
             })}
           </div>
         )}
+        {helpNode}
       </div>
     );
   }
@@ -491,9 +648,25 @@ export default function VocabPage({ nav }: PageProps) {
           <div className="vocab-head-actions">
             <button className="btn soft sm" onClick={() => setView('browse')} disabled={!deckWordsList.length}><Icon name="eye" size={16} /> 看词表</button>
             <button className="btn soft sm" onClick={() => nav({ page: 'words' })}><Icon name="star" size={16} /> 生词本</button>
+            <button className="btn ghost sm" onClick={() => setHelpOpen(true)} title="快捷键说明（按 ? 也能打开）" data-testid="vocab-help"><Icon name="info" size={16} /> 快捷键</button>
           </div>
         }
       />
+
+      {resume && (
+        <div className="vocab-resume card" data-testid="vocab-resume">
+          <div className="vocab-resume-main">
+            <b>上次这一组还剩 {resume.items.length - resume.idx} 个词没背完</b>
+            <span>{resume.label} · {deckName(state, resume.deckId)} · 已到 {resume.idx}/{resume.items.length}</span>
+          </div>
+          <div className="vocab-resume-actions">
+            <button className="btn primary sm" onClick={continueSession} data-testid="vocab-resume-go">
+              <Icon name="play" size={15} /> 接着背 · 剩 {resume.items.length - resume.idx} 词
+            </button>
+            <button className="btn ghost sm" onClick={() => { writeSnapshot(null); setResume(null); }}>重新开始</button>
+          </div>
+        </div>
+      )}
 
       <section className="vocab-hero card">
         <div className="vocab-hero-main">
@@ -544,6 +717,11 @@ export default function VocabPage({ nav }: PageProps) {
             )}
             {!limitReached && plan.items.length > 0 && freePlan.length > 0 && (
               <button className="btn ghost" onClick={() => startFree()}><Icon name="refresh" size={15} /> 自由复习</button>
+            )}
+            {wrongList.length > 0 && (
+              <button className="btn soft" onClick={startWrong} data-testid="vocab-wrong-start" title="把所有答错过、还没背熟的词挑出来再背一轮">
+                <Icon name="flame" size={15} /> 错题重练 · {Math.min(20, wrongList.length)} 词
+              </button>
             )}
           </div>
         </div>
@@ -616,7 +794,8 @@ export default function VocabPage({ nav }: PageProps) {
             <li><b>新词</b><span>先看词听音，想一下再点「显示释义」，然后按 1–4 自评熟悉度。</span></li>
             <li><b>复习</b><span>看词选义 → 看义选词 → 听音选词 → 看义拼写，按记忆阶段自动换题型。</span></li>
             <li><b>间隔</b><span>10 分钟 → 8 小时 → 1 天 → 2 天 → 4 天 → 7 天 → 15/30/60 天，越熟越少打扰。</span></li>
-            <li><b>键盘</b><span>空格/回车翻开释义，1–4 自评或选项，答完按回车下一题，Esc 退出。</span></li>
+            <li><b>键盘</b><span>空格/回车翻开释义，1–4 自评或选项，答完按回车下一题，Esc 退出，按 ? 看全部快捷键。</span></li>
+            <li><b>错题</b><span>拼写答错要照着重抄一遍才能进下一词；答错的词会回炉重考，也会进错题本随时重练。</span></li>
           </ul>
         </div>
         <div className="card vocab-plan-card">
@@ -632,6 +811,7 @@ export default function VocabPage({ nav }: PageProps) {
           </button>
         </div>
       </section>
+      {helpNode}
     </div>
   );
 }
@@ -736,7 +916,7 @@ function NewWordCard({ word, revealed, onReveal, onSpeak, onSpeakSlow, onRate, o
   );
 }
 
-function QuizCard({ word, qtype, choices, answered, correct, selected, typed, stage, retry, onSpeak, onSpeakSlow, onAnswer, onNext, onTyped }: {
+function QuizCard({ word, qtype, choices, answered, correct, selected, typed, stage, retry, needRewrite, rewrite, rewriteOk, onSpeak, onSpeakSlow, onAnswer, onNext, onTyped, onRewrite }: {
   word: StudyWord;
   qtype: 'see-zh' | 'zh-see' | 'listen-word' | 'spell';
   choices: string[];
@@ -746,18 +926,28 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
   typed: string;
   stage: number;
   retry?: boolean;
+  needRewrite: boolean;
+  rewrite: string;
+  rewriteOk: boolean;
   onSpeak: () => void;
   onSpeakSlow: () => void;
   onAnswer: (v: string) => void;
   onNext: () => void;
   onTyped: (v: string) => void;
+  onRewrite: (v: string) => void;
 }) {
   const ex = useMemo(() => exampleOf(word.word), [word.word]);
   const say = useSay();
   const inputRef = useRef<HTMLInputElement>(null);
+  const rewriteRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (qtype === 'spell' && !answered) inputRef.current?.focus();
   }, [qtype, answered]);
+  // 答错后把光标直接送到重抄框，省得再点一下
+  useEffect(() => {
+    if (needRewrite) rewriteRef.current?.focus();
+  }, [needRewrite]);
+  const blocked = needRewrite && !rewriteOk;
   const correctValue = qtype === 'see-zh' ? word.zh : word.display;
   const diff = useMemo(() => (qtype === 'spell' && answered && !correct ? spellDiff(typed, word.display) : null), [qtype, answered, correct, typed, word.display]);
   const title =
@@ -805,7 +995,7 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
             onSubmit={(e) => {
               e.preventDefault();
               if (!answered) onAnswer(typed);
-              else onNext();
+              else if (!blocked) onNext();
             }}
           >
             <div className="vspell-row">
@@ -824,7 +1014,7 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
               {!answered ? (
                 <button type="submit" className="btn primary" disabled={!typed.trim()} data-testid="vocab-spell-check">检查</button>
               ) : (
-                <button type="button" className="btn primary" onClick={onNext} data-testid="vocab-next">下一词 <kbd>回车</kbd></button>
+                <button type="button" className="btn primary" onClick={onNext} disabled={blocked} data-testid="vocab-next" title={blocked ? '先照着正确拼写抄一遍' : '下一词'}>下一词 <kbd>回车</kbd></button>
               )}
             </div>
           </form>
@@ -876,7 +1066,28 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
                 {diff.extra && <p className="vspell-diff-tip">多打了字母，注意词尾。</p>}
               </div>
             )}
-            {!correct && <p className="vfeedback-tip">已记为「不认识」，10 分钟后会再出现；先读一遍、拼一遍，记牢它。</p>}
+            {!correct && needRewrite && (
+              <div className={`vrewrite${rewriteOk ? ' ok' : ''}`} data-testid="vocab-rewrite">
+                <div className="vrewrite-head">
+                  <b>照着正确拼写抄一遍</b>
+                  <span>{word.display}</span>
+                </div>
+                <div className="vrewrite-row">
+                  <input
+                    ref={rewriteRef}
+                    value={rewrite}
+                    onChange={(e) => onRewrite(e.target.value)}
+                    placeholder="一个字母一个字母抄对，才能进下一词"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    data-testid="vocab-rewrite-input"
+                  />
+                  {rewriteOk && <span className="vrewrite-ok"><Icon name="check" size={16} /> 抄对了</span>}
+                </div>
+              </div>
+            )}
+            {!correct && <p className="vfeedback-tip">{needRewrite ? '已记为「不认识」，10 分钟后会再出现；先照着抄一遍，手里过一遍才记得住。' : '已记为「不认识」，10 分钟后会再出现；先读一遍、拼一遍，记牢它。'}</p>}
             {ex && (
               <div className="vcard-ex">
                 <div className="vcard-ex-line">
@@ -888,8 +1099,7 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
             )}
             {qtype !== 'spell' && (
               <button className="btn primary" onClick={onNext} data-testid="vocab-next">下一词 <kbd>回车</kbd></button>
-            )}
-          </div>
+            )}          </div>
         )}
       </div>
     </div>
@@ -932,6 +1142,34 @@ function DoneCard({ session, deckLabel, planCount, hasFree, onAgainDaily, onFree
           {hasFree && <button className="btn soft lg" onClick={onFree}><Icon name="refresh" size={16} /> 自由复习一轮</button>}
           <button className="btn ghost" onClick={onHome}>返回背单词</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================== 快捷键说明 ============================== */
+
+function ShortcutSheet({ onClose }: { onClose: () => void }) {
+  const rows: [string, string][] = [
+    ['空格 / 回车', '新词卡：翻开释义'],
+    ['1 2 3 4', '新词自评（不认识 / 模糊 / 认识 / 很熟）；选择题选第 1–4 项'],
+    ['回车', '拼写题：检查答案；答完进下一词'],
+    ['Esc', '退出本组（中途退出会再确认一次）'],
+    ['?', '打开 / 关闭这张快捷键说明']
+  ];
+  return (
+    <div className="vsheet-mask" onClick={onClose} data-testid="vocab-help-sheet">
+      <div className="vsheet card" onClick={(e) => e.stopPropagation()}>
+        <div className="vsheet-head">
+          <h3>键盘快捷键</h3>
+          <button className="icon-btn" onClick={onClose} title="关闭（Esc）"><Icon name="x" size={16} /></button>
+        </div>
+        <ul className="vsheet-keys">
+          {rows.map(([k, d]) => (
+            <li key={k}><kbd>{k}</kbd><span>{d}</span></li>
+          ))}
+        </ul>
+        <p className="vsheet-note">全部操作也都能用鼠标完成，快捷键只是让手不用离开键盘。</p>
       </div>
     </div>
   );
