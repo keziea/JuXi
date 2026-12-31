@@ -9,16 +9,16 @@
 **背单词 · 拆句子 · 练语法。**
 
 <p>
-  <a href="https://github.com/keziea/JuXi/releases/latest/download/CiJu-Setup-1.7.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 CiJu-Setup-1.7.0.exe" />
+  <a href="https://github.com/keziea/JuXi/releases/latest/download/CiJu-Setup-1.7.1.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 CiJu-Setup-1.7.1.exe" />
   </a>
   &nbsp;
-  <a href="https://github.com/keziea/JuXi/releases/latest/download/CiJu-Source-1.7.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 CiJu-Source-1.7.0.zip" />
+  <a href="https://github.com/keziea/JuXi/releases/latest/download/CiJu-Source-1.7.1.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 CiJu-Source-1.7.1.zip" />
   </a>
 </p>
 
-<p><sub><strong>v1.7.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>CiJu-Setup-1.7.0.exe</code> / <code>CiJu-Source-1.7.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.7.1</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>CiJu-Setup-1.7.1.exe</code> / <code>CiJu-Source-1.7.1.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -39,10 +39,23 @@
 
 ---
 
+## 🆕 v1.7.1：背单词细节打磨（这一版全在「用得顺不顺手」上）
+
+- **答错自动回炉**：复习答错的词排到本组末尾，用「看英文选中文」再确认一遍，卡上标「回炉第 2 遍」；完成卡注明回炉了几个词。
+- **题型不再跳**：修掉一个真 bug —— 原来答完拼写题后记忆阶段变化会当场把卡换成四选一，现在一张卡出卡即定题型。
+- **拼写逐字比对**：拼错时给出「你写的／正确拼写」对照，对的字母绿、错的字母红并加下划线，多打字母会提示注意词尾。
+- **生词本没释义也能背**：生词本里还没补查释义的词，翻面后给金色提示框和「去生词本补查释义」按钮，并且不再拿空释义去凑四选一的选项。
+- **词表「重新熟悉」**：进入复习的词可以一键退回「不认识」，10 分钟后重新考。
+- **听音慢速**：听音选词卡多了「慢速再听」。
+- **每日复习上限**：设置 → 背单词目标可选 20/40/60/80/120 词，时间紧就调小。
+- **中途退出先问一句**：组内还有没背完的词时，退出会提示还剩几个、已背进度已保存。
+- **连续天数**：首页今日新词卡显示「连续 N 天」。
+- **发布物**：安装包 `CiJu-Setup-1.7.1.exe`（固定名 `CiJu-Setup.exe`），源码包 `CiJu-Source-1.7.1.zip`（固定名 `CiJu-Source.zip`）。
+- **兼容**：数据格式没变，v1.7.0 的数据直接可用，不用迁移。
 ## 🆕 v1.7.0：改名「词句 / CiJu」· 新增完整背单词 · 细节继续打磨
 
 - 🏷 **正式改名**：软件名、窗口标题、标题栏、侧栏、快捷方式、安装目录、安装包、源码包、备份包全部改为「词句 / CiJu」：
-  - 安装包 `CiJu-Setup-1.7.0.exe`（固定名 `CiJu-Setup.exe`），源码包 `CiJu-Source-1.7.0.zip`（固定名 `CiJu-Source.zip`），备份包 `CiJu-Backup-v1.7.0-日期.zip`。
+  - 安装包 `CiJu-Setup-1.7.1.exe`（固定名 `CiJu-Setup.exe`），源码包 `CiJu-Source-1.7.1.zip`（固定名 `CiJu-Source.zip`），备份包 `CiJu-Backup-v1.7.1-日期.zip`。
   - 默认安装目录 `%LOCALAPPDATA%\Programs\CiJu`，主程序 `词句.exe`；安装时浏览选 `E:\` 仍自动补全为 `E:\CiJu`。
   - 从旧版「句析」覆盖安装/首次启动会自动把旧学习状态、发音缓存与 OCR 缓存搬到新目录，旧书库与进度不丢；旧版「句析」备份 ZIP / JSON 仍可导入。
 - 📚 **背单词词库**：3 个内置词库「入门必会 · A1」56 词、「日常交流 · A2」56 词、「读写提升 · B1」55 词（共 167 个唯一词，全部来自内置 96 句里出现过的词）+「我的生词本」；每词配音标、词性、中文释义和自动匹配的课本原句例句。
@@ -76,11 +89,11 @@
 
 ## 🚀 快速开始
 
-1. 点顶部 **「下载安装包」** 下载 **`CiJu-Setup-1.7.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`CiJu-Source-1.7.0.zip`**（最新版完整源码，文件名自带版本号）。旧链接用的固定名 `CiJu-Setup.exe` / `CiJu-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`CiJu-Setup-1.7.1.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`CiJu-Source-1.7.1.zip`**（最新版完整源码，文件名自带版本号）。旧链接用的固定名 `CiJu-Setup.exe` / `CiJu-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\CiJu`，安装后桌面与开始菜单快捷方式自动指向 `CiJu\词句.exe`。
 3. 打开即学：首页点「开始第一讲」或「背单词」；也可以到「导入书籍」点击或拖入你自己的第一本书，按原书单元练。
 
-> **压缩包怎么用**：`CiJu-Source-1.7.0.zip`（同 `CiJu-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`CiJu-Source-1.7.1.zip`（同 `CiJu-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 > **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
 > 支持 Windows 10 / 11 64 位；**内置课程的发音已随安装包自带（878 条），断网也能听**；扫描版 PDF 的离线识别同样**完全在本机完成、不联网**。需要联网的只有「在线发音人（有道真人 / 百度整句）」「导入书籍里新句子的在线音」与「在线查词」，拿不到时自动降级为离线包或系统语音。
@@ -210,8 +223,8 @@ npm run dist:local
 
 | 平台 | 安装包入口（带版本号 · 始终最新） | 压缩包入口（带版本号 · 始终最新） | 固定名兼容入口 | 内容 |
 |---|---|---|---|---|
-| **GitHub** | `releases/latest/download/CiJu-Setup-1.7.0.exe` | `releases/latest/download/CiJu-Source-1.7.0.zip` | `releases/latest/download/CiJu-Setup.exe` · `releases/latest/download/CiJu-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 18–19 MB（完整源码、文档与资源） |
-| **Gitee** | `releases/download/latest/CiJu-Setup-1.7.0.exe` | `releases/download/latest/CiJu-Source-1.7.0.zip` | `releases/download/latest/CiJu-Setup.exe` · `releases/download/latest/CiJu-Source.zip` | 同上，Gitee 镜像下载 |
+| **GitHub** | `releases/latest/download/CiJu-Setup-1.7.1.exe` | `releases/latest/download/CiJu-Source-1.7.1.zip` | `releases/latest/download/CiJu-Setup.exe` · `releases/latest/download/CiJu-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 18–19 MB（完整源码、文档与资源） |
+| **Gitee** | `releases/download/latest/CiJu-Setup-1.7.1.exe` | `releases/download/latest/CiJu-Source-1.7.1.zip` | `releases/download/latest/CiJu-Setup.exe` · `releases/download/latest/CiJu-Source.zip` | 同上，Gitee 镜像下载 |
 
 ---
 
@@ -219,7 +232,8 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.7.0**（最新） | 2026-12-31 | 改名「词句 / CiJu」；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [下载安装包](https://github.com/keziea/JuXi/releases/download/latest/CiJu-Setup-1.7.0.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/latest/CiJu-Source-1.7.0.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.0) |
+| **v1.7.1**（最新） | 2026-12-31 | 背单词细节打磨：答错回炉重考、题型冻结（修答完换题型的 bug）、拼写逐字比对、生词本无释义词题型降级、词表「重新熟悉」、听音慢速、每日复习上限、退出确认、连续天数 | [下载安装包](https://github.com/keziea/JuXi/releases/download/latest/CiJu-Setup-1.7.1.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/latest/CiJu-Source-1.7.1.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.1) |
+| v1.7.0 | 2026-12-31 | 改名「词句 / CiJu」；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [下载安装包](https://github.com/keziea/JuXi/releases/download/latest/CiJu-Setup-1.7.1.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/latest/CiJu-Source-1.7.1.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.1) |
 | v1.6.0 | 2026-12-31 | 重做「开始闯关」：点书先选类型再列单元；四种主模式（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文）+ 听音写英文 / 综合闯关 / 混合挑战；每种类型独立记进度（`modeProgress`） | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.6.0) |
 | v1.5.0 | 2026-12-31 | 修复导入书在书库不出现/重启丢失（状态改存 `juxi-state.json`）；新增「学习记录」页与各页“上次学到第几课第几句”标注；数据导出/导入改为 ZIP 全量压缩包（兼容旧 JSON，整份覆盖 / 合并补入） | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.5.0) |
 | v1.4.2 | 2026-12-31 | README 下载按钮放大到 400px；扫描版 PDF 多核并行 OCR 提速约 3 倍 + 缓存预检二次导入几秒出结果；数据导出 / 导入改走系统文件对话框并支持整份覆盖 / 合并补入；下载文件名带版本号 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.4.2) |
@@ -232,7 +246,7 @@ npm run dist:local
 | v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.0.0) |
 
-> 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `CiJu-Setup-1.7.0.exe` 与 `CiJu-Source-1.7.0.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`CiJu-Setup.exe` / `CiJu-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面按当时版本下载。
+> 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `CiJu-Setup-1.7.1.exe` 与 `CiJu-Source-1.7.1.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`CiJu-Setup.exe` / `CiJu-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面按当时版本下载。
 
 ---
 
