@@ -134,22 +134,24 @@ function pruneCache() {
 
 async function fetchAudio(text, accent, source = 'auto') {
   const words = (text.match(/[A-Za-z][A-Za-z'’-]*/g) || []).length;
-  const sources = [];
+  // 有道 dictvoice：真人语料，单词与短句最自然；但整句超过约 30 字符会直接返回 500（实测）。
+  // 百度 gettts：任意长度都能读，且 lan=en（美音）/ lan=uk（英音）都有（实测均可用）。
   const youdao = {
     url: `https://dict.youdao.com/dictvoice?le=eng&audio=${encodeURIComponent(text)}&type=${accent === 'UK' ? 1 : 2}`,
     referer: 'https://dict.youdao.com/'
   };
-  const baidu = { url: `https://fanyi.baidu.com/gettts?lan=en&text=${encodeURIComponent(text)}&spd=3&source=web` };
+  const baidu = {
+    url: `https://fanyi.baidu.com/gettts?lan=${accent === 'UK' ? 'uk' : 'en'}&text=${encodeURIComponent(text)}&spd=3&source=web`
+  };
+  let sources;
   if (source === 'youdao') {
-    sources.push(youdao);
+    sources = [youdao, baidu]; // 有道读不了的整句 → 百度同口音兜底
   } else if (source === 'baidu') {
-    sources.push(baidu);
+    sources = [baidu, youdao];
+  } else if (words <= 2) {
+    sources = [youdao, baidu]; // 单词 / 两词短语：先真人语料，再百度兜底（含英音）
   } else {
-    if (words <= 2) sources.push(youdao);
-    // 英音长句没有免费整句源，交给系统英音；美音长句走百度
-    if (accent !== 'UK' || words <= 2) {
-      if (words > 2) sources.push(baidu);
-    }
+    sources = [baidu]; // 整句：直接百度（美音 / 英音均可），不再先撞有道必失败的 500
   }
 
   for (const s of sources) {
