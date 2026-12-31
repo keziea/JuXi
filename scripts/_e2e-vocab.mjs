@@ -26,6 +26,8 @@ async function launch() {
   page = await app.firstWindow();
   page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
+  // v1.7.1：中途退出会弹确认框，测试统一按「确定」
+  page.on('dialog', async (d) => { console.log('dialog:', d.message()); await d.accept(); });
   await page.waitForTimeout(1600);
 }
 async function restartAfterInject(state) {
@@ -192,7 +194,8 @@ await page.locator('[data-testid=vocab-deck-core-a1]').click();
 await page.waitForTimeout(300);
 hero = norm(await page.locator('.vocab-hero').innerText());
 if (!hero.includes('2 个到期复习')) throw new Error('刷新后到期复习未持久化：' + hero.slice(0, 120));
-await page.locator('[data-testid=vocab-start]').click();
+// 只做「只复习到期」的两词小组，这样回炉词正好排在整组末尾
+await page.locator('.vocab-hero-actions button:has-text("只复习到期")').click();
 await page.waitForTimeout(700);
 // 第一题：bird 阶段 4 → 拼写
 quizText = norm(await page.locator('[data-testid=vocab-quiz-card]').innerText());
@@ -204,6 +207,13 @@ await page.locator('[data-testid=vocab-spell-check]').click();
 await page.waitForTimeout(500);
 const fbSpell = norm(await page.locator('[data-testid=vocab-feedback]').innerText());
 if (!fbSpell.includes('这次没答对') || !fbSpell.includes('bird')) throw new Error('拼写答错反馈不对：' + fbSpell);
+// v1.7.1：拼写答错要给逐字比对
+if (!(await page.locator('[data-testid=vocab-spell-diff]').count())) {
+  console.log('DBG card html >>>', (await page.locator('[data-testid=vocab-quiz-card]').innerHTML()).slice(-800));
+  throw new Error('拼写答错没有逐字比对块');
+}
+const diffText = norm(await page.locator('[data-testid=vocab-spell-diff]').innerText());
+if (!diffText.includes('brid') || !diffText.includes('正确拼写')) throw new Error('逐字比对内容不对：' + diffText);
 await shot('58-vocab-spell-wrong.png');
 await page.locator('[data-testid=vocab-next]').click();
 await page.waitForTimeout(500);
@@ -218,20 +228,78 @@ for (let i = 0; i < 4; i++) {
 }
 await page.waitForTimeout(450);
 if (!norm(await page.locator('[data-testid=vocab-feedback]').innerText()).includes('答对了')) throw new Error('apple 看义选词答对反馈不对');
-await page.keyboard.press('Escape');
+await page.locator('[data-testid=vocab-next]').click();
+await page.waitForTimeout(500);
+
+// 7b) v1.7.1：答错的 bird 应排到本组末尾回炉再考一遍
+if (!(await page.locator('[data-testid=vocab-quiz-card]').count())) {
+  console.log('DBG errors:', errors.join(' | '));
+  console.log('DBG page:', norm(await page.locator('.page').innerText()).slice(0, 300));
+  throw new Error('点下一词后既没有回炉卡也没有题目');
+}
+quizText = norm(await page.locator('[data-testid=vocab-quiz-card]').innerText());
+console.log('retry card:', quizText.slice(0, 90));
+if (!quizText.includes('回炉第 2 遍')) throw new Error('答错的词没有排到末尾回炉：' + quizText.slice(0, 90));
+const opts4 = page.locator('[data-testid=vocab-options] .voption');
+let pickedRetry = false;
+for (let i = 0; i < 4; i++) {
+  const t = norm(await opts4.nth(i).innerText());
+  if (t.includes('鸟')) { await opts4.nth(i).click(); pickedRetry = true; break; }
+}
+if (!pickedRetry) throw new Error('回炉题找不到「鸟」选项');
+await page.waitForTimeout(400);
+await shot('58b-vocab-retry.png');
+await page.locator('[data-testid=vocab-next]').click();
+await page.waitForTimeout(500);
+// 回炉也答完后应出完成卡，且统计不重复计词
+const retryDone = norm(await page.locator('[data-testid=vocab-done]').innerText());
+console.log('done after retry:', retryDone.slice(0, 160));
+if (!retryDone.includes('2') || !retryDone.includes('回炉')) throw new Error('回炉完成卡没有统计说明：' + retryDone.slice(0, 160));
+await page.locator('.vdone-actions button:has-text("返回背单词")').click();
 await page.waitForTimeout(400);
 
-// 8) 生词本词库：手动往 state.words 加一个词，刷新后应出现在「我的生词本」并可学习
+// 7c) v1.7.1：词表里对已经进入复习的词提供「重新熟悉」，点了退回 10 分钟后复习
+await page.locator('.vocab-head-actions button:has-text("看词表")').click();
+await page.waitForTimeout(400);
+await page.locator('[data-testid=vocab-search]').fill('apple');
+await page.waitForTimeout(250);
+if (!(await page.locator('[data-testid=vocab-refresh-apple]').count())) throw new Error('词表缺少「重新熟悉」按钮');
+await page.locator('[data-testid=vocab-refresh-apple]').click();
+await page.waitForTimeout(300);
+st = await readState();
+const appleReset = st.wordProgress.apple;
+console.log('apple after refresh:', JSON.stringify(appleReset));
+if (appleReset.stage !== 0 || !(appleReset.due > Date.now() + 8 * 60 * 1000)) throw new Error('点「重新熟悉」没有把词退回 10 分钟后复习');
+await page.locator('[data-testid=vocab-search]').fill('');
+await page.locator('.vocab-head-actions button:has-text("返回背单词")').click();
+await page.waitForTimeout(400);
+
+// 8) 生词本词库：手动往 state.words 加词，刷新后应出现在「我的生词本」并可学习
 state = await readState();
 state.words = state.words || {};
 state.words.apple = { word: 'apple', phonetic: '/ˈæpl/', def: 'n. 苹果', at: now };
+// v1.7.1：没补查释义的生词（def 为空）也要能背，且不能拿占位文案去当选项
+state.words.harbour = { word: 'harbour', phonetic: '', def: '', at: now + 1 };
 await restartAfterInject(state);
 await page.locator('.sidebar .nav-item:has-text("背单词")').first().click();
 await page.waitForTimeout(600);
 await page.locator('[data-testid=vocab-deck-saved]').click();
 await page.waitForTimeout(300);
 const savedCardText = norm(await page.locator('[data-testid=vocab-deck-saved]').innerText());
-if (!savedCardText.includes('1 词')) throw new Error('生词本词库没有显示 1 词：' + savedCardText);
+if (!savedCardText.includes('2 词')) throw new Error('生词本词库没有显示 2 词：' + savedCardText);
+// 无释义词的新词卡：翻面后给提示与跳转按钮，不给空释义
+await page.locator('[data-testid=vocab-start]').click();
+await page.waitForTimeout(700);
+if (!(await page.locator('[data-testid=vocab-new-card]').count())) throw new Error('生词本无释义词没有出卡');
+if (!norm(await page.locator('.vcard-word').innerText()).includes('harbour')) throw new Error('生词本第一个词不是最新的 harbour');
+await page.keyboard.press('Space');
+await page.waitForTimeout(300);
+if (!(await page.locator('.vcard-nozh').count())) throw new Error('无释义词翻面后没有给补查提示');
+await shot('61-vocab-nozh.png');
+await page.keyboard.press('3');
+await page.waitForTimeout(400);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
 
 // 8b) 记录页、统计页、设置页的背单词集成
 await page.locator('.sidebar >> text=学习记录').click();
@@ -248,6 +316,13 @@ await page.screenshot({ path: path.join(outDir, '60-stats-vocab.png') });
 // 9) ZIP 导出：包含 wordProgress、words.csv 记忆阶段、学习报告背单词章节
 await page.locator('.sidebar >> text=设置').first().click();
 await page.waitForTimeout(700);
+// v1.7.1：设置页补上「每日复习上限」
+const setText = norm(await page.locator('.page').innerText());
+if (!setText.includes('每日复习上限')) throw new Error('设置页缺少「每日复习上限」');
+await page.locator('.set-row:has(.set-label:text-is("每日复习上限")) button:text-is("20 词")').click();
+await page.waitForTimeout(300);
+st = await readState();
+if (st.settings.wordDailyReview !== 20) throw new Error('每日复习上限没有保存：' + st.settings.wordDailyReview);
 await app.evaluate(({ dialog }, file) => {
   dialog.showSaveDialog = async () => ({ canceled: false, filePath: file });
 }, backupFile);
@@ -262,7 +337,7 @@ const stateWrap = JSON.parse(await zip.file('state.json').async('string'));
 const wordsCsv = await zip.file('data/words.csv').async('string');
 const studyMd = await zip.file('report/学习报告.md').async('string');
 console.log('manifest:', JSON.stringify({ appVersion: manifest.appVersion, version: manifest.version, wordProgress: manifest.summary.wordProgress, wordMastered: manifest.summary.wordMastered }));
-if (manifest.appVersion !== '1.7.0' || manifest.version !== 5) throw new Error('备份版本号未升到 1.7.0 / v5');
+if (manifest.appVersion !== '1.7.1' || manifest.version !== 5) throw new Error('备份版本号未升到 1.7.0 / v5');
 if (manifest.summary.wordProgress < 12) throw new Error('备份 summary 未包含单词进度统计');
 if (!stateWrap.state.wordProgress || !stateWrap.state.wordProgress.pen || !stateWrap.state.wordProgress.bird) throw new Error('ZIP state.json 未包含 wordProgress');
 if (!wordsCsv.includes('记忆阶段') || !wordsCsv.includes('apple') || !wordsCsv.includes('bird')) throw new Error('words.csv 未包含单词记忆阶段或 learned 单词');
