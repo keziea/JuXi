@@ -34,7 +34,7 @@ function createWindow() {
     frame: false,
     show: false,
     backgroundColor: '#F6F4EF',
-    title: '句析',
+    title: '词句',
     icon: path.join(__dirname, '..', 'build', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -430,6 +430,37 @@ ipcMain.handle('ocr:clear', () => {
  * 以前写 localStorage 静默失败会导致重启后书库为空、进度丢失。改由主进程写到 userData/juxi-state.json。
  */
 const stateFile = () => path.join(app.getPath('userData'), 'juxi-state.json');
+
+/**
+ * v1.7.0 品牌升级为「词句」后 userData 目录改为 %APPDATA%\ciju-study（旧版为 %APPDATA%\juxi-grammar，也兼容 %APPDATA%\句析 等中文目录）。
+ * 首次启动时把旧版状态、发音缓存与 OCR 缓存复制过来，避免老用户升级后丢书、丢进度。
+ * 带 --user-data-dir 的测试/多开场景跳过，避免把真实旧数据混进干净配置目录。
+ */
+function migrateLegacyUserData() {
+  try {
+    if (process.argv.some((a) => a.startsWith('--user-data-dir'))) return;
+    const targetDir = app.getPath('userData');
+    const targetState = path.join(targetDir, 'juxi-state.json');
+    if (fs.existsSync(targetState)) return;
+    const appData = app.getPath('appData');
+    const candidates = ['句析', 'juxi-grammar', 'JuXi'];
+    for (const name of candidates) {
+      const oldDir = path.join(appData, name);
+      const oldState = path.join(oldDir, 'juxi-state.json');
+      if (!fs.existsSync(oldState)) continue;
+      fs.mkdirSync(targetDir, { recursive: true });
+      fs.copyFileSync(oldState, targetState);
+      for (const sub of ['tts-cache', 'ocr-cache']) {
+        const src = path.join(oldDir, sub);
+        const dst = path.join(targetDir, sub);
+        if (fs.existsSync(src) && !fs.existsSync(dst)) {
+          try { fs.cpSync(src, dst, { recursive: true }); } catch {}
+        }
+      }
+      break;
+    }
+  } catch {}
+}
 function writeStateFileSync(json) {
   const f = stateFile();
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -489,12 +520,12 @@ ipcMain.handle('data:export', async (_e, payload) => {
     const json = typeof payload?.json === 'string' ? payload.json : '';
     if (!base64 && !json) return { ok: false, error: '没有可导出的数据' };
     const isZip = !!base64;
-    const safeName = String(payload?.defaultName || (isZip ? 'JuXi-Backup.zip' : 'JuXi-Backup.json')).replace(/[\\/:*?"<>|]/g, '_');
+    const safeName = String(payload?.defaultName || (isZip ? 'CiJu-Backup.zip' : 'CiJu-Backup.json')).replace(/[\\/:*?"<>|]/g, '_');
     const baseDir = app.getPath('documents') || app.getPath('userData');
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
-      title: isZip ? '导出句析全量备份（压缩包）' : '导出句析数据备份',
+      title: isZip ? '导出词句全量备份（压缩包）' : '导出词句数据备份',
       defaultPath: path.join(baseDir, safeName),
-      filters: isZip ? [{ name: '句析全量备份压缩包 (ZIP)', extensions: ['zip'] }] : [{ name: '句析备份文件 (JSON)', extensions: ['json'] }]
+      filters: isZip ? [{ name: '词句全量备份压缩包 (ZIP)', extensions: ['zip'] }] : [{ name: '词句备份文件 (JSON)', extensions: ['json'] }]
     });
     if (canceled || !filePath) return { ok: false, canceled: true };
     const ext = isZip ? 'zip' : 'json';
@@ -510,10 +541,10 @@ ipcMain.handle('data:export', async (_e, payload) => {
 ipcMain.handle('data:import', async () => {
   try {
     const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-      title: '选择句析备份（.zip 压缩包，或旧版 .json）',
+      title: '选择词句备份（.zip 压缩包，或旧版 .json）',
       properties: ['openFile'],
       filters: [
-        { name: '句析备份（ZIP 压缩包 / 旧版 JSON）', extensions: ['zip', 'json'] },
+        { name: '词句备份（ZIP 压缩包 / 旧版 JSON）', extensions: ['zip', 'json'] },
         { name: 'ZIP 压缩包', extensions: ['zip'] },
         { name: '旧版 JSON 备份', extensions: ['json'] }
       ]
@@ -548,6 +579,7 @@ app.whenReady().then(() => {
   // 让 Chromium 跟随显示器刷新率（60/120/144/165Hz 均由 rAF 对齐），并启用 GPU 光栅化
   app.commandLine.appendSwitch('enable-gpu-rasterization');
   app.commandLine.appendSwitch('enable-zero-copy');
+  migrateLegacyUserData();
   createWindow();
 
   app.on('activate', () => {
