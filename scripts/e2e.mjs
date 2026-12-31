@@ -1,5 +1,5 @@
 /**
- * 端到端演练：自动完成「语法课程 → 第 1 讲 → 综合闯关」全流程，覆盖 猜/拼/填/默写/听写 五类步骤与结算页。
+ * 端到端演练：自动完成「拾语课程 → 第一册 → 开始闯关 → 综合闯关 → 第 1 课」全流程，覆盖 猜/拼/填/默写/听写 五类步骤与结算页。
  * 用法：node scripts/e2e.mjs
  */
 import { _electron as electron } from 'playwright-core';
@@ -26,15 +26,23 @@ page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
 page.on('pageerror', (e) => errors.push(e.message));
 
 await page.waitForTimeout(1500);
-await page.locator('.sidebar >> text=语法课程').first().click();
+// v1.9.0：拾语课程 → 第一册（书页）→ 开始闯关 → 综合闯关 → 第 1 课
+await page.locator('.sidebar >> text=拾语课程').first().click();
 await page.waitForTimeout(900);
-await page.locator('.course-card').first().click();
+const courseCards = await page.locator('.book-card').count();
+if (courseCards !== 4) throw new Error(`拾语课程应有 4 册，实际 ${courseCards}`);
+await page.locator('.book-card button:has-text("打开书")').first().click();
 await page.waitForTimeout(900);
+await page.screenshot({ path: path.join(outDir, '10-book.png') });
+await page.locator('.bh-start').click();
+await page.waitForTimeout(400);
+await page.locator('.book-choose .mode-extra-card:has-text("综合闯关")').click();
+await page.locator('.book-choose .mode-confirm button').click();
+await page.waitForTimeout(600);
+const lessonCnt = await page.locator('.book-unit').count();
+if (lessonCnt !== 8) throw new Error(`第一册应有 8 课，实际 ${lessonCnt}`);
 await page.screenshot({ path: path.join(outDir, '10-unit.png') });
-await page.locator('button:has-text("开始闯关")').click();
-await page.waitForTimeout(500);
-await page.locator('.mode-modal .mode-extra-card:has-text("综合闯关")').click();
-await page.locator('.mode-modal .mode-confirm button').click();
+await page.locator('.book-unit').first().click();
 await page.waitForTimeout(1000);
 
 const shotOnce = new Set();
