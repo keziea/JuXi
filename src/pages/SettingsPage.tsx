@@ -38,7 +38,7 @@ const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.8.0');
+  const [version, setVersion] = useState('1.8.1');
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean; summary: ReturnType<typeof summaryOfState> } | null>(null);
   const [msg, setMsg] = useState('');
