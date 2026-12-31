@@ -89,32 +89,19 @@ export default function BookPage({ route, nav, back }: PageProps) {
   const hero = (
     <section className="book-hero card">
       <div className="bk-cover lg">
-        <span className="bk-cover-t">{book.builtin ? '拾语自编' : '拾语书库'}</span>
-        <span className="bk-cover-n">
-          {book.builtin
-            ? (book.title.match(/第[一二三四五六七八九十]+册/) || [book.title.replace(/\s+/g, '').slice(0, 4)])[0]
-            : book.title.replace(/\s+/g, '').slice(0, 6) || '未命名'}
-        </span>
+        <span className="bk-cover-t">我的书库</span>
+        <span className="bk-cover-n">{book.title.replace(/\s+/g, '').slice(0, 6) || '未命名'}</span>
       </div>
       <div className="bh-main">
         <div className="uh-tags">
-          {book.builtin ? (
-            <>
-              <span className="tag">拾语自编课程</span>
-              <span className="tag level">{book.level}</span>
-            </>
-          ) : (
-            <>
-              <span className="tag">书籍导入</span>
-              <span className="tag level">自动拆解</span>
-            </>
-          )}
+          <span className="tag">书籍导入</span>
+          <span className="tag level">自动拆解</span>
           <span className="tag ok">已学 {learned} / {total} 句</span>
         </div>
         <h1>{book.title}</h1>
         <p className="uh-sub">
           {stage === 'idle'
-            ? '点「开始闯关」选这一轮怎么闯：听写、默写、看英文写中文，还是看中文写英文。每种类型分开记进度。'
+            ? '点「开始闯关」选这一轮怎么闯：听写、默写、看英文写中文，还是看中文写英文；想先读一遍，点「翻开阅读」——点单词看释义并朗读，点句子读整句看中文。每种类型分开记进度。'
             : stage === 'choose'
               ? '每种闯关类型上都写着这一类型在本书里的进度：百分比、闯到第几单元第几句；选好类型点「确定」按它继续闯。'
               : `正在闯「${modeName(mode || undefined)}」：每一课单独记这一种类型的进度，点一课就从还没练到的那一句接着来。`}
@@ -137,6 +124,12 @@ export default function BookPage({ route, nav, back }: PageProps) {
         </div>
       </div>
       <div className="bh-actions">
+        {!book.builtin && stage !== 'units' && (
+          <button className="btn soft bh-go" data-testid="book-read" onClick={() => nav({ page: 'read', unitId: book.id })}>
+            <span className="bh-go-main"><Icon name="book" size={17} /> 翻开阅读</span>
+            <small>点单词看释义并朗读 · 点句子读整句看中文</small>
+          </button>
+        )}
         {stage === 'idle' && (
           <button className="btn primary xl bh-go bh-start" data-testid="book-start" onClick={openChooser}>
             <span className="bh-go-main"><Icon name="play" size={19} /> 开始闯关</span>
@@ -157,9 +150,7 @@ export default function BookPage({ route, nav, back }: PageProps) {
             <small>{lastUnit.title.length > 14 ? lastUnit.title.slice(0, 14) + '…' : lastUnit.title} · 第 {lastRec!.sentenceIndex} 句</small>
           </button>
         )}
-        {!book.builtin && (
-          <button className="btn ghost sm danger" onClick={del}><Icon name="trash" size={15} /> 删除这本书</button>
-        )}
+        <button className="btn ghost sm danger" onClick={del}><Icon name="trash" size={15} /> 删除这本书</button>
       </div>
     </section>
   );
