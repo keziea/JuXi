@@ -19,7 +19,7 @@ const errors = [];
 const logs = [];
 
 const profileDir = path.join(outDir, 'electron-e2e-ocr-profile');
-fs.rmSync(profileDir, { recursive: true, force: true });
+if (!process.env.KEEP_PROFILE) fs.rmSync(profileDir, { recursive: true, force: true });
 const EXE = process.env.JUXI_EXE || '';
 const app = EXE
   ? await electron.launch({ executablePath: EXE, args: [`--user-data-dir=${profileDir}`] })
@@ -41,17 +41,22 @@ await page.waitForTimeout(5000);
 console.log('running meta:', (await page.locator('.ocr-meta').innerText().catch(() => '(none)')).replace(/\s+/g, ' '));
 await page.screenshot({ path: path.join(outDir, '31-ocr-running.png') });
 
-await page.locator('button:has-text("取消识别")').click();
-await page.waitForSelector('button:has-text("重新识别")', { timeout: 90000 });
-console.log('cancelled ok; meta:', (await page.locator('.ocr-meta').count()) ? 'still running' : 'stopped');
+const doneBtn = page.locator('.ocr-actions button:has-text("导入书库")');
+if (await doneBtn.count()) {
+  console.log('ocr already done (cache hit) within 5s; meta:', (await page.locator('.ocr-meta').count()) ? 'still running' : 'stopped');
+} else {
+  await page.locator('button:has-text("取消识别")').click();
+  await page.waitForSelector('button:has-text("重新识别")', { timeout: 90000 });
+  console.log('cancelled ok; meta:', (await page.locator('.ocr-meta').count()) ? 'still running' : 'stopped');
 
-const nums = page.locator('.ocr-range input[type=number]');
-await nums.nth(0).fill(String(FROM));
-await nums.nth(1).fill(String(TO));
-const t1 = Date.now();
-await page.locator('button:has-text("重新识别")').click();
-await page.waitForSelector('.ocr-actions button:has-text("导入书库")', { timeout: 300000 });
-console.log('ocr done in', Date.now() - t1, 'ms');
+  const nums = page.locator('.ocr-range input[type=number]');
+  await nums.nth(0).fill(String(FROM));
+  await nums.nth(1).fill(String(TO));
+  const t1 = Date.now();
+  await page.locator('button:has-text("重新识别")').click();
+  await page.waitForSelector('.ocr-actions button:has-text("导入书库")', { timeout: Number(process.env.OCR_TIMEOUT || 300000) });
+  console.log('ocr done in', Date.now() - t1, 'ms');
+}
 await page.screenshot({ path: path.join(outDir, '32-ocr-done.png') });
 const pv = await page.locator('.ocr-card .import-preview').innerText();
 console.log('--- preview ---\n' + pv.slice(0, 1200));
