@@ -49,14 +49,18 @@ export default function WordsPage({ nav }: PageProps) {
     <div className="page">
       <PageHead
         title="生词本"
-        sub={`共 ${words.length} 个词。在练习或阅读时点击句中任意单词，就能查释义并收藏到这里。`}
+        sub={`共 ${words.length} 个词。在练习或阅读时点击句子里的单词，点星标即可收藏；收藏后还能去「背单词」按卡片复习。`}
+        action={<button className="btn primary sm" onClick={() => nav({ page: 'vocab' })} data-testid="go-vocab"><Icon name="word" size={16} /> 去背单词</button>}
       />
       {words.length === 0 ? (
         <div className="empty card">
           <div className="empty-ico"><Icon name="word" size={28} /></div>
           <h3>生词本还是空的</h3>
           <p>去做几道题吧。遇到不认识的词，点它一下，再点星标收藏，这里就会记下来。</p>
-          <button className="btn primary" onClick={() => nav({ page: 'courses' })}>去练一句</button>
+          <div className="vocab-empty-actions">
+            <button className="btn primary" onClick={() => nav({ page: 'courses' })}>去练一句</button>
+            <button className="btn soft" onClick={() => nav({ page: 'vocab' })}>先去背内置词库</button>
+          </div>
         </div>
       ) : (
         <>
