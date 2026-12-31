@@ -38,7 +38,7 @@ const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.4.0');
+  const [version, setVersion] = useState('1.4.1');
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean } | null>(null);
   const [msg, setMsg] = useState('');
@@ -303,7 +303,7 @@ export default function SettingsPage({}: PageProps) {
           )}
 
           <p className="set-note">
-            发音人说明：离线发音人来自安装包自带的音频（断网可用、零延迟）；在线真人用有道词典真人语料，在线整句用百度合成音（第一次听完自动落进本机缓存，第二次起不再联网）；系统语音是 Windows 本机已装的英语语音（如 Zira / David / Mark，装有 Natural 神经语音时会排在前面）。逐个点「试听」挑一个最顺耳的即可。
+            发音人说明：离线发音人来自安装包自带的音频（断网可用、零延迟）；在线音源有有道真人（单词、短句最自然）与百度合成音（美音、英音整句都能读；有道读不了的长句会自动改走百度同口音）（第一次听完自动落进本机缓存，第二次起不再联网）；系统语音是 Windows 本机已装的英语语音（如 Zira / David / Mark，装有 Natural 神经语音时会排在前面）。逐个点「试听」挑一个最顺耳的即可。
           </p>
         </section>
 
