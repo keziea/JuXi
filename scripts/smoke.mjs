@@ -243,7 +243,12 @@ try {
   if (snapCount < 1) throw new Error('没有生成每日快照');
   await page.screenshot({ path: path.join(outDir, `${idx}-发音设置.png`) });
   idx++;
-  console.log(`settings audio ok: voices=${voiceCount}`);
+  // 数据导出 / 导入按钮与主进程桥（v1.4.2）
+  const dataBtns = await page.locator('.settings-page button:has-text("导出全部数据"), .settings-page button:has-text("导入数据")').count();
+  if (dataBtns < 2) throw new Error(`设置页缺少导出/导入数据按钮，找到 ${dataBtns} 个`);
+  const dataBridge = await page.evaluate(() => !!(window.juxi && window.juxi.data && window.juxi.ocr && typeof window.juxi.ocr.cache === 'function'));
+  if (!dataBridge) throw new Error('缺少 window.juxi.data / window.juxi.ocr.cache 主进程桥');
+  console.log(`settings audio ok: voices=${voiceCount} | data buttons=${dataBtns}`);
 
   // 5) 断点续学：练一步 → 退出 → 首页出现“继续上次”
   await page.locator('.sidebar >> text=今日学习').first().click();
