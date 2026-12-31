@@ -11,7 +11,7 @@ const NAV: { page: Route['page']; label: string; icon: IconName; group: string }
   { page: 'dashboard', label: '今日学习', icon: 'home', group: '学习' },
   { page: 'vocab', label: '背单词', icon: 'word', group: '学习' },
   { page: 'records', label: '学习记录', icon: 'check', group: '学习' },
-  { page: 'courses', label: '语法课程', icon: 'book', group: '学习' },
+  { page: 'courses', label: '拾语课程', icon: 'book', group: '学习' },
   { page: 'books', label: '书库', icon: 'shelf', group: '学习' },
   { page: 'review', label: '间隔复习', icon: 'review', group: '学习' },
   { page: 'library', label: '语法库', icon: 'library', group: '查阅' },
@@ -27,7 +27,7 @@ const GROUPS = ['学习', '查阅', '工具'];
 
 export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) => void }) {
   const { state } = useStore();
-  const [version, setVersion] = useState('1.8.1');
+  const [version, setVersion] = useState('1.9.0');
   useEffect(() => {
     window.juxi?.version().then(setVersion).catch(() => {});
   }, []);
