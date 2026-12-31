@@ -80,3 +80,12 @@ export function sfxTap() {
   if (!c) return;
   tone(c, { freq: 880, at: 0, dur: 0.05, gain: 0.02, type: 'sine' });
 }
+
+/** 键盘敲击（v2.0.0）：低频闷响 + 极短高频脆响，像机械键盘的「嗒」；strength 控制轻重 */
+export function sfxKey(strength = 1) {
+  const c = ac();
+  if (!c) return;
+  const s = Math.max(0.4, Math.min(1.2, strength));
+  tone(c, { freq: 182 * (0.92 + s * 0.08), at: 0, dur: 0.05, gain: 0.03 * s, type: 'triangle' });
+  tone(c, { freq: 1760, at: 0, dur: 0.016, gain: 0.01 * s, type: 'square' });
+}
