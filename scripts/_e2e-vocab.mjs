@@ -74,7 +74,8 @@ await page.locator('[data-testid=vocab-search]').fill('apple');
 await page.waitForTimeout(250);
 if ((await page.locator('.vword-row').count()) !== 1) throw new Error('词表搜索 apple 结果不是 1 条');
 const appleRow = norm(await page.locator('.vword-row').first().innerText());
-if (!appleRow.includes('苹果') || !appleRow.includes('An apple a day keeps the doctor away')) throw new Error('apple 词条缺少中文或例句：' + appleRow);
+// v1.9.0：例句改为从拾语自编 192 句里动态找（apple → apples 变体），只要求有中文释义与含 apple/apples 的课本原句
+if (!appleRow.includes('苹果') || !/apples?\b/i.test(appleRow)) throw new Error('apple 词条缺少中文或例句：' + appleRow);
 await page.locator('.vocab-head-actions button:has-text("返回背单词")').click();
 await page.waitForTimeout(400);
 
@@ -94,7 +95,9 @@ await page.locator('[data-testid=vocab-reveal]').click();
 await page.waitForTimeout(350);
 const revealedText = norm(await page.locator('[data-testid=vocab-new-card]').innerText());
 if (!revealedText.includes('钢笔；笔')) throw new Error('翻释义后没有中文释义');
-if (!revealedText.includes('Can I borrow your pen?')) throw new Error('翻释义后没有自动配例句');
+// v1.9.0：例句改为从拾语自编 192 句里动态配（不再是旧 96 句的固定句子），断言卡片里有 .vcard-ex 且例句含 pen
+const exText = norm(await page.locator('[data-testid=vocab-new-card] .vcard-ex').innerText().catch(() => ''));
+if (!/pen\b/i.test(exText)) throw new Error('翻释义后没有自动配例句：' + exText);
 await shot('53-vocab-revealed.png');
 await page.locator('[data-testid=vocab-rate-2]').click();
 await page.waitForTimeout(450);
