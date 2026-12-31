@@ -134,14 +134,14 @@ for (const label of items) {
 try {
   await page.locator('.sidebar >> text=书库').first().click();
   await page.waitForTimeout(500);
-  // v1.9.0：书库最前面固定有拾语自编四册（内置、不可删除），空库时只提示「还没有导入自己的书」
+  // v2.0.0：书库不再内置任何书，空库显示「科学书库」导入指引 + 「还没有导入自己的书」；自编课程搬到「课程」页
   const builtinCount = await page.locator('.book-card.builtin').count();
-  if (builtinCount !== 4) throw new Error(`新装书库应内置拾语自编 4 册，实际 ${builtinCount} 册`);
-  const builtinTitles = (await page.locator('.book-card.builtin .bk-title').allInnerTexts()).join(' | ');
-  for (const need of ['第一册', '第二册', '第三册', '第四册']) if (!builtinTitles.includes(need)) throw new Error('书库内置缺册：' + builtinTitles);
+  if (builtinCount !== 0) throw new Error(`v2.0.0 书库不应再有内置书，实际 ${builtinCount} 本`);
+  const sciText = await page.locator('.sci-guide').innerText();
+  for (const need of ['TXT', 'MD', 'EPUB', 'DOCX', 'PDF', 'HTML']) if (!sciText.includes(need)) throw new Error('科学书库缺格式说明：' + need);
   const emptyText = await page.locator('.empty').innerText();
   if (!emptyText.includes('还没有导入自己的书')) throw new Error('新装书库空态提示不对：' + emptyText.slice(0, 40));
-  console.log('fresh library ok: builtin 4 + empty tip, titles =', builtinTitles);
+  console.log('fresh library ok: no builtin + sci guide formats shown');
 
   await page.locator('.sidebar >> text=导入').first().click();
   await page.waitForTimeout(600);
@@ -189,7 +189,7 @@ try {
   idx++;
   await page.locator('.sidebar >> text=书库').first().click();
   await page.waitForTimeout(500);
-  await page.locator('.book-card button:has-text("打开书")').first().click();
+  await page.locator('.book-card button:has-text("开始闯关")').first().click();
   await page.waitForTimeout(500);
   await page.locator('.bh-start').click();
   await page.locator('.mode-extra-card:has-text("混合挑战")').click();
@@ -201,6 +201,8 @@ try {
   console.log('book flow ok');
 } catch (e) {
   errors.push(`[book-flow] ${e.message}`);
+  try { await page.screenshot({ path: path.join(outDir, 'fail-book-flow.png') }); } catch {}
+  try { console.log('book-flow fail page text:', (await page.locator('.content').innerText()).slice(0, 300).replace(/\n/g, ' | ')); } catch {}
 }
 
 /* ------------------- v1.3.0：内置离线发音包 + 断点续学 + 快照 ------------------- */
@@ -270,10 +272,17 @@ try {
   await page.waitForTimeout(700);
   await page.locator('.unit-card').first().click();
   await page.waitForTimeout(700);
-  await page.locator('button:has-text("开始闯关")').click();
-  await page.waitForTimeout(400);
-  await page.locator('.mode-modal .mode-extra-card:has-text("综合闯关")').click();
-  await page.locator('.mode-modal .mode-confirm button').click();
+  // v2.0.0：首页课程卡 → 本课页 → 语法训练里选「综合闯关」开练（旧版是单元页弹窗）
+  if (await page.locator('[data-testid="lesson-grammar"]').count()) {
+    await page.locator('[data-testid="lesson-grammar"] .mode-extra-card:has-text("综合闯关")').click();
+    await page.waitForTimeout(250);
+    await page.locator('[data-testid="lesson-grammar"] .mode-confirm button').click();
+  } else {
+    await page.locator('button:has-text("开始闯关")').click();
+    await page.waitForTimeout(400);
+    await page.locator('.mode-modal .mode-extra-card:has-text("综合闯关")').click();
+    await page.locator('.mode-modal .mode-confirm button').click();
+  }
   await page.waitForTimeout(900);
   const opt = page.locator('.stage .opt-btn').first();
   await page.screenshot({ path: path.join(outDir, `${idx}-练习页发音工具条.png`) });
