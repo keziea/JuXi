@@ -1,6 +1,7 @@
 import { PageProps } from '../nav';
 import { Unit } from '../types';
 import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
+import { findBook } from '../lib/books';
 import { countDue } from '../lib/exercises';
 import { isDrillMode, modeName } from '../lib/modes';
 import { LEVEL_NAME, dueCount } from '../lib/srs';
@@ -43,7 +44,7 @@ export default function Dashboard({ nav }: PageProps) {
   const nextUnit = units.find((u) => !state.lessons[u.id]?.done) || units[0];
   const touched = Object.entries(state.lessons).sort((a, b) => b[1].lastAt - a[1].lastAt)[0];
   const touchedUnit = touched ? findUnit(units, touched[0]) : undefined;
-  const ctaLabel = touchedUnit && !state.lessons[touchedUnit.id]?.done ? '继续学习' : touched ? '继续下一讲' : '开始第一讲';
+  const ctaLabel = touchedUnit && !state.lessons[touchedUnit.id]?.done ? '继续学习' : touched ? '继续下一课' : '开始第一课';
 
   // 断点续学：上次练到哪一步，首页直接一键接着
   const ls = state.lastSession;
@@ -55,7 +56,7 @@ export default function Dashboard({ nav }: PageProps) {
   // v1.5.0：上次学到哪一课、第几句（学习记录）
   const lp = state.lastPos;
   const lpUnit = lp ? findUnit(units, lp.unitId) : undefined;
-  const lpBook = lp?.bookId ? (state.books || []).find((b) => b.id === lp.bookId) : undefined;
+  const lpBook = lp?.bookId ? findBook(state, lp.bookId) : undefined;
   const lpText =
     lp && lpUnit
       ? `上次学到${lpBook ? `《${lpBook.title}》· ` : ''}「${lp.unitTitle}」第 ${lp.sentenceIndex} / ${lp.sentenceTotal} 句（${modeName(lp.mode)}），共完成 ${state.records?.length || 0} 条句子记录。`
@@ -77,7 +78,7 @@ export default function Dashboard({ nav }: PageProps) {
               ? resumeText
               : lpText || (touched
               ? `上次学到《${touchedUnit?.title}》。接着往下练，句子会越拆越顺。`
-              : '从 There is 开始，把每一句拆开、拼回、写出来。每天 10 分钟就够。')}
+              : '从第一册第 1 课开始，一句一句把完整句子学会、拆开、拼回、写出来。每天 10 分钟就够。')}
           </p>
           {lpText && (due > 0 || resume) && <p className="hero-sub hero-sub-2">{lpText}</p>}
           <div className="hero-actions">
@@ -188,13 +189,19 @@ export default function Dashboard({ nav }: PageProps) {
 
       <section className="map-section">
         <PageHead
-          title="16 讲语法地图"
-          sub={`共 ${units.reduce((n, u) => n + u.sentences.length, 0)} 句 · 基础 A1 → 提升 B1+ · 每讲 6 句，一讲只攻一个语法点`}
+          title="拾语课程 · 四册阶梯"
+          sub={`拾语自编 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句 · A0 开口句 → A1 日常句 → A2 交流句 → B1 表达句 · 每课 6 句，一句一句教完整句子`}
           action={<button className="btn ghost" onClick={() => nav({ page: 'courses' })}>查看全部课程 <Icon name="right" size={16} /></button>}
         />
         {PACKS.map((pack) => (
           <div className="pack-block" key={pack.name}>
-            <div className="pack-title"><span>{pack.name}</span><em>{pack.desc}</em></div>
+            <div className="pack-title">
+              <span>{pack.name}</span>
+              <em>{pack.desc}</em>
+              <button className="btn soft sm" onClick={() => nav({ page: 'book', unitId: pack.bookId })}>
+                打开这一册 · 开始闯关 <Icon name="right" size={14} />
+              </button>
+            </div>
             <div className="unit-grid">
               {pack.ids.map((id, i) => {
                 const u = findUnit(units, id);
@@ -205,7 +212,7 @@ export default function Dashboard({ nav }: PageProps) {
                 return (
                   <button className={`unit-card card ${lp?.done ? 'done' : ''}`} key={u.id} onClick={() => nav({ page: 'unit', unitId: u.id })}>
                     <div className="uc-top">
-                      <span className="uc-num">{String(i + 1 + (pack.name.includes('A1') ? 0 : pack.name.includes('A2') ? 6 : 11)).padStart(2, '0')}</span>
+                      <span className="uc-num">{String(i + 1).padStart(2, '0')}</span>
                       <span className="uc-level">{u.level}</span>
                       {lp?.done && <RankBadge rank={lp.best} size="sm" />}
                     </div>
