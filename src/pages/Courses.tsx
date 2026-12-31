@@ -1,14 +1,15 @@
 import { PageProps } from '../nav';
 import { STAGES } from '../data/curriculum';
-import { isDrillMode, MODE_META } from '../lib/modes';
+import { isDrillMode, modeUnitStats, MODE_META } from '../lib/modes';
 import { useStore } from '../state/store';
 import { Icon, PageHead } from '../components/ui';
 import { Unit } from '../types';
 
 /**
- * v2.0.0：课程页——鹿鸣六阶阶梯课程（启蒙 A0 → 日常 A1 → 交流 A2 → 表达 B1 → 进阶 B2 → 高阶 C1）。
- * 每阶 6–8 课，每课 6 句；点任意一课进「本课页」：先过本课单词（可跳过），再练本课句子的语法训练（可跳过）。
- * 想跳过前面的课直接从第 2 课开始，直接点那一课就行；每课都记着学到哪、哪种模式、百分之多少。
+ * v2.2.0：课程页——鹿鸣八阶阶梯课程（〇阶开口 A0- → 一阶启蒙 A0 → 二阶日常 A1 → 三阶交流 A2
+ * → 四阶表达 B1 → 五阶进阶 B2 → 六阶高阶 C1 → 七阶实战 B1+）。
+ * 每阶 6–12 课，每课 8~20 句；点任意一课进「本课页」：先过本课单词（可跳过），再练本课句子的语法训练（可跳过）。
+ * 想跳过前面的课直接从中间某课开始，直接点那一课就行；每课都记着学到哪、哪种模式、百分之多少。
  */
 function learnedOf(state: any, u: Unit): number {
   return u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
@@ -31,7 +32,7 @@ export default function Courses({ nav }: PageProps) {
       if (at > curAt) {
         curAt = at;
         curUnit = u;
-        curStageIdx = s.idx - 1;
+        curStageIdx = STAGES.findIndex((x) => x.id === s.id);
       }
     }
   }
@@ -39,8 +40,8 @@ export default function Courses({ nav }: PageProps) {
     const hit = allUnits.find((u) => u.id === state.lastPos!.unitId);
     if (hit) {
       curUnit = hit;
-      curStageIdx = STAGES.findIndex((s) => s.book.units.some((u) => u.id === hit.id));
-      if (curStageIdx < 0) curStageIdx = 0;
+      const ci = STAGES.findIndex((s) => s.book.units.some((u) => u.id === hit.id));
+      curStageIdx = ci < 0 ? 0 : ci;
     }
   }
   if (!curUnit) curUnit = STAGES[0].book.units[0];
@@ -53,16 +54,31 @@ export default function Courses({ nav }: PageProps) {
   const curPct = cur.sentences.length ? Math.round((curLearned / cur.sentences.length) * 100) : 0;
   const curMode = isDrillMode(curCourse?.lastMode) ? curCourse!.lastMode! : '';
   const curModeMeta = curMode ? MODE_META[curMode] : undefined;
-  const curModeProg = curMode ? state.modeProgress?.[curMode]?.[cur.id] : undefined;
-  const curModePct = curModeMeta && cur.sentences.length ? Math.min(100, Math.round((((curModeProg?.done || []).length) / cur.sentences.length) * 100)) : 0;
+  // v2.2.0 修：分母必须是「这个模式能出的句子数」，不是本课全部句子数
+  const curModeStat = curMode ? modeUnitStats(state, curMode, cur) : undefined;
+  const curModePct = curModeStat?.pct || 0;
 
   return (
     <div className="page courses-page">
       <PageHead
         title="课程"
-        sub="鹿鸣自编六阶课程：从「Hello，我叫……」开始，一句一句教完整句子，一直走到复合句与长难句。每课两段——先过本课单词（可以打开看一眼，全会就跳过），再练本课句子的语法训练（同样可以跳过）。"
+        sub="鹿鸣自编八阶课程：〇阶从「你好」开口，一路到六阶的长难句，最后七阶把句子放进电话、点餐、问路、看病这些真场合。每课两段——先过本课单词（可以打开看一眼，全会就跳过），再练本课句子的语法训练（同样可以跳过）。"
         action={<button className="btn soft" onClick={() => nav({ page: 'import' })}><Icon name="plus" size={17} /> 导入自己的书</button>}
       />
+
+      <div className="stage-jump" data-testid="stage-jump">
+        {STAGES.map((s) => (
+          <button
+            key={s.id}
+            className="sj-pill"
+            onClick={() => document.querySelector(`[data-stage="${s.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            title={`${s.cn} · ${s.band}`}
+          >
+            {s.cn}
+            <em>{s.book.units.length} 课</em>
+          </button>
+        ))}
+      </div>
 
       <section className="course-top card" data-testid="course-now">
         <div className="ct-main">
@@ -87,7 +103,7 @@ export default function Courses({ nav }: PageProps) {
             <Icon name="play" size={19} /> {curLearned > 0 || curCourse ? '继续这一课' : '进入第一课'} <Icon name="right" size={17} />
           </button>
           <div className="ct-total">
-            <span>六阶总进度</span>
+            <span>八阶总进度</span>
             <b>{totalPct}%</b>
             <em>已学 {learnedSentences} / {totalSentences} 句 · {allUnits.length} 课</em>
           </div>
@@ -124,17 +140,20 @@ export default function Courses({ nav }: PageProps) {
                   const lp = u.sentences.length ? Math.round((lr / u.sentences.length) * 100) : 0;
                   const cp = state.course?.[u.id];
                   const lm = isDrillMode(cp?.lastMode) ? cp!.lastMode! : '';
-                  const lmProg = lm ? state.modeProgress?.[lm]?.[u.id] : undefined;
-                  const lmPct = lm && u.sentences.length ? Math.min(100, Math.round((((lmProg?.done || []).length) / u.sentences.length) * 100)) : 0;
+                  // v2.2.0 修：分母用这个模式能出的句子数（原来看起来总是偏小或偏大）
+                  const lmStat = lm ? modeUnitStats(state, lm, u) : undefined;
+                  const lmPct = lmStat?.pct || 0;
+                  // 上次停在第几句（只作提示，不再冒充课序号）
+                  const lastSent = cp?.lastIdx != null && lr > 0 && lr < u.sentences.length ? cp.lastIdx + 1 : 0;
                   const full = lr >= u.sentences.length;
                   return (
                     <button className={`lesson-row ${full ? 'done' : ''}`} key={u.id} data-lesson={u.id} onClick={() => nav({ page: 'lesson', unitId: u.id })}>
-                      <span className="lr-idx">{String(cp?.lastIdx != null && lr > 0 && !full ? cp.lastIdx + 1 : i + 1).padStart(2, '0')}</span>
+                      <span className="lr-idx">{String(i + 1).padStart(2, '0')}</span>
                       <span className="lr-main">
                         <span className="lr-title">
                           {u.title}
                           {full && <span className="tag ok">已学完</span>}
-                          {!full && lr > 0 && <span className="tag">学到 {lr}/{u.sentences.length} 句</span>}
+                          {!full && lr > 0 && <span className="tag">学到 {lr}/{u.sentences.length} 句{lastSent ? ` · 下次第 ${lastSent} 句` : ''}</span>}
                           {cp?.vocabSkipped && <span className="tag">单词跳过</span>}
                           {cp?.grammarSkipped && <span className="tag">语法跳过</span>}
                         </span>
