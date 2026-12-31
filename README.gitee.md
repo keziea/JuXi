@@ -9,11 +9,11 @@
 **背单词 · 拆句子 · 练语法。**
 
 <p>
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/Shiyu-Setup-1.8.0.exe">
+  <a href="https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.0.exe">
     <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Shiyu-Setup-1.8.0.exe" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/Shiyu-Source-1.8.0.zip">
+  <a href="https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.0.zip">
     <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Shiyu-Source-1.8.0.zip" />
   </a>
 </p>
@@ -243,20 +243,20 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.8.0**（最新） | 2026-12-31 | 改名「拾语 / Shiyu」+ 全尺寸新图标 + 侧栏书页 Logo；新增错题本重练、拼写答错必重抄、接着背（断点续接）、快捷键说明面板；词句 → 拾语全量替换（安装目录 / 主程序 / 备份包 / 文档）；迁移 ciju-study 旧数据 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.8.0) |
-| v1.7.1 | 2026-12-31 | 背单词细节打磨：答错回炉重考、题型冻结（修答完换题型的 bug）、拼写逐字比对、生词本无释义词题型降级、词表「重新熟悉」、听音慢速、每日复习上限、退出确认、连续天数 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.7.1) |
-| v1.7.0 | 2026-12-31 | 改名「词句 / CiJu」（v1.8.0 起再改为拾语 / Shiyu）；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.7.0) |
-| v1.6.0 | 2026-12-31 | 重做「开始闯关」：点书先选类型再列单元；四种主模式（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文）+ 听音写英文 / 综合闯关 / 混合挑战；每种类型独立记进度（`modeProgress`） | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.6.0) |
-| v1.5.0 | 2026-12-31 | 修复导入书在书库不出现/重启丢失（状态改存 `juxi-state.json`）；新增「学习记录」页与各页“上次学到第几课第几句”标注；数据导出/导入改为 ZIP 全量压缩包（兼容旧 JSON，整份覆盖 / 合并补入） | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.5.0) |
-| v1.4.2 | 2026-12-31 | README 下载按钮放大到 400px；扫描版 PDF 多核并行 OCR 提速约 3 倍 + 缓存预检二次导入几秒出结果；数据导出 / 导入改走系统文件对话框并支持整份覆盖 / 合并补入；下载文件名带版本号 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.4.2) |
-| v1.4.1 | 2026-12-31 | 整书扫描版 PDF 拆课拆句补强（新概念第一册 299 页 → 144 课、1692 句、1129 句带中文；目录页 / 页眉 / 漏课 / 译文标题全修）；在线发音修复（有道长句回退百度整句、新增「百度整句 · 英音」，共 10 个发音人磁贴） | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.4.1) |
-| v1.4.0 | 2026-12-30 | 扫描版 PDF 离线 OCR 拆课拆句 + 逐句中英配对（进度条 / 取消 / 页码范围 / 缓存续跑）；发音人可选可试听（离线 / 有道真人 / 百度整句 / 系统语音逐个列出）；导入页简化 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.4.0) |
-| v1.3.0 | 2026-12-30 | 发音开箱可用：内置离线发音包 878 条（断网可听）+ 四级音源链 + 练习页发音工具条；新增断点续学、每日自动快照、界面音效、生词本搜索与连读 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.3.0) |
-| v1.2.2 | 2026-12-30 | 空书库 + 多格式电子书导入：移除示例书与示例文本，支持 TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 选书或拖入，按原书章节自动拆单元 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.2.2) |
-| v1.2.1 | 2026-12-30 | 子路由自动导航补全：安装目录页点“浏览”后路径框立即显示 `<所选目录>\Shiyu`，程序与卸载器直接落在单层子目录内 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.2.1) |
-| v1.2.0 | 2026-12-30 | 子路由自动导航初版：安装后创建英文子目录并自动改写快捷方式、启动入口与卸载图标 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.2.0) |
-| v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.1.0) |
-| v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.0.0) |
+| **v1.8.0**（最新） | 2026-12-31 | 改名「拾语 / Shiyu」+ 全尺寸新图标 + 侧栏书页 Logo；新增错题本重练、拼写答错必重抄、接着背（断点续接）、快捷键说明面板；词句 → 拾语全量替换（安装目录 / 主程序 / 备份包 / 文档）；迁移 ciju-study 旧数据 | [下载安装包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.8.0) |
+| v1.7.1 | 2026-12-31 | 背单词细节打磨：答错回炉重考、题型冻结（修答完换题型的 bug）、拼写逐字比对、生词本无释义词题型降级、词表「重新熟悉」、听音慢速、每日复习上限、退出确认、连续天数 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.7.1) |
+| v1.7.0 | 2026-12-31 | 改名「词句 / CiJu」（v1.8.0 起再改为拾语 / Shiyu）；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.7.0) |
+| v1.6.0 | 2026-12-31 | 重做「开始闯关」：点书先选类型再列单元；四种主模式（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文）+ 听音写英文 / 综合闯关 / 混合挑战；每种类型独立记进度（`modeProgress`） | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.6.0) |
+| v1.5.0 | 2026-12-31 | 修复导入书在书库不出现/重启丢失（状态改存 `juxi-state.json`）；新增「学习记录」页与各页“上次学到第几课第几句”标注；数据导出/导入改为 ZIP 全量压缩包（兼容旧 JSON，整份覆盖 / 合并补入） | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.5.0) |
+| v1.4.2 | 2026-12-31 | README 下载按钮放大到 400px；扫描版 PDF 多核并行 OCR 提速约 3 倍 + 缓存预检二次导入几秒出结果；数据导出 / 导入改走系统文件对话框并支持整份覆盖 / 合并补入；下载文件名带版本号 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.4.2) |
+| v1.4.1 | 2026-12-31 | 整书扫描版 PDF 拆课拆句补强（新概念第一册 299 页 → 144 课、1692 句、1129 句带中文；目录页 / 页眉 / 漏课 / 译文标题全修）；在线发音修复（有道长句回退百度整句、新增「百度整句 · 英音」，共 10 个发音人磁贴） | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.4.1) |
+| v1.4.0 | 2026-12-30 | 扫描版 PDF 离线 OCR 拆课拆句 + 逐句中英配对（进度条 / 取消 / 页码范围 / 缓存续跑）；发音人可选可试听（离线 / 有道真人 / 百度整句 / 系统语音逐个列出）；导入页简化 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.4.0) |
+| v1.3.0 | 2026-12-30 | 发音开箱可用：内置离线发音包 878 条（断网可听）+ 四级音源链 + 练习页发音工具条；新增断点续学、每日自动快照、界面音效、生词本搜索与连读 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.3.0) |
+| v1.2.2 | 2026-12-30 | 空书库 + 多格式电子书导入：移除示例书与示例文本，支持 TXT / MD / EPUB / DOCX / PDF / HTML / FB2 / ODT / RTF 选书或拖入，按原书章节自动拆单元 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.2.2) |
+| v1.2.1 | 2026-12-30 | 子路由自动导航补全：安装目录页点“浏览”后路径框立即显示 `<所选目录>\Shiyu`，程序与卸载器直接落在单层子目录内 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.2.1) |
+| v1.2.0 | 2026-12-30 | 子路由自动导航初版：安装后创建英文子目录并自动改写快捷方式、启动入口与卸载图标 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.2.0) |
+| v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.1.0) |
+| v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.0.0) |
 
 > 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `Shiyu-Setup-1.8.0.exe` 与 `Shiyu-Source-1.8.0.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`Shiyu-Setup.exe` / `Shiyu-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面按当时版本下载。
 
