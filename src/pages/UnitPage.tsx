@@ -110,13 +110,24 @@ export default function UnitPage({ route, nav, back }: PageProps) {
                 if (!st.total) return '本课没有中文，这一类型不可用';
                 return st.done > 0 ? `已练 ${st.done}/${st.total} 句${st.passed ? ' · 已通过' : ` · 继续第 ${st.nextIndex} 句`}` : `共 ${st.total} 句 · 还没开始`;
               }}
+              progress={(m) => {
+                const st = modeUnitStats(state, m, unit);
+                if (!st.total) return { pct: 0, started: false, where: '本课没有中文，这一类型用不了', unavailable: true };
+                if (st.done <= 0) return { pct: 0, started: false, where: `还没开始 · 本课共 ${st.total} 句` };
+                return {
+                  pct: st.pct,
+                  started: true,
+                  where: `已练到 第 ${st.lastIndex || st.nextIndex} 句`,
+                  detail: `已练 ${st.done} / ${st.total} 句${st.passed ? ' · 已通关' : ''}`
+                };
+              }}
             />
           </div>
         </div>
       )}
 
       <section className="guide-section">
-        <h2 className="sec-title">本讲语法讲堂</h2>
+        <h2 className="sec-title">本课语法讲解</h2>
         <div className="guide-grid">
           {unit.guide.map((g, i) => (
             <div className="guide-card card" key={i}>
