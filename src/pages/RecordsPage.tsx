@@ -2,22 +2,10 @@ import { useMemo } from 'react';
 import { PageProps } from '../nav';
 import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
 import { listBooks } from '../lib/books';
+import { isDrillMode, modeBookStats, modeName, SESSION_MODES } from '../lib/modes';
 import { useStore } from '../state/store';
 import { StudyRecord, Unit } from '../types';
 import { Icon, PageHead, RankBadge } from '../components/ui';
-
-const MODE_NAME: Record<string, string> = {
-  mix: '综合闯关',
-  recall: '中译英默写',
-  dictation: '听写训练',
-  en2zh: '英译中回译',
-  all: '混合挑战',
-  review: '间隔复习'
-};
-
-function modeName(m?: string): string {
-  return MODE_NAME[m || 'mix'] || m || '综合闯关';
-}
 
 function fmtTime(at: number): string {
   if (!at) return '—';
@@ -60,8 +48,9 @@ export default function RecordsPage({ nav }: PageProps) {
     lp && state.lastSession && state.lastSession.unitId === lp.unitId && state.lastSession.steps > 0
       ? state.lastSession
       : undefined;
-  const resumeOffset = sess?.offset ?? lp?.offset ?? 0;
   const resumeMode = sess?.mode || lp?.mode || 'mix';
+  const resumeOffset = isDrillMode(resumeMode) ? undefined : (sess?.offset ?? lp?.offset ?? 0);
+  const driftModes = SESSION_MODES.filter((m) => m !== 'review');
 
   // 每本书最后学到哪
   const bookLast = (bookId: string) => {
@@ -194,6 +183,40 @@ export default function RecordsPage({ nav }: PageProps) {
         <div className="stat card">
           <div className="stat-ico t2"><Icon name="review" size={20} /></div>
           <div className="stat-body"><b>{records.length}</b><span>记录条数</span></div>
+        </div>
+      </section>
+
+      {/* 按闯关类型分开记的进度（v1.6.0） */}
+      <section className="rec-section">
+        <h2 className="sec-title">按闯关类型进度 <span className="sec-hint">听写、默写、看英写中、看中写英…每种类型各记各的，互不覆盖</span></h2>
+        <div className="rec-modes">
+          {driftModes.map((m) => {
+            const st = modeBookStats(state, units, m);
+            const lastU = st.lastUnitId ? findUnit(units, st.lastUnitId) : undefined;
+            const prog = st.total ? Math.round((st.done / st.total) * 100) : 0;
+            return (
+              <div className={`rec-mode card${st.done ? ' has' : ''}`} key={m}>
+                <div className="rec-mode-top">
+                  <b>{modeName(m)}</b>
+                  <span>{st.done} / {st.total} 句 · {prog}%</span>
+                </div>
+                <div className="pb"><div className="pb-fill" style={{ width: `${prog}%` }} /></div>
+                <div className="rec-mode-foot">
+                  <span>{lastU ? `上次：${lastU.title} 第 ${st.lastIndex || 1} 句` : '还没练过'}</span>
+                  {st.done > 0 && lastU ? (
+                    <button
+                      className="btn soft sm"
+                      onClick={() => nav({ page: 'learn', unitId: lastU.id, mode: m as any, nonce: Date.now() })}
+                    >
+                      <Icon name="play" size={13} /> 继续
+                    </button>
+                  ) : (
+                    <span className="muted small">去书库或课程里选它</span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
