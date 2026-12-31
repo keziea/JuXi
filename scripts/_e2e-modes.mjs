@@ -32,7 +32,8 @@ const flat = (s) => (s || '').replace(/\s+/g, ' ').trim();
 async function openBookAndStart(shotName) {
   await page.locator('.sidebar >> text=书库').first().click();
   await page.waitForTimeout(650);
-  await page.locator('.book-card .btn:has-text("打开书")').first().click();
+  // v1.9.0：书库最前面固定是拾语自编四册（.book-card.builtin），本脚本要测刚导入的那本小书
+  await page.locator('.book-card:not(.builtin) .btn:has-text("打开书")').first().click();
   await page.waitForTimeout(550);
   if (!(await page.locator('.bh-start').count())) throw new Error('书页没有「开始闯关」按钮');
   if (await page.locator('.book-choose').count()) throw new Error('还没点「开始闯关」就展开了类型选择');
@@ -210,18 +211,26 @@ console.log('listen-zh options:', zhOpts.join(' | '));
 if (!zhOpts.some((t) => t.includes('桌子上有一本书'))) throw new Error('听写·选中文选项缺少正确中文');
 await shot('44-listen-zh.png');
 
-// 11) 内置课程单元页「开始闯关」弹窗：选 看中文写英文 → 开始
-await page.locator('.sidebar >> text=语法课程').first().click();
+// 11) v1.9.0 内置课程进书库：拾语课程 → 第一册 → 开始闯关 → 选 看中文写英文 → 确定 → 第 1 课
+await page.locator('.sidebar >> text=拾语课程').first().click();
 await page.waitForTimeout(700);
-await page.locator('.course-card').first().click();
+const cards190 = await page.locator('.book-card').count();
+if (cards190 !== 4) throw new Error(`拾语课程应显示自编四册，实际 ${cards190}`);
+await shot('45-courses-190.png');
+await page.locator('.book-card button:has-text("打开书")').first().click();
 await page.waitForTimeout(800);
-await page.locator('button:has-text("开始闯关")').click();
+await page.locator('.bh-start').click();
 await page.waitForTimeout(400);
-if (!(await page.locator('.mode-modal .mode-chooser').count())) throw new Error('单元页「开始闯关」未弹出类型选择器');
-await shot('45-unit-mode-modal.png');
-await page.locator('.mode-modal .mode-card-main:has-text("看中文写英文")').click();
+if (!(await page.locator('.book-choose .mode-chooser').count())) throw new Error('书页「开始闯关」未展开类型选择器');
+await shot('45-book-mode-choose.png');
+await page.locator('.book-choose .mode-card-main:has-text("看中文写英文")').click();
 await page.waitForTimeout(150);
-await page.locator('.mode-modal .mode-confirm button').click();
+await page.locator('.book-choose .mode-confirm button').click();
+await page.waitForTimeout(600);
+const lessons190 = await page.locator('.book-unit').count();
+if (lessons190 !== 8) throw new Error(`第一册应有 8 课，实际 ${lessons190}`);
+await shot('45-book-units-190.png');
+await page.locator('.book-unit').first().click();
 await page.waitForTimeout(900);
 const chipText = (await page.locator('.type-chip').first().innerText().catch(() => '')).trim();
 const promptZh2 = (await page.locator('.prompt-zh').first().innerText().catch(() => '')).trim();
