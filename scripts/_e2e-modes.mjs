@@ -32,8 +32,8 @@ const flat = (s) => (s || '').replace(/\s+/g, ' ').trim();
 async function openBookAndStart(shotName) {
   await page.locator('.sidebar >> text=书库').first().click();
   await page.waitForTimeout(650);
-  // v1.9.0：书库最前面固定是拾语自编四册（.book-card.builtin），本脚本要测刚导入的那本小书
-  await page.locator('.book-card:not(.builtin) .btn:has-text("打开书")').first().click();
+  // v2.0.0：书库只放用户导入的书，书卡上直接点「开始闯关」进书页
+  await page.locator('.book-card .btn:has-text("开始闯关")').first().click();
   await page.waitForTimeout(550);
   if (!(await page.locator('.bh-start').count())) throw new Error('书页没有「开始闯关」按钮');
   if (await page.locator('.book-choose').count()) throw new Error('还没点「开始闯关」就展开了类型选择');
@@ -211,30 +211,31 @@ console.log('listen-zh options:', zhOpts.join(' | '));
 if (!zhOpts.some((t) => t.includes('桌子上有一本书'))) throw new Error('听写·选中文选项缺少正确中文');
 await shot('44-listen-zh.png');
 
-// 11) v1.9.0 内置课程进书库：拾语课程 → 第一册 → 开始闯关 → 选 看中文写英文 → 确定 → 第 1 课
-await page.locator('.sidebar >> text=拾语课程').first().click();
+// 11) v2.0.0 鹿鸣课程：课程页（六阶 44 课）→ 第 1 课 → 本课页 → 跳过单词 → 语法训练选「看中文写英文」→ 开始练
+await page.locator('.sidebar >> text=课程').first().click();
 await page.waitForTimeout(700);
-const cards190 = await page.locator('.book-card').count();
-if (cards190 !== 4) throw new Error(`拾语课程应显示自编四册，实际 ${cards190}`);
-await shot('45-courses-190.png');
-await page.locator('.book-card button:has-text("打开书")').first().click();
+const stages2 = await page.locator('.stage-card').count();
+if (stages2 !== 6) throw new Error(`鹿鸣课程应显示六阶，实际 ${stages2}`);
+const rows2 = await page.locator('.lesson-row').count();
+if (rows2 !== 44) throw new Error(`鹿鸣课程应显示 44 课，实际 ${rows2}`);
+await shot('45-courses-200.png');
+await page.locator('.lesson-row[data-lesson="sy1l1"]').click();
 await page.waitForTimeout(800);
-await page.locator('.bh-start').click();
-await page.waitForTimeout(400);
-if (!(await page.locator('.book-choose .mode-chooser').count())) throw new Error('书页「开始闯关」未展开类型选择器');
-await shot('45-book-mode-choose.png');
-await page.locator('.book-choose .mode-card-main:has-text("看中文写英文")').click();
-await page.waitForTimeout(150);
-await page.locator('.book-choose .mode-confirm button').click();
-await page.waitForTimeout(600);
-const lessons190 = await page.locator('.book-unit').count();
-if (lessons190 !== 8) throw new Error(`第一册应有 8 课，实际 ${lessons190}`);
-await shot('45-book-units-190.png');
-await page.locator('.book-unit').first().click();
+await shot('45-lesson-200.png');
+if (!(await page.locator('[data-testid="lesson-vocab"]').count())) throw new Error('本课页缺少第 1 段「本课单词」');
+if (!(await page.locator('[data-testid="lesson-grammar"]').count())) throw new Error('本课页缺少第 2 段「语法训练」');
+await page.locator('[data-testid="lesson-skip-vocab"]').click();
+await page.waitForTimeout(450);
+if (!(await page.locator('[data-testid="lesson-grammar"] .mode-chooser').count())) throw new Error('本课页语法训练缺少类型选择器');
+await shot('45-lesson-mode-choose.png');
+await page.locator('[data-testid="lesson-grammar"] .mode-card-main:has-text("看中文写英文")').click();
+await page.waitForTimeout(200);
+await page.locator('[data-testid="lesson-grammar"] .mode-confirm button').click();
 await page.waitForTimeout(900);
-const chipText = (await page.locator('.type-chip').first().innerText().catch(() => '')).trim();
+if (!(await page.locator('.stage textarea.type-area').count())) throw new Error('看中文写英文没有出现默写作答框');
 const promptZh2 = (await page.locator('.prompt-zh').first().innerText().catch(() => '')).trim();
-console.log('unit modal -> learn:', JSON.stringify({ chipText, promptZh2 }));
+const chipText = (await page.locator('.type-chip').first().innerText().catch(() => '')).trim();
+console.log('lesson -> learn:', JSON.stringify({ chipText, promptZh2 }));
 if (!promptZh2) throw new Error('看中文写英文没有显示中文题面');
 if (chipText && !chipText.includes('看中文写英文')) throw new Error('看中文写英文题型标签不对：' + chipText);
 
