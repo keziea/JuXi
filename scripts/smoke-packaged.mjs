@@ -25,16 +25,18 @@ const heroText = await page.locator('.hero h1').innerText().catch(() => '');
 await page.screenshot({ path: path.join(outDir, '20-packaged-dashboard.png') });
 console.log('title:', title, '| hero:', heroText);
 
-// 进第 1 讲，开始闯关弹窗选综合闯关，确认第一题出现
-await page.locator('.sidebar >> text=语法课程').first().click();
+// v1.9.0：拾语课程 → 第一册 → 开始闯关 → 综合闯关 → 第 1 课，确认第一题出现
+await page.locator('.sidebar >> text=拾语课程').first().click();
 await page.waitForTimeout(700);
-await page.locator('.course-card').first().click();
+await page.locator('.book-card button:has-text("打开书")').first().click();
 await page.waitForTimeout(700);
-await page.locator('button:has-text("开始闯关")').click();
+await page.locator('.bh-start').click();
 await page.waitForTimeout(400);
-await page.locator('.mode-modal .mode-extra-card:has-text("综合闯关")').click();
-await page.locator('.mode-modal .mode-confirm button').click();
-await page.waitForSelector('.type-chip', { timeout: 6000 });
+await page.locator('.book-choose .mode-extra-card:has-text("综合闯关")').click();
+await page.locator('.book-choose .mode-confirm button').click();
+await page.waitForTimeout(600);
+await page.locator('.book-unit').first().click();
+await page.waitForSelector('.type-chip', { timeout: 8000 });
 console.log('first step:', (await page.locator('.type-chip').innerText()).trim());
 await page.screenshot({ path: path.join(outDir, '21-packaged-learn.png') });
 
