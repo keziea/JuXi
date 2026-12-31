@@ -176,7 +176,7 @@ export default function Dashboard({ nav }: PageProps) {
         </div>
 
         <div className="card method-card">
-          <h3>词句四步法</h3>
+          <h3>拾语四步法</h3>
           <div className="method-grid">
             <div className="method"><i>1</i><b>看</b><span>听读整句，认识语块</span></div>
             <div className="method"><i>2</i><b>猜</b><span>判断语块是什么成分</span></div>
