@@ -4,7 +4,7 @@ import { Route, Step, Unit } from '../types';
 import { BUILTIN_UNITS, findUnit } from '../data/curriculum';
 import { buildReviewSteps, buildSession, indexSentences, PlayMode } from '../lib/exercises';
 import { rankOf, RANK_DESC } from '../lib/check';
-import { clearSession, completeSentence, markLesson, noteSession, recordStep, useStore } from '../state/store';
+import { clearSession, completeSentence, markLesson, notePos, noteSession, recordStep, useStore } from '../state/store';
 import { useAudioPrefs, useSay, SOURCE_NAME } from '../lib/useSay';
 import { setRateOverride, SpeakSource } from '../lib/tts';
 import { sfxBad, sfxDone, sfxOk } from '../lib/sfx';
@@ -117,7 +117,24 @@ export default function Learn({ route, nav, back }: PageProps) {
         ranksRef.current[sentence.id] = rk;
         setRankNow(rk);
         const ok = !rec.fail;
-        update((d) => completeSentence(d, sentence.id, ok, rk));
+        const sIdx = unit.sentences.findIndex((s) => s.id === sentence.id);
+        update((d) =>
+          completeSentence(d, sentence.id, ok, rk, {
+            unitId: unit.id,
+            unitTitle: unit.title,
+            pack: unit.pack,
+            bookId: unit.bookId,
+            lessonOrd: unit.ord,
+            sentenceIndex: sIdx >= 0 ? sIdx + 1 : 1,
+            sentenceTotal: unit.sentences.length,
+            en: sentence.en,
+            zh: sentence.zh,
+            mode: route.mode || 'mix',
+            offset: route.offset || 0,
+            idx,
+            steps: steps.length
+          })
+        );
       } else {
         setRankNow(undefined);
       }
@@ -126,7 +143,7 @@ export default function Learn({ route, nav, back }: PageProps) {
       else sfxBad();
       setPhase('done');
     },
-    [phase, sentence, idx, steps, step, update]
+    [phase, sentence, unit, idx, steps, step, update, route]
   );
 
   /* ------------------------------- 下一步 ------------------------------- */
@@ -179,19 +196,37 @@ export default function Learn({ route, nav, back }: PageProps) {
   }, [slow]);
   useEffect(() => () => setRateOverride(null), []);
 
-  /* 断点续学：每走一步记下位置，下次打开首页可以一键接着练 */
+  /* 学习记录 v1.5.0：每走一步把“第几课、第几句、第几步、模式”写进 lastPos，
+     首页/书库/学习记录页都能一眼看到上次学到哪本书哪一课哪一句 */
   useEffect(() => {
-    if (finished || !unit || route.mode === 'review') return;
-    update((d) =>
-      noteSession(d, {
+    if (finished || !unit || !sentence) return;
+    const sIdx = unit.sentences.findIndex((s) => s.id === sentence.id);
+    update((d) => {
+      if (route.mode !== 'review') {
+        noteSession(d, {
+          unitId: unit.id,
+          mode: route.mode || 'mix',
+          offset: route.offset || 0,
+          idx,
+          steps: steps.length
+        });
+      }
+      notePos(d, {
         unitId: unit.id,
-        mode: route.mode || 'mix',
+        unitTitle: unit.title,
+        pack: unit.pack,
+        bookId: unit.bookId,
+        sentenceId: sentence.id,
+        sentenceIndex: sIdx >= 0 ? sIdx + 1 : 1,
+        sentenceTotal: unit.sentences.length,
         offset: route.offset || 0,
         idx,
-        steps: steps.length
-      })
-    );
-  }, [idx, finished, unit?.id]);
+        steps: steps.length,
+        mode: route.mode || 'mix',
+        at: Date.now()
+      });
+    });
+  }, [idx, finished, unit?.id, sentence?.id]);
 
   /* 键盘：数字键选选项、空格重播这一句 */
   useEffect(() => {
