@@ -32,7 +32,12 @@ export default function UnitPage({ route, nav, back }: PageProps) {
   // 导入/书籍单元：每 10 句一段；默认从第一句还没学过的段落开始
   const SLICE = 10;
   const firstUn = unit.auto ? unit.sentences.findIndex((s) => !state.progress[s.id]) : -1;
-  const startOff = unit.auto && unit.sentences.length > SLICE && firstUn >= 0 ? Math.floor(firstUn / SLICE) * SLICE : 0;
+  const lastHere = state.lastPos && state.lastPos.unitId === unit.id ? state.lastPos : undefined;
+  const startOff = lastHere
+    ? lastHere.offset || 0
+    : unit.auto && unit.sentences.length > SLICE && firstUn >= 0
+      ? Math.floor(firstUn / SLICE) * SLICE
+      : 0;
   const segCount = unit.auto ? Math.ceil(unit.sentences.length / SLICE) : 1;
 
   return (
@@ -55,6 +60,11 @@ export default function UnitPage({ route, nav, back }: PageProps) {
             <span><Icon name="check" size={15} /> 已学 {learned} 句</span>
             <span><Icon name="target" size={15} /> {unit.auto && unit.sentences.length > SLICE ? `共 ${segCount} 段 · 每段 ${SLICE} 句` : '综合练习 ≈ 15 分钟'}</span>
           </div>
+          {lastHere && (
+            <div className="bk-last">
+              <Icon name="check" size={14} /> 上次学到第 {lastHere.sentenceIndex} / {lastHere.sentenceTotal} 句（{lastHere.mode === 'review' ? '间隔复习' : '已记录学习位置'}），点下方按钮从第 {startOff + 1} 句所在段接着学。
+            </div>
+          )}
         </div>
         <div className="uh-actions">
           <button className="btn primary xl" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'mix', offset: startOff, nonce: Date.now() })}>
@@ -112,6 +122,7 @@ export default function UnitPage({ route, nav, back }: PageProps) {
                   <div className="sr-zh">{s.zh || '（无中文）'}</div>
                 </div>
                 <div className="sr-side">
+                  {lastHere?.sentenceId === s.id && <span className="tag warn">上次学到</span>}
                   {p && <RankBadge rank={p.best} size="sm" />}
                   <button className="icon-btn" title="朗读" onClick={() => say(s.en)}><Icon name="volume" size={19} /></button>
                 </div>
