@@ -4,6 +4,7 @@ import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
 import { countDue } from '../lib/exercises';
 import { isDrillMode, modeName } from '../lib/modes';
 import { LEVEL_NAME, dueCount } from '../lib/srs';
+import { newWordsLearnedToday, totalDueCount } from '../lib/vocab';
 import { useStore } from '../state/store';
 import { todayKey } from '../lib/check';
 import { Icon, PageHead, RankBadge, Ring } from '../components/ui';
@@ -34,6 +35,10 @@ export default function Dashboard({ nav }: PageProps) {
   const goal = state.settings.dailyGoal;
   const due = countDue(units, state.progress);
   const accuracy = day.total ? Math.round((day.correct / day.total) * 100) : 0;
+  const wordDue = totalDueCount(state);
+  const wordDailyNew = Number(state.settings.wordDailyNew || 10);
+  const wordLearnedToday = newWordsLearnedToday(state);
+  const wordMastered = Object.values(state.wordProgress || {}).filter((p) => ((p as { stage?: number }).stage || 0) >= 5).length;
 
   const nextUnit = units.find((u) => !state.lessons[u.id]?.done) || units[0];
   const touched = Object.entries(state.lessons).sort((a, b) => b[1].lastAt - a[1].lastAt)[0];
@@ -64,7 +69,7 @@ export default function Dashboard({ nav }: PageProps) {
         </div>
         <div className="hero-main">
           <div className="hero-kicker">{dateText()}</div>
-          <h1>{greeting()}，今天也来拆几句。</h1>
+          <h1>{greeting()}，今天也来背几个词、拆几句。</h1>
           <p className="hero-sub">
             {due > 0
               ? `有 ${due} 个句子到了该复习的时间，先复习 5 分钟，再学新课。`
@@ -137,6 +142,22 @@ export default function Dashboard({ nav }: PageProps) {
         </div>
       </section>
 
+      <section className="dash-vocab card">
+        <div className="dv-ico"><Icon name="word" size={22} /></div>
+        <div className="dv-main">
+          <h3>背单词</h3>
+          <p>
+            {wordDue > 0 || wordLearnedToday < wordDailyNew
+              ? `${wordDue} 个单词到期复习 · 今日新词已学 ${Math.min(wordLearnedToday, wordDailyNew)} / ${wordDailyNew}`
+              : `今日单词任务已完成 · 已掌握 ${wordMastered} 个词`}
+          </p>
+        </div>
+        <div className="dv-stat"><b>{wordMastered}</b><span>已掌握</span></div>
+        <button className="btn primary" onClick={() => nav({ page: 'vocab' })}>
+          去背单词 <Icon name="right" size={17} />
+        </button>
+      </section>
+
       <section className="dash-two">
         <div className="card review-card">
           <div className="rc-head">
@@ -155,7 +176,7 @@ export default function Dashboard({ nav }: PageProps) {
         </div>
 
         <div className="card method-card">
-          <h3>句析四步法</h3>
+          <h3>词句四步法</h3>
           <div className="method-grid">
             <div className="method"><i>1</i><b>看</b><span>听读整句，认识语块</span></div>
             <div className="method"><i>2</i><b>猜</b><span>判断语块是什么成分</span></div>
