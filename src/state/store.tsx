@@ -1,5 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { BookMeta, DayStat, LastSession, State, Unit } from '../types';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { BookMeta, DayStat, LastPos, LastSession, State, StudyRecord, Unit } from '../types';
 import { todayKey, dateKeyOffset } from '../lib/check';
 import { schedule } from '../lib/srs';
 import { setSfxMuted } from '../lib/sfx';
@@ -31,7 +31,8 @@ export function defaultState(): State {
     imported: [],
     books: [],
     words: {},
-    notes: {}
+    notes: {},
+    records: []
   };
 }
 
@@ -51,12 +52,25 @@ function normalizeState(s: any): State {
     settings,
     stats: { ...d.stats, ...(s.stats || {}) },
     imported: Array.isArray(s.imported) ? s.imported : [],
-    books: Array.isArray(s.books) ? s.books : []
+    books: Array.isArray(s.books) ? s.books : [],
+    words: s.words && typeof s.words === 'object' ? s.words : {},
+    notes: s.notes && typeof s.notes === 'object' ? s.notes : {},
+    records: Array.isArray(s.records) ? s.records : []
   };
 }
 
+/** 启动时优先从桌面端状态文件（userData/juxi-state.json）读；无桥或开发浏览器时退回 localStorage */
 function loadState(): State {
   try {
+    const bridge = typeof window !== 'undefined' ? window.juxi?.store : undefined;
+    if (bridge?.load) {
+      const rawFile = bridge.load();
+      if (rawFile) return normalizeState(JSON.parse(rawFile));
+      // 首次升级：把旧版 localStorage 里的数据迁过来（接下来保存会写入状态文件）
+      const legacy = localStorage.getItem(KEY);
+      if (legacy) return normalizeState(JSON.parse(legacy));
+      return defaultState();
+    }
     const raw = localStorage.getItem(KEY);
     if (!raw) return defaultState();
     return normalizeState(JSON.parse(raw));
@@ -74,6 +88,8 @@ const Ctx = createContext<StoreCtxType>(null!);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>(loadState);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   const update = useCallback((fn: (d: State) => void) => {
     setState((prev) => {
@@ -83,14 +99,35 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  // 持久化：桌面端写 userData/juxi-state.json（不受 localStorage 5MB 配额限制，大书不会丢）；
+  // 浏览器环境退回 localStorage。关闭窗口前再同步落盘一次，保证最后一步进度不丢。
   useEffect(() => {
     const t = setTimeout(() => {
       try {
-        localStorage.setItem(KEY, JSON.stringify(state));
+        const json = JSON.stringify(state);
+        const bridge = window.juxi?.store;
+        if (bridge?.save) {
+          bridge.save(json).catch(() => {
+            try { localStorage.setItem(KEY, json); } catch {}
+          });
+        } else {
+          localStorage.setItem(KEY, json);
+        }
       } catch {}
-    }, 180);
+    }, 120);
     return () => clearTimeout(t);
   }, [state]);
+
+  useEffect(() => {
+    const flush = () => {
+      try {
+        const bridge = window.juxi?.store;
+        if (bridge?.saveSync) bridge.saveSync(JSON.stringify(stateRef.current));
+      } catch {}
+    };
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
+  }, []);
 
   useEffect(() => {
     const el = document.documentElement;
@@ -139,10 +176,62 @@ export function recordStep(d: State, ok: boolean, ms: number, xp: number) {
   day.ms += Math.max(0, ms);
 }
 
-export function completeSentence(d: State, sentenceId: string, ok: boolean, rank: string) {
+export interface SentenceMeta {
+  unitId: string;
+  unitTitle: string;
+  pack: string;
+  bookId?: string;
+  lessonOrd?: number;
+  sentenceIndex: number;
+  sentenceTotal: number;
+  en: string;
+  zh?: string;
+  mode: string;
+  offset?: number;
+  idx?: number;
+  steps?: number;
+}
+
+/** 完成/复习一句：更新间隔复习进度、当日统计，并追加一条学习记录 + 更新“上次学到哪一句” */
+export function completeSentence(d: State, sentenceId: string, ok: boolean, rank: string, meta?: SentenceMeta) {
   const day = touchDay(d);
   day.sentences += 1;
   d.progress[sentenceId] = schedule(d.progress[sentenceId], ok, rank);
+  if (meta) {
+    const at = Date.now();
+    const rec: StudyRecord = {
+      id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      at,
+      unitId: meta.unitId,
+      unitTitle: meta.unitTitle,
+      pack: meta.pack,
+      bookId: meta.bookId,
+      lessonOrd: meta.lessonOrd,
+      sentenceId,
+      sentenceIndex: meta.sentenceIndex,
+      sentenceTotal: meta.sentenceTotal,
+      en: meta.en,
+      zh: meta.zh,
+      mode: meta.mode,
+      rank,
+      ok
+    };
+    d.records = [rec, ...(d.records || [])].slice(0, 500);
+    d.lastPos = {
+      unitId: meta.unitId,
+      unitTitle: meta.unitTitle,
+      pack: meta.pack,
+      bookId: meta.bookId,
+      sentenceId,
+      sentenceIndex: meta.sentenceIndex,
+      sentenceTotal: meta.sentenceTotal,
+      offset: meta.offset || 0,
+      idx: meta.idx || 0,
+      steps: meta.steps || 0,
+      mode: meta.mode,
+      at
+    };
+  }
 }
 
 const RANK_ORDER = ['C', 'B', 'A', 'S', 'SS', 'SSS'];
@@ -206,6 +295,7 @@ export interface BackupSummary {
   words: number;
   xp: number;
   streak: number;
+  records?: number;
 }
 
 /** 统计一份学习数据里有多少内容（导出前 / 导入预览时展示） */
@@ -221,15 +311,16 @@ export function summaryOfState(s: Partial<State> | null | undefined): BackupSumm
     lessons: Object.keys(s?.lessons || {}).length,
     words: Object.keys(s?.words || {}).length,
     xp: Number(s?.stats?.xp || 0),
-    streak: Number(s?.stats?.streak || 0)
+    streak: Number(s?.stats?.streak || 0),
+    records: Array.isArray(s?.records) ? s!.records!.length : 0
   };
 }
 
-export function exportState(state: State, appVersion = '1.4.2'): string {
+export function exportState(state: State, appVersion = '1.5.0'): string {
   return JSON.stringify(
     {
       app: 'juxi',
-      version: 2,
+      version: 3,
       appVersion,
       exportedAt: new Date().toISOString(),
       summary: summaryOfState(state),
@@ -290,6 +381,15 @@ export function mergeState(target: State, incoming: State): { addedBooks: number
   for (const [k, v] of Object.entries(incoming.notes || {})) {
     if (!target.notes[k]) target.notes[k] = v;
   }
+  if (Array.isArray(incoming.records) && incoming.records.length) {
+    const seen = new Set((target.records || []).map((r) => r.id));
+    const merged = [...(target.records || [])];
+    for (const r of incoming.records) if (r && r.id && !seen.has(r.id)) { seen.add(r.id); merged.push(r); }
+    merged.sort((a, b) => b.at - a.at);
+    target.records = merged.slice(0, 500);
+  }
+  if (!target.lastPos && incoming.lastPos) target.lastPos = incoming.lastPos;
+  if (!target.lastSession && incoming.lastSession) target.lastSession = incoming.lastSession;
   return { addedBooks, addedUnits, addedProgress };
 }
 
@@ -297,6 +397,11 @@ export function mergeState(target: State, incoming: State): { addedBooks: number
 
 export function noteSession(d: State, s: Omit<LastSession, 'at'>) {
   d.lastSession = { ...s, at: Date.now() };
+}
+
+/** 记录当前练习到哪一句（每翻一步/切换模式都写，不必等做完） */
+export function notePos(d: State, p: LastPos) {
+  d.lastPos = p;
 }
 
 export function clearSession(d: State) {
