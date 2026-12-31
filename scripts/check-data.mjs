@@ -1,10 +1,11 @@
 /**
- * 校验内置课程数据（v1.9.0 拾语自编四册阶梯课程）：
+ * 校验内置课程数据（v2.1.0 鹿鸣六阶阶梯课程）：
  *  1. 每句的 chunks 以空格拼接后必须与 en 完全一致（仅允许句末标点只写在 en 里）；
- *  2. 句子 id 全局唯一；单元 id 全局唯一；每课 6 句；
+ *  2. 句子 id 全局唯一；单元 id 全局唯一；每课 8~20 句（含同句型变体）；
  *  3. zh / tip 不为空，每课讲解卡不少于 2 张；
- *  4. 四册书齐备（每册 8 课），书内 ord 连续；
- *  5. 语块释义（g）不直接出现成分名称，避免“猜一猜”泄题。
+ *  4. 六册书齐备（8 / 12 / 12 / 10 / 6 / 6 课，共 54 课），书内 ord 连续；
+ *  5. 语块释义（g）不直接出现成分名称，避免“猜一猜”泄题；
+ *  6. 同句型变体：每课至少有一组连续 3 句以上的同型句（v2.1.0 重复练）。
  * 用法：npm run check:data
  */
 import { build } from 'esbuild';
@@ -32,17 +33,22 @@ const books = mod.BUILTIN_BOOKS;
 let errors = 0;
 let sentences = 0;
 let chunks = 0;
+let variants = 0;
 let glossHints = 0;
 const ids = new Set();
 const unitIds = new Set();
 const ROLE_WORDS = ['主语', '谓语', '宾语', '表语', '定语', '状语', '补语', '引导词', '连词', '独立成分'];
 
+/** v2.1.0 六阶课数：第一阶 8 课，第二 / 三阶各 12 课，第四阶 10 课，第五 / 六阶各 6 课 */
+const WANT_UNITS = { 'sy-b1': 8, 'sy-b2': 12, 'sy-b3': 12, 'sy-b4': 10, 'sy-b5': 6, 'sy-b6': 6 };
+const WANT_TOTAL = Object.values(WANT_UNITS).reduce((a, b) => a + b, 0);
+
 if (!Array.isArray(books) || books.length !== 6) {
   console.error(`expected 6 builtin stages, got ${books?.length}`);
   errors++;
 }
-if (units.length !== 44) {
-  console.error(`expected 44 units, got ${units.length}`);
+if (units.length !== WANT_TOTAL) {
+  console.error(`expected ${WANT_TOTAL} units, got ${units.length}`);
   errors++;
 }
 
@@ -51,8 +57,8 @@ for (const b of books || []) {
     console.error(`[book ${b.id}] 缺书名 / 等级 / 简介`);
     errors++;
   }
-  const want = ['sy-b1', 'sy-b2', 'sy-b3', 'sy-b4'].includes(b.id) ? 8 : 6;
-  if (b.units.length !== want) {
+  const want = WANT_UNITS[b.id];
+  if (want && b.units.length !== want) {
     console.error(`[book ${b.id}] 期望 ${want} 课，实际 ${b.units.length} 课`);
     errors++;
   }
@@ -78,8 +84,8 @@ for (const u of units) {
     console.error(`[${u.id}] guide cards < 2`);
     errors++;
   }
-  if (u.sentences.length !== 6) {
-    console.error(`[${u.id}] 期望 6 句，实际 ${u.sentences.length} 句`);
+  if (u.sentences.length < 8 || u.sentences.length > 20) {
+    console.error(`[${u.id}] 期望 8~20 句（含变体），实际 ${u.sentences.length} 句`);
     errors++;
   }
   if (!u.vocab || u.vocab.length < 5) {
@@ -93,6 +99,24 @@ for (const u of units) {
       }
     }
   }
+  // 每课至少有一组连续 3 句以上的同型句（变体）
+  let run = 0;
+  let maxRun = 0;
+  let prev = null;
+  for (const s of u.sentences) {
+    const key = s.variant ? s.variant.toLowerCase() : null;
+    if (key && key === prev) run += 1;
+    else run = key ? 1 : 0;
+    prev = key;
+    if (run > maxRun) maxRun = run;
+  }
+  const variantCount = u.sentences.filter((s) => s.variant).length;
+  variants += variantCount;
+  if (maxRun < 3) {
+    console.error(`[${u.id}] 同句型变体不足：最长连续同型 ${maxRun} 句（应 ≥ 3）`);
+    errors++;
+  }
+
   for (const s of u.sentences) {
     sentences++;
     if (ids.has(s.id)) {
@@ -120,6 +144,10 @@ for (const u of units) {
       console.error(`[${s.id}] missing tip`);
       errors++;
     }
+    if (/\{1\}|\{2\}/.test(s.en + s.zh + s.chunks.map((c) => c.t).join(''))) {
+      console.error(`[${s.id}] 变体占位符没有替换掉：${s.en}`);
+      errors++;
+    }
     for (const c of s.chunks) {
       chunks++;
       if (!c.t || !c.g) {
@@ -135,6 +163,8 @@ for (const u of units) {
   }
 }
 
-console.log(`books=${books.length} units=${units.length} sentences=${sentences} chunks=${chunks} glossRoleHints=${glossHints} errors=${errors}`);
+console.log(
+  `books=${books.length} units=${units.length} sentences=${sentences} variants=${variants} chunks=${chunks} glossRoleHints=${glossHints} errors=${errors}`
+);
 fs.unlinkSync(out);
 process.exit(errors ? 1 : 0);
