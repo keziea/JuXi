@@ -14,8 +14,13 @@ contextBridge.exposeInMainWorld('juxi', {
   },
   ocr: {
     page: (payload) => ipcRenderer.invoke('ocr:page', payload),
+    cache: (payload) => ipcRenderer.invoke('ocr:cache', payload),
     stats: () => ipcRenderer.invoke('ocr:stats'),
     clear: () => ipcRenderer.invoke('ocr:clear')
+  },
+  data: {
+    export: (payload) => ipcRenderer.invoke('data:export', payload),
+    import: () => ipcRenderer.invoke('data:import')
   },
   onWinState: (cb) => {
     const handler = (_e, s) => cb(s);
