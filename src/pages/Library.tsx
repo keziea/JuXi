@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ROLE_META, ROLE_ORDER, Role } from '../types';
-import { CLAUSES, GUIDE_UNITS, PATTERNS, TENSES } from '../data/library';
+import { CLAUSES, PATTERNS, TENSES } from '../data/library';
 import { useSay } from '../lib/useSay';
 import { Icon, PageHead } from '../components/ui';
 
@@ -20,20 +20,18 @@ const TABS = [
   { k: 'roles', label: '句子成分' },
   { k: 'tenses', label: '时态速查' },
   { k: 'patterns', label: '基本句型' },
-  { k: 'clauses', label: '从句速查' },
-  { k: 'guide', label: '16 讲讲堂' }
+  { k: 'clauses', label: '从句速查' }
 ] as const;
 
 type TabKey = (typeof TABS)[number]['k'];
 
 export default function Library({ nav }: { nav?: (r: any) => void }) {
   const [tab, setTab] = useState<TabKey>('roles');
-  const [openUnit, setOpenUnit] = useState<string | null>(null);
   const say = useSay();
 
   return (
     <div className="page">
-      <PageHead title="语法库" sub="随时翻查：句子成分、8 大时态、6 大句型、从句速查，以及 16 讲语法讲堂。" />
+      <PageHead title="语法库" sub="随时翻查：句子成分、8 大时态、6 大句型、从句速查。想一句一句练，去「拾语课程」或「书库」。" />
 
       <div className="tabs">
         {TABS.map((t) => (
@@ -113,52 +111,6 @@ export default function Library({ nav }: { nav?: (r: any) => void }) {
               </div>
             </div>
           ))}
-        </div>
-      )}
-
-      {tab === 'guide' && (
-        <div className="guide-acc">
-          {GUIDE_UNITS.map((u, i) => {
-            const open = openUnit === u.id;
-            return (
-              <div className={`acc card ${open ? 'open' : ''}`} key={u.id}>
-                <button className="acc-head" onClick={() => setOpenUnit(open ? null : u.id)}>
-                  <span className="acc-no">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="acc-title">{u.title}</span>
-                  <span className="acc-level">{u.level}</span>
-                  <span className="acc-pat">{u.pattern}</span>
-                  <Icon name={open ? 'up' : 'down'} size={18} />
-                </button>
-                {open && (
-                  <div className="acc-body">
-                    <div className="guide-grid">
-                      {u.guide.map((g, j) => (
-                        <div className="guide-card card flat" key={j}>
-                          <div className="gc-no">{j + 1}</div>
-                          <h3>{g.h}</h3>
-                          <p>{g.b}</p>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="acc-examps">
-                      {u.examples.map((e, k) => (
-                        <div className="acc-ex" key={k}>
-                          <span className="ae-en">{e.en}</span>
-                          <span className="ae-zh">{e.zh}</span>
-                          <button className="icon-btn inline" onClick={() => say(e.en)}><Icon name="volume" size={16} /></button>
-                        </div>
-                      ))}
-                    </div>
-                    {nav && (
-                      <button className="btn primary sm" onClick={() => nav({ page: 'unit', unitId: u.id })}>
-                        去练这一讲 <Icon name="right" size={15} />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       )}
     </div>
