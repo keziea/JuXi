@@ -38,7 +38,7 @@ const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.7.0');
+  const [version, setVersion] = useState('1.7.1');
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean; summary: ReturnType<typeof summaryOfState> } | null>(null);
   const [msg, setMsg] = useState('');
@@ -417,7 +417,15 @@ export default function SettingsPage({}: PageProps) {
               onChange={(v) => patch({ wordDailyNew: v })}
             />
           </div>
-          <p className="set-note">到期复习优先安排，新词按这个上限补充；背单词页面里也能随时改。</p>
+          <div className="set-row">
+            <span className="set-label">每日复习上限</span>
+            <Seg
+              value={s.wordDailyReview || 40}
+              options={[20, 40, 60, 80, 120].map((n) => ({ v: n, label: `${n} 词` }))}
+              onChange={(v) => patch({ wordDailyReview: v })}
+            />
+          </div>
+          <p className="set-note">到期复习优先安排，新词按这个上限补充；复习上限控制一组里最多排多少到期词（默认 40，时间紧就调小）。背单词页面里也能随时改新词数量。</p>
         </section>
 
         <section className="card set-card">
