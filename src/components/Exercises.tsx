@@ -14,6 +14,8 @@ export interface ExProps {
   sentence: Sentence;
   step: Step;
   onDone: (info: DoneInfo) => void;
+  /** v2.0.0：答错即判失败（交给上层进入「照着抄一遍」阶段），而不是原地重试到对 */
+  failFast?: boolean;
 }
 
 export const TYPE_LABEL: Record<Step['type'], string> = {
@@ -312,7 +314,7 @@ function DiffLine({ diffs, extra }: { diffs: DiffTok[]; extra: string[] }) {
   );
 }
 
-export function RecallExercise({ sentence, step, onDone }: ExProps) {
+export function RecallExercise({ sentence, step, onDone, failFast }: ExProps) {
   const [val, setVal] = useState('');
   const [diff, setDiff] = useState<{ diffs: DiffTok[]; extra: string[] } | null>(null);
   const [hints, setHints] = useState(0);
@@ -337,6 +339,11 @@ export function RecallExercise({ sentence, step, onDone }: ExProps) {
     }
     setDiff(diffWords(val, sentence.en));
     setTries((t) => t + 1);
+    if (failFast) {
+      doneRef.current = true;
+      const h = hints;
+      setTimeout(() => onDone({ success: false, hints: h }), 480);
+    }
   };
 
   const hint = () => {
@@ -390,7 +397,7 @@ export function RecallExercise({ sentence, step, onDone }: ExProps) {
   );
 }
 
-export function DictationExercise({ sentence, step, onDone }: ExProps) {
+export function DictationExercise({ sentence, step, onDone, failFast }: ExProps) {
   const { state } = useStore();
   const say = useSay();
   const [val, setVal] = useState('');
@@ -427,6 +434,11 @@ export function DictationExercise({ sentence, step, onDone }: ExProps) {
     }
     setDiff(diffWords(val, sentence.en));
     setTries((t) => t + 1);
+    if (failFast) {
+      doneRef.current = true;
+      const h = hints;
+      setTimeout(() => onDone({ success: false, hints: h }), 480);
+    }
   };
 
   const hint = () => {
