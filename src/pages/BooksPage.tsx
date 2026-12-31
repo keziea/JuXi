@@ -17,7 +17,7 @@ export default function BooksPage({ nav }: PageProps) {
     <div className="page">
       <PageHead
         title="书库"
-        sub="点开一本书先选闯关类型：听写（选英文 / 选中文）、默写、看英文写中文、看中文写英文；每种类型分开记进度，再在单元列表里挑一课开始。"
+        sub="点开一本书，先点「开始闯关」再选类型：听写（选英文 / 选中文）、默写、看英文写中文、看中文写英文；每种类型分开记进度（百分比 + 闯到第几单元第几句）。"
         action={
           <button className="btn primary" onClick={() => nav({ page: 'import' })}>
             <Icon name="plus" size={17} /> 导入书籍
@@ -85,7 +85,7 @@ export default function BooksPage({ nav }: PageProps) {
                   )}
                   <div className="bk-actions">
                     <button className="btn primary sm" onClick={() => nav({ page: 'book', unitId: b.id })}>
-                      打开书 · 选类型闯关 <Icon name="right" size={15} />
+                      打开书 · 开始闯关 <Icon name="right" size={15} />
                     </button>
                     <button className="btn ghost sm danger" onClick={() => del(b.id, b.title)}>
                       <Icon name="trash" size={15} /> 删除
