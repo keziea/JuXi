@@ -77,7 +77,7 @@ const sentenceTokens = (() => {
   return map;
 })();
 
-/** 为单词在拾语自编课程 192 句里找一条课本原句（自动兼容 -s / -ed / -ing / 常见不规则变化） */
+/** 为单词在鹿鸣自编课程 264 句里找一条课本原句（自动兼容 -s / -ed / -ing / 常见不规则变化） */
 export function exampleOf(word: string): WordExample | null {
   const w = word.toLowerCase();
   if (EXAMPLE_CACHE.has(w)) return EXAMPLE_CACHE.get(w)!;
