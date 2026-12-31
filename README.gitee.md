@@ -9,11 +9,11 @@
 **背单词 · 拆句子 · 练语法。**
 
 <p>
-  <a href="https://gitee.com/azs_A/juxi/releases/latest/download/Shiyu-Setup-1.8.0.exe">
+  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/Shiyu-Setup-1.8.0.exe">
     <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Shiyu-Setup-1.8.0.exe" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/juxi/releases/latest/download/Shiyu-Source-1.8.0.zip">
+  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/Shiyu-Source-1.8.0.zip">
     <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Shiyu-Source-1.8.0.zip" />
   </a>
 </p>
