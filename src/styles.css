@@ -1829,20 +1829,42 @@ html[data-theme="frost"] input[type="text"]:focus {
   box-shadow: 0 0 0 4px rgba(94, 108, 240, 0.16), 0 14px 28px -20px rgba(60, 80, 220, 0.6);
 }
 
-/* --------------------------- 键盘敲击反馈（v2.0.0） --------------------------- */
+/* --------------------------- 键盘敲击反馈（v2.1.0 玻璃光波） --------------------------- */
 html[data-theme="frost"] .type-area,
 html[data-theme="frost"] textarea,
 html[data-theme="frost"] input[type="text"] {
-  transition: box-shadow 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.09s var(--ease);
+  transition: box-shadow 0.18s var(--ease), border-color 0.18s var(--ease);
 }
-html.kb-press .type-area:focus,
-html.kb-press textarea:focus,
-html.kb-press input[type="text"]:focus {
-  transform: translateY(1px) scale(0.997);
-  box-shadow: 0 0 0 4px rgba(94, 108, 240, 0.26), inset 0 2px 6px rgba(44, 62, 140, 0.12);
-  border-color: rgba(94, 108, 240, 0.9);
+/* 敲击光层：挂在 body 上、fixed 定位、完全不碰输入框自身，所以连敲不卡、框体不晃 */
+.kfx-wave {
+  position: fixed;
+  pointer-events: none;
+  z-index: 70;
+  border-radius: 14px;
+  overflow: hidden;
+  will-change: opacity, transform;
+  contain: strict;
 }
-html.kb-press .kbd-row .kbd-tip { color: var(--brand-ink); }
+.kfx-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 50% 115%, rgba(94, 108, 240, 0.26), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+  box-shadow: inset 0 0 0 1.5px rgba(94, 108, 240, 0.5);
+  opacity: 0;
+}
+.kfx-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  filter: blur(1px);
+  opacity: 0;
+}
+
 .kbd-row .kbd-tip { transition: color 0.12s; }
 
 /* ------------------------------- 课程页（v2.0.0） ------------------------------- */
@@ -2026,4 +2048,96 @@ html.kb-press .kbd-row .kbd-tip { color: var(--brand-ink); }
   .course-top { flex-direction: column; }
   .ct-side { align-items: flex-start; flex-direction: row; }
   .ct-total { text-align: left; }
+}
+
+/* ================= 本课页 v2.1.0：只留两步，按钮能少就少 ================= */
+.lh-guide-toggle {
+  margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;
+  border: none; background: none; cursor: pointer; padding: 0;
+  font-family: var(--sans); font-size: 12.5px; color: var(--brand-ink); font-weight: 600;
+  opacity: 0.86;
+}
+.lh-guide-toggle:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+
+.lesson-sec.lite { padding: 8px 14px 10px; background: transparent; border-style: dashed; }
+.ls-fold {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: none; background: none; cursor: pointer; padding: 8px 4px; text-align: left;
+  font-family: var(--sans); color: var(--ink-2); font-size: 13.5px; font-weight: 600;
+}
+.ls-fold > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.ls-fold-sub { font-weight: 400; font-size: 12px; color: var(--ink-3); }
+
+.mode-panel { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+
+/* 单词小片：没进练习前先扫一眼 */
+.vd-peek { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vd-chip {
+  padding: 6px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card-2); color: var(--ink);
+  font-family: var(--mono); font-size: 13.5px; letter-spacing: 0.02em;
+  transition: transform 0.12s var(--ease), border-color 0.12s, background 0.12s;
+}
+.vd-chip:hover { border-color: var(--brand-2); background: var(--card); transform: translateY(-1px); }
+.vd-more { align-self: center; font-size: 12.5px; color: var(--ink-3); }
+
+/* 单词练习（默写 / 听写） */
+.vd-wrap {
+  margin-top: 14px; padding: 16px 18px 18px; border-radius: 18px;
+  border: 1px solid var(--line-2); background: linear-gradient(180deg, var(--card-2), var(--card));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.vd-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.vd-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.vd-pill {
+  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  border: 1.4px solid var(--line); background: var(--card); color: var(--ink-2);
+  font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  transition: all 0.14s var(--ease);
+}
+.vd-pill:hover { border-color: var(--brand-2); color: var(--ink); }
+.vd-pill.on {
+  border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  box-shadow: 0 6px 16px -10px var(--brand);
+}
+.vd-count {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 13px; color: var(--ink-2);
+}
+.vd-stage {
+  min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px; border-radius: 16px; background: var(--card-2); border: 1px solid var(--line-2);
+  transition: border-color 0.16s, background 0.16s;
+}
+.vd-stage.bad { border-color: var(--danger); background: var(--danger-soft); }
+.vd-stage.ok { border-color: var(--ok); background: var(--ok-soft); }
+.vd-hint { font-size: 12px; color: var(--ink-3); letter-spacing: 0.06em; }
+.vd-zh { font-family: var(--serif); font-size: calc(var(--font-base) * 1.32); color: var(--ink); line-height: 1.5; text-align: center; }
+.vd-say {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 10px 18px; border-radius: 999px; border: 1.4px solid var(--brand-2);
+  background: var(--brand-soft); color: var(--brand-ink); font-family: var(--sans); font-size: 13.5px; font-weight: 600;
+  transition: transform 0.12s var(--ease);
+}
+.vd-say:hover { transform: translateY(-1px); }
+.vd-fix { font-size: 12px; color: var(--danger); font-weight: 600; }
+.vd-feedback {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px;
+  background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  font-size: 13px; color: var(--ink-2);
+}
+.vd-feedback.ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); color: var(--ok); font-weight: 600; }
+.vd-right { font-family: var(--mono); font-size: 15px; color: var(--danger); letter-spacing: 0.04em; }
+.vd-finish {
+  display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px;
+  background: var(--ok-soft); border: 1px solid color-mix(in srgb, var(--ok) 32%, transparent);
+}
+.vd-finish b { display: inline-flex; align-items: center; gap: 6px; color: var(--ok); font-size: 15px; }
+.vd-finish p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+.vd-finish .btn { align-self: flex-start; }
+.vd-empty { margin: 0; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 680px) {
+  .vd-top { flex-direction: column; align-items: flex-start; }
+  .vd-wrap { padding: 14px; }
 }
