@@ -16,6 +16,8 @@ export interface Sentence {
   chunks: Chunk[];
   /** 本句语法点提示 */
   tip: string;
+  /** v2.1.0：这一句是哪个同句型变体（换的名字 / 名词），普通句没有这个字段 */
+  variant?: string;
 }
 
 export interface GuideCard {
