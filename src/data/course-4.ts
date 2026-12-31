@@ -154,8 +154,8 @@ const LESSONS: RawLesson[] = [
 export const COURSE_4: BuiltinBook = buildBook(
   {
     id: 'sy-b4',
-    title: '拾语句课 · 第四册 · 表达句',
-    short: '拾语 · 第四册',
+    title: '鹿鸣课程 · 第四阶 · 表达 · 表达句',
+    short: '鹿鸣 · 第四阶',
     level: 'B1',
     subtitle: '把话说得有层次：完成时、被动、条件、从句与转述',
     desc: 'B1 提升：现在完成时、表达观点、被动语态、条件句与虚拟、定语从句、转述、建议与愿望，最后一课完成一段旅行对话。'
