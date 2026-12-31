@@ -169,20 +169,42 @@ export default function Learn({ route, nav, back }: PageProps) {
 
   const [plan] = useState<SessionPlan>(() => makePlan(units, route, state));
   // v2.0.0：上次答错、抄对后还没来得及重考的句子，进这一轮时接在队尾再考一遍
+  // v2.2.0 修：原来只在「本轮 plan 恰好含这句」时才接，换模式或这句已算过就会把重考清单悄悄丢掉
   const pendingIds0 = useMemo(() => {
     if (route.mode === 'review') return [] as string[];
     const fu = findUnit(units, route.unitId);
     const md = playModeOf(route.mode);
     const list = (fu && state.modeProgress?.[md]?.[fu.id]?.recheck) || [];
-    return list.filter((id) => plan.steps.some((s) => s.sentenceId === id && REWRITE_TYPES.includes(s.type)));
+    if (!fu) return [] as string[];
+    const has = new Set(fu.sentences.map((s) => s.id));
+    return list.filter((id) => has.has(id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [steps, setSteps] = useState<Step[]>(() => {
     const base = [...plan.steps];
+    const placed = new Set<string>();
     pendingIds0.forEach((id) => {
       const st = base.find((s) => s.sentenceId === id && REWRITE_TYPES.includes(s.type));
-      if (st) base.push({ ...st, key: st.key + '-pend-' + id, data: { ...st.data, recheck: true, rn: 0 } });
+      if (st) {
+        base.push({ ...st, key: st.key + '-pend-' + id, data: { ...st.data, recheck: true, rn: 0 } });
+        placed.add(id);
+      }
     });
+    // 本轮 plan 里没有这句（换了模式 / 这句已被算作完成）→ 单独造一步补到队尾，重考清单不能丢
+    const orphan = pendingIds0.filter((id) => !placed.has(id));
+    if (orphan.length) {
+      const fu = findUnit(units, route.unitId);
+      const md = playModeOf(route.mode);
+      const sents = (fu?.sentences || []).filter((s) => orphan.includes(s.id));
+      if (fu && sents.length) {
+        const pool = units.flatMap((u) => u.sentences);
+        let extra = buildSession({ ...fu, sentences: sents }, md, pool);
+        if (!extra.length) extra = buildSession({ ...fu, sentences: sents }, 'mix', pool);
+        extra.forEach((s) =>
+          base.push({ ...s, key: s.key + '-orphan', data: { ...s.data, recheck: true, rn: 0 } })
+        );
+      }
+    }
     return base;
   });
   const pendingRef = useRef<Set<string>>(new Set(pendingIds0));
