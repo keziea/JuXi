@@ -1256,3 +1256,46 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .voice-tile.on .vt-tag { background: var(--brand); color: #fff; }
 .vt-desc { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
 .vt-play { flex: none; align-self: center; }
+
+/* --------------------------- v1.5.0 学习记录 / 上次学到哪 --------------------------- */
+.bk-last { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+.bk-last .btn { margin-left: 6px; }
+.hero-sub-2 { margin-top: 6px; font-size: 13px; opacity: 0.86; }
+.bu-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rec-now { display: flex; align-items: center; gap: 18px; padding: 22px 24px; margin-bottom: 16px; background: linear-gradient(135deg, var(--brand-soft), var(--card) 62%); border: 1.4px solid color-mix(in srgb, var(--brand) 28%, var(--line)); }
+.rec-now-ico { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--brand); color: #fff; }
+.rec-now-main { flex: 1; min-width: 0; }
+.rec-now-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--brand-ink); }
+.rec-now-main h2 { margin: 4px 0 6px; font-size: 21px; color: var(--ink); }
+.rec-now-main p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.rec-now-main p b { color: var(--brand-ink); font-size: 16px; }
+.rec-now-en { margin-top: 8px; font-size: 14px; color: var(--ink-2); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.rec-section { margin-top: 28px; }
+.rec-books { display: flex; flex-direction: column; gap: 16px; }
+.rec-book { padding: 18px 20px; }
+.rec-book-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.rec-book-head h3 { margin: 0 0 4px; font-size: 17px; color: var(--ink); }
+.rec-book-head p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+.rec-book-actions { display: flex; align-items: center; gap: 10px; }
+.rec-book-pb { width: 170px; }
+.rec-unit-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; max-height: 460px; overflow: auto; padding-right: 4px; }
+.rec-unit { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; text-align: left; border: 1.3px solid var(--line); background: var(--card-2); border-radius: 13px; transition: border-color 0.15s, transform 0.14s; }
+.rec-unit:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); transform: translateY(-1px); }
+.rec-unit.here { border-color: var(--brand); background: var(--brand-soft); }
+.rec-unit-idx { flex: none; width: 30px; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.rec-unit-main { flex: 1; min-width: 0; }
+.rec-unit-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rec-unit-title .tag { font-weight: 600; }
+.rec-unit-sub { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+.rec-unit-side { flex: none; display: flex; align-items: center; gap: 6px; }
+.rec-timeline { display: flex; flex-direction: column; gap: 9px; }
+.rec-item { display: flex; gap: 12px; padding: 12px 14px; }
+.rec-item-time { flex: none; width: 86px; padding-top: 3px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rec-item-main { flex: 1; min-width: 0; }
+.rec-item-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rec-item-en { margin-top: 6px; font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.55; }
+.rec-item-zh { margin-top: 2px; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.rec-empty { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 18px 20px; }
+.rec-empty p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.rec-more { text-align: center; font-size: 12px; color: var(--ink-3); padding: 6px 0; }
