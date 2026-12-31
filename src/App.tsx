@@ -4,6 +4,7 @@ import { StoreProvider } from './state/store';
 import TitleBar from './components/TitleBar';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
+import VocabPage from './pages/VocabPage';
 import RecordsPage from './pages/RecordsPage';
 import Courses from './pages/Courses';
 import BooksPage from './pages/BooksPage';
@@ -55,6 +56,7 @@ function Shell() {
   const props = { nav, back, route };
   switch (route.page) {
     case 'dashboard': page = <Dashboard {...props} />; break;
+    case 'vocab': page = <VocabPage {...props} />; break;
     case 'records': page = <RecordsPage {...props} />; break;
     case 'courses': page = <Courses {...props} />; break;
     case 'books': page = <BooksPage {...props} />; break;
