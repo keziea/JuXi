@@ -211,13 +211,13 @@ console.log('listen-zh options:', zhOpts.join(' | '));
 if (!zhOpts.some((t) => t.includes('桌子上有一本书'))) throw new Error('听写·选中文选项缺少正确中文');
 await shot('44-listen-zh.png');
 
-// 11) v2.0.0 鹿鸣课程：课程页（六阶 44 课）→ 第 1 课 → 本课页 → 跳过单词 → 语法训练选「看中文写英文」→ 开始练
+// 11) v2.0.0 鹿鸣课程：课程页（六阶 54 课）→ 第 1 课 → 本课页 → 跳过单词 → 语法训练选「看中文写英文」→ 开始练
 await page.locator('.sidebar >> text=课程').first().click();
 await page.waitForTimeout(700);
 const stages2 = await page.locator('.stage-card').count();
 if (stages2 !== 6) throw new Error(`鹿鸣课程应显示六阶，实际 ${stages2}`);
 const rows2 = await page.locator('.lesson-row').count();
-if (rows2 !== 44) throw new Error(`鹿鸣课程应显示 44 课，实际 ${rows2}`);
+if (rows2 !== 54) throw new Error(`鹿鸣课程应显示 54 课，实际 ${rows2}`);
 await shot('45-courses-200.png');
 await page.locator('.lesson-row[data-lesson="sy1l1"]').click();
 await page.waitForTimeout(800);
