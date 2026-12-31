@@ -229,20 +229,21 @@ try {
   const bridge = await page.evaluate(() => !!(window.juxi && window.juxi.tts && typeof window.juxi.tts.get === 'function'));
   if (!bridge) throw new Error('缺少 window.juxi.tts 发音缓存桥');
 
-  // 4) 设置页：四种发音方式 + 离线包状态 + 快照列表
+  // 4) 设置页：发音人列表（v1.4.1：10 个磁贴口径，至少含 7 个内置/在线发音人）+ 离线包状态 + 快照列表
   await page.locator('.sidebar >> text=设置').first().click();
   await page.waitForTimeout(900);
-  const engineCount = await page.locator('.engine-tile').count();
-  if (engineCount !== 4) throw new Error(`发音方式应有 4 种，实际 ${engineCount}`);
-  const autoOn = await page.locator('.engine-tile.on b').first().innerText();
-  if (!autoOn.includes('自动')) throw new Error(`默认发音方式不是自动：${autoOn}`);
+  const voiceCount = await page.locator('.voice-pick .voice-tile').count();
+  if (voiceCount < 7) throw new Error(`发音人磁贴应不少于 7 个，实际 ${voiceCount}`);
+  const voiceNames = (await page.locator('.voice-pick .vt-top').allInnerTexts()).join(' | ');
+  if (!voiceNames.includes('智能推荐')) throw new Error(`发音人列表缺少智能推荐：${voiceNames}`);
+  if (!voiceNames.includes('百度整句 · 英音')) throw new Error(`发音人列表缺少百度整句·英音：${voiceNames}`);
   const badge = await page.locator('.pack-badge').innerText();
   if (!badge.includes('内置离线发音包')) throw new Error('设置页缺少离线发音包状态');
   const snapCount = await page.locator('.snap-list li').count();
   if (snapCount < 1) throw new Error('没有生成每日快照');
   await page.screenshot({ path: path.join(outDir, `${idx}-发音设置.png`) });
   idx++;
-  console.log('settings audio ok');
+  console.log(`settings audio ok: voices=${voiceCount}`);
 
   // 5) 断点续学：练一步 → 退出 → 首页出现“继续上次”
   await page.locator('.sidebar >> text=今日学习').first().click();
