@@ -9,16 +9,16 @@
 **背单词 · 拆句子 · 练语法。**
 
 <p>
-  <a href="https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Shiyu-Setup-1.8.0.exe" />
+  <a href="https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.1.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Shiyu-Setup-1.8.1.exe" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Shiyu-Source-1.8.0.zip" />
+  <a href="https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.1.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Shiyu-Source-1.8.1.zip" />
   </a>
 </p>
 
-<p><sub><strong>v1.8.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Shiyu-Setup-1.8.0.exe</code> / <code>Shiyu-Source-1.8.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.8.1</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Shiyu-Setup-1.8.1.exe</code> / <code>Shiyu-Source-1.8.1.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -29,7 +29,7 @@
 **拾语**（原「句析」，v1.7.0 起改名）是一款把**背单词**和**拆句子学语法**放在一起的 Windows 桌面软件：
 
 - **背单词**：内置 3 个词库共 167 个核心词（A1 / A2 / B1）+ 我的生词本；按间隔重复自动排今天该复习的词和新词，支持新词自评、看英文选中文、看中文选英文、听音选英文、看义拼写、自由复习、词表搜索筛选与掌握度统计。
-- **拆句子学语法**：把一句英文切成**语块**，按「看 → 猜 → 拼 / 填 → 写 / 听」四步反复过一遍；内置 16 讲 96 句语法课程，也能导入整本电子书，按原书 Lesson / Unit / 第 X 课拆成单元，每个单元自己选闯关类型：听写·选英文 / 听写·选中文 / 默写 / 看英文写中文 / 看中文写英文。
+- **拆句子学语法**：把一句英文切成**语块**，按「看 → 猜 → 拼 / 填 → 写 / 听」四步反复过一遍；内置 16 讲 96 句语法课程，也能导入整本电子书，按原书 Lesson / Unit / 第 X 课拆成单元；点开一本书先点「开始闯关」，再按类型闯：听写·选英文 / 听写·选中文 / 默写 / 看英文写中文 / 看中文写英文（另有听音写英文 / 综合闯关 / 混合挑战），每张类型卡上直接写着这一类型在本书里的进度百分比与「已闯到 第几单元第几句」。
 - **整本书导入**：支持 EPUB / TXT / DOCX / PDF / HTML 等常见格式；整页是图片的扫描版 PDF 也能直接导，本机离线 OCR 识别、不用联网，自动拆课拆句、逐句配对中文。
 - **学习记录与全量备份**：记到哪本书哪一课哪一句、各闯关类型各自练到哪、背单词学过多少 / 掌握多少；设置里一键导出 ZIP 压缩包（书库 + 句子进度 + 闯关进度 + 单词进度 + 学习记录 + 统计 + 设置），换电脑直接导入整份恢复。
 
@@ -38,6 +38,15 @@
 | `There is a book on the desk.` | 桌子上有一本书。 | `[主语]There` / `[谓语]is` / `[宾语]a book` / `[状语]on the desk` |
 
 ---
+
+## 🆕 v1.8.1：书页「开始闯关」先点再选 · 每种闯关类型都有进度百分比
+
+- 🚪 **进书先看「开始闯关」**：打开一本书，右上先只有一枚大按钮「开始闯关」（旁边是「继续上次 · 类型」与整本书进度）。**点了它**，下方才展开「选择闯关类型」：听写（选英文原句 / 选中文意思）、默写、看英文写中文、看中文写英文 + 更多玩法（听音写英文 / 综合闯关 / 混合挑战）。
+- 📊 **每张类型卡上都写着这本书在这一类型的进度**：进度条 + 大号百分比 + 「已闯到 第 N 单元 · 第 M 句」+「已通过 a / b 单元 · 已练 x / y 句」。听写卡的两个子类型也各带一条细进度条（选英文、选中文分开记）。没练过的显示「0% · 还没开始 · 本书共 X 单元 Y 句」。
+- ✅ **选好类型点「确定 · 按这个类型继续闯」**：底部提示直接写明进度（「已选：默写 · 已闯到 第 1 单元 · 第 1 句 · 33% · 点确定接着闯」），确定后进入该类型的单元目录——模式条里有百分比进度条和「继续上次 · 某课 第 N 句」，上次闯到的那一课标着「上次闯到这里 · 继续第 N 句」。想换类型点「换一种类型」或「收起闯关类型」。
+- 🏷 **四种类型互不混**：默写练到第 2 句，听写仍然显示听写自己的进度；每种类型的进度 = 这一类型已练句数 ÷ 这一类型可出句数。
+- 🔗 **仓库改名**：Gitee 仓库改为 `azs_A/shiyu`，GitHub 仓库改为 `keziea/Shiyu`，两份 README 与文档里的下载 / 仓库链接全部换成新名。
+- **兼容**：数据格式不变（manifest v5），v1.8.0 的备份 ZIP 直接导入。
 
 ## 🆕 v1.8.0：改名「拾语 / Shiyu」· 新图标 · 错题本 · 拼写重抄 · 接着背
 
@@ -100,11 +109,11 @@
 
 ## 🚀 快速开始
 
-1. 点顶部 **「下载安装包」** 下载 **`Shiyu-Setup-1.8.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Shiyu-Source-1.8.0.zip`**（最新版完整源码，文件名自带版本号）。旧链接用的固定名 `Shiyu-Setup.exe` / `Shiyu-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`Shiyu-Setup-1.8.1.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Shiyu-Source-1.8.1.zip`**（最新版完整源码，文件名自带版本号）。旧链接用的固定名 `Shiyu-Setup.exe` / `Shiyu-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\Shiyu`，安装后桌面与开始菜单快捷方式自动指向 `Shiyu\拾语.exe`。
 3. 打开即学：首页点「开始第一讲」或「背单词」；也可以到「导入书籍」点击或拖入你自己的第一本书，按原书单元练。
 
-> **压缩包怎么用**：`Shiyu-Source-1.8.0.zip`（同 `Shiyu-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`Shiyu-Source-1.8.1.zip`（同 `Shiyu-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 > **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
 > 支持 Windows 10 / 11 64 位；**内置课程的发音已随安装包自带（878 条），断网也能听**；扫描版 PDF 的离线识别同样**完全在本机完成、不联网**。需要联网的只有「在线发音人（有道真人 / 百度整句）」「导入书籍里新句子的在线音」与「在线查词」，拿不到时自动降级为离线包或系统语音。
@@ -148,7 +157,7 @@ Let us go to school together.
 
 - **背单词**：今日计划（到期复习 + 新词）、新词卡四档自评、看英文选中文 / 看中文选英文 / 听音选英文 / 看义拼写四题型、拼写检查、自由复习、词表搜索筛选、生词本词库、每日新词上限设置、到期词数徽标、记录页与统计页背单词进度
 - **学习**：今日学习首页（今日目标环、四格统计、复习提醒、背单词入口、16 讲语法地图）、**学习记录**（上次学到哪本书哪一课第几句、各闯关类型进度、书库/语法进度、背单词进度、最近记录时间线）、语法课程、书库、间隔复习
-- **练习**：点书先选闯关类型（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文 + 听音写英文 / 综合闯关 / 混合挑战），每种类型独立记进度；另有猜一猜 · 句子成分、拼块成句、挖空填空、单句评级与结算页；键盘 `1`–`4` / `空格` / `Enter` 全程可用
+- **练习**：点书先见「开始闯关」大按钮，点了才列闯关类型（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文 + 听音写英文 / 综合闯关 / 混合挑战）；每张类型卡显示本书该类型的进度条 + 百分比 +「已闯到 第几单元第几句」，每种类型独立记进度；另有猜一猜 · 句子成分、拼块成句、挖空填空、单句评级与结算页；键盘 `1`–`4` / `空格` / `Enter` 全程可用
 - **发音**：**10 个发音人可选可试听**（智能推荐 / 离线标准美音 / 离线标准英音 / 有道真人美·英 / 百度整句美·英 / 本机系统语音逐个列出）；内置离线包 878 条（断网可听）→ 本机缓存 → 在线（有道/百度互为兜底）→ 系统语音；练习页工具条可切美音 / 英音 / 慢速
 - **顺手度**：学习记录与位置标注（上次学到第几课第几句，记录页/首页/书库/书页/单元页都能看到并一键继续）、断点续学、每日自动快照（可回滚）、界面音效（可关）、生词本搜索与全部连读
 - **导入**：TXT / MD / EPUB / DOCX / PDF（文字版 + **扫描版离线 OCR**）/ HTML / FB2 / ODT / RTF 多格式电子书选书或拖入；扫描版 PDF 进度条 + 可取消 + 页码范围 + 缓存续跑；**多核并行 OCR 提速约 3 倍，缓存预检二次导入几秒出结果**；整书按 `Lesson N` 拆到每课每句（新概念第一册实测 299 页 → 144 课 1692 句）；粘贴单讲课程；解析预览后导入书库
@@ -234,8 +243,8 @@ npm run dist:local
 
 | 平台 | 安装包入口（带版本号 · 始终最新） | 压缩包入口（带版本号 · 始终最新） | 固定名兼容入口 | 内容 |
 |---|---|---|---|---|
-| **GitHub** | `releases/latest/download/Shiyu-Setup-1.8.0.exe` | `releases/latest/download/Shiyu-Source-1.8.0.zip` | `releases/latest/download/Shiyu-Setup.exe` · `releases/latest/download/Shiyu-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 18–19 MB（完整源码、文档与资源） |
-| **Gitee** | `releases/download/latest/Shiyu-Setup-1.8.0.exe` | `releases/download/latest/Shiyu-Source-1.8.0.zip` | `releases/download/latest/Shiyu-Setup.exe` · `releases/download/latest/Shiyu-Source.zip` | 同上，Gitee 镜像下载 |
+| **GitHub** | `releases/latest/download/Shiyu-Setup-1.8.1.exe` | `releases/latest/download/Shiyu-Source-1.8.1.zip` | `releases/latest/download/Shiyu-Setup.exe` · `releases/latest/download/Shiyu-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 18–19 MB（完整源码、文档与资源） |
+| **Gitee** | `releases/download/latest/Shiyu-Setup-1.8.1.exe` | `releases/download/latest/Shiyu-Source-1.8.1.zip` | `releases/download/latest/Shiyu-Setup.exe` · `releases/download/latest/Shiyu-Source.zip` | 同上，Gitee 镜像下载 |
 
 ---
 
@@ -243,7 +252,8 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.8.0**（最新） | 2026-12-31 | 改名「拾语 / Shiyu」+ 全尺寸新图标 + 侧栏书页 Logo；新增错题本重练、拼写答错必重抄、接着背（断点续接）、快捷键说明面板；词句 → 拾语全量替换（安装目录 / 主程序 / 备份包 / 文档）；迁移 ciju-study 旧数据 | [下载安装包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.8.0) |
+| **v1.8.1**（最新） | 2026-12-31 | 进书先点「开始闯关」才列闯关类型；每张类型卡显示本书该类型的进度条 + 百分比 + 「已闯到 第几单元第几句」；确定后按该类型继续闯；仓库改名 Gitee `azs_A/shiyu`、GitHub `keziea/Shiyu` | [下载安装包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.1.exe) · [下载压缩包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.1.zip) · [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.8.1) |
+| v1.8.0 | 2026-12-31 | 改名「拾语 / Shiyu」+ 全尺寸新图标 + 侧栏书页 Logo；新增错题本重练、拼写答错必重抄、接着背（断点续接）、快捷键说明面板；词句 → 拾语全量替换（安装目录 / 主程序 / 备份包 / 文档）；迁移 ciju-study 旧数据 | [下载安装包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://gitee.com/azs_A/shiyu/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.8.0) |
 | v1.7.1 | 2026-12-31 | 背单词细节打磨：答错回炉重考、题型冻结（修答完换题型的 bug）、拼写逐字比对、生词本无释义词题型降级、词表「重新熟悉」、听音慢速、每日复习上限、退出确认、连续天数 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.7.1) |
 | v1.7.0 | 2026-12-31 | 改名「词句 / CiJu」（v1.8.0 起再改为拾语 / Shiyu）；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.7.0) |
 | v1.6.0 | 2026-12-31 | 重做「开始闯关」：点书先选类型再列单元；四种主模式（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文）+ 听音写英文 / 综合闯关 / 混合挑战；每种类型独立记进度（`modeProgress`） | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.6.0) |
@@ -258,7 +268,7 @@ npm run dist:local
 | v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | [版本页](https://gitee.com/azs_A/shiyu/releases/tag/v1.0.0) |
 
-> 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `Shiyu-Setup-1.8.0.exe` 与 `Shiyu-Source-1.8.0.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`Shiyu-Setup.exe` / `Shiyu-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面按当时版本下载。
+> 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `Shiyu-Setup-1.8.1.exe` 与 `Shiyu-Source-1.8.1.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`Shiyu-Setup.exe` / `Shiyu-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面按当时版本下载。
 
 ---
 
