@@ -31,7 +31,10 @@ await page.waitForTimeout(900);
 await page.locator('.course-card').first().click();
 await page.waitForTimeout(900);
 await page.screenshot({ path: path.join(outDir, '10-unit.png') });
-await page.locator('button:has-text("开始综合闯关")').click();
+await page.locator('button:has-text("开始闯关")').click();
+await page.waitForTimeout(500);
+await page.locator('.mode-modal .mode-extra-card:has-text("综合闯关")').click();
+await page.locator('.mode-modal .mode-confirm button').click();
 await page.waitForTimeout(1000);
 
 const shotOnce = new Set();
