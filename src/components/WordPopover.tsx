@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DictEntry, lookupWord } from '../lib/dict';
+import { VOCAB_WORDS } from '../data/vocab';
 import { useStore } from '../state/store';
 import { Icon } from './ui';
 import { useSay } from '../lib/useSay';
@@ -48,13 +49,15 @@ export default function WordPopover({ word, x, y, onClose }: { word: string; x: 
   const toggleSave = () => {
     update((d) => {
       if (d.words[w]) delete d.words[w];
-      else
+      else {
+        const builtin = VOCAB_WORDS.find((v) => v.word.toLowerCase() === w);
         d.words[w] = {
           word: w,
-          phonetic: entry?.phonetic || '',
-          def: entry?.defs?.[0]?.def || '（暂无释义，已收藏待补充）',
+          phonetic: builtin?.phonetic || entry?.phonetic || '',
+          def: builtin ? `${builtin.pos} ${builtin.zh}` : entry?.defs?.[0]?.def || '（暂无释义，已收藏待补充）',
           at: Date.now()
         };
+      }
     });
   };
 
@@ -97,7 +100,7 @@ export default function WordPopover({ word, x, y, onClose }: { word: string; x: 
           {!loading && (!entry || entry.defs.length === 0) && (
             <div className="wp-muted">离线词库暂未收录这个词。可点击喇叭听发音，或收藏到生词本稍后在权威词典中查。</div>
           )}
-          {saved && <div className="wp-saved">已加入生词本</div>}
+          {saved && <div className="wp-saved">已加入生词本 · 可去「背单词」里按卡片复习</div>}
         </div>
       </div>
     </>
