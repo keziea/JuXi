@@ -104,11 +104,16 @@ export function savedWordsOf(state: State): StudyWord[] {
       display: displayForm(n.word.toLowerCase()),
       phonetic: n.phonetic || '',
       pos: '',
-      zh: n.def || '（生词本里还没有释义，点开词条可在线补查）',
+      zh: (n.def || '').trim(),
       source: 'saved' as const,
       deckId: SAVED_DECK,
       level: 0
     }));
+}
+
+/** 有中文释义的词才能出「选中文 / 选义项」题型；生词本里没补查释义的词只做听音与拼写 */
+export function hasMeaning(w: StudyWord): boolean {
+  return !!w.zh && !w.zh.startsWith('（');
 }
 
 export function builtinWordsOf(level: number): StudyWord[] {
@@ -255,9 +260,15 @@ export function totalDueCount(state: State, now = Date.now()): number {
   return n;
 }
 
+export type WordQuestionType = 'see-zh' | 'zh-see' | 'listen-word' | 'spell';
+
 export interface StudyPlanItem {
   word: StudyWord;
   isNew: boolean;
+  /** 出卡时就冻结的题型，避免答题后记忆阶段变化把卡换掉 */
+  q?: WordQuestionType;
+  /** 本次会话里答错后回炉重练的那一遍 */
+  retry?: boolean;
 }
 
 export interface StudyPlan {
@@ -311,8 +322,10 @@ export function buildFreePlan(state: State, deckId: string, limit = 20): StudyPl
 }
 
 /** 复习测试题型：低阶段认词，高阶段拼写/听音；新词先自评 */
-export function reviewQuestionType(p: WordProg | undefined, word: string): 'see-zh' | 'zh-see' | 'listen-word' | 'spell' {
+export function reviewQuestionType(p: WordProg | undefined, word: string, withMeaning = true): WordQuestionType {
   const stage = p?.stage || 0;
+  // 生词本里还没补查释义的词，只能听音认形
+  if (!withMeaning) return 'listen-word';
   // 用单词哈希稳定交替「看义选词」和「听音选词」
   let h = 0;
   for (let i = 0; i < word.length; i++) h = (h * 31 + word.charCodeAt(i)) >>> 0;
@@ -320,6 +333,14 @@ export function reviewQuestionType(p: WordProg | undefined, word: string): 'see-
   if (stage === 2) return h % 2 ? 'zh-see' : 'listen-word';
   if (stage === 3) return h % 2 ? 'listen-word' : 'zh-see';
   return h % 2 ? 'spell' : 'zh-see';
+}
+
+/** 拼写逐字比对：返回目标词的每个字母，以及它是否被用户写对（用于答错时高亮差别） */
+export function spellDiff(input: string, target: string): { letters: { ch: string; ok: boolean }[]; extra: boolean } {
+  const a = input.trim().toLowerCase().replace(/\s+/g, '');
+  const b = target.toLowerCase();
+  const letters = [...b].map((ch, i) => ({ ch, ok: a[i] === ch }));
+  return { letters, extra: a.length > b.length };
 }
 
 /** 稳定的伪随机排序（同题不会每次渲染跳选项） */
@@ -342,6 +363,7 @@ export function buildChoices(target: StudyWord, pool: StudyWord[], field: 'zh' |
   const distractorPool: string[] = [];
   for (const w of pool) {
     if (w.word === target.word) continue;
+    if (field === 'zh' && !hasMeaning(w)) continue;
     const val = field === 'zh' ? w.zh : w.display;
     const k = val.toLowerCase();
     if (!seen.has(k)) {
