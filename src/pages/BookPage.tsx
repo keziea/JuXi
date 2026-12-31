@@ -27,6 +27,10 @@ export default function BookPage({ route, nav, back }: PageProps) {
   const pct = total ? Math.round((learned / total) * 100) : 0;
   const doneUnits = book.units.filter((u) => state.lessons[u.id]?.done).length;
   const nextUnit = book.units.find((u) => !state.lessons[u.id]?.done) || book.units[0];
+  // v1.5.0：这本书上次学到哪一课、第几句
+  const bp = state.lastPos && state.lastPos.bookId === book.id ? state.lastPos : undefined;
+  const lastRec = bp || (state.records || []).find((r) => r.bookId === book.id);
+  const lastUnit = lastRec ? book.units.find((u) => u.id === lastRec.unitId) : undefined;
 
   const del = () => {
     if (!window.confirm(`确定删除书籍《${book.title}》吗？书里所有单元的学习进度也会一起清掉。`)) return;
@@ -57,8 +61,20 @@ export default function BookPage({ route, nav, back }: PageProps) {
             <span><Icon name="target" size={15} /> 整书进度 {pct}%</span>
           </div>
           <div className="pb bh-pb"><div className="pb-fill" style={{ width: `${pct}%` }} /></div>
+          <div className="bk-last">
+            <Icon name="check" size={14} />
+            {lastRec
+              ? `上次学到${lastUnit ? `「${lastUnit.title}」` : ''}第 ${lastRec.sentenceIndex} / ${lastRec.sentenceTotal} 句（${new Date(lastRec.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}）`
+              : '这本书还没开始学，选一个单元开始吧。'}
+          </div>
         </div>
         <div className="bh-actions">
+          {lastUnit && bp && (
+            <button className="btn soft xl bh-go" onClick={() => nav({ page: 'learn', unitId: lastUnit.id, mode: bp.mode as any, offset: bp.offset || 0, nonce: Date.now() })}>
+              <span className="bh-go-main"><Icon name="play" size={19} /> 继续上次 · 第 {bp.sentenceIndex} 句</span>
+              <small>{lastUnit.title.length > 14 ? lastUnit.title.slice(0, 14) + '…' : lastUnit.title}</small>
+            </button>
+          )}
           {nextUnit && (
             <button className="btn primary xl bh-go" onClick={() => nav({ page: 'unit', unitId: nextUnit.id })}>
               <span className="bh-go-main"><Icon name="play" size={19} /> 继续学</span>
@@ -77,11 +93,12 @@ export default function BookPage({ route, nav, back }: PageProps) {
             const got = u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
             const up = n ? Math.round((got / n) * 100) : 0;
             const lp = state.lessons[u.id];
+            const here = !!lastUnit && lastUnit.id === u.id && !!lastRec;
             return (
               <button className="book-unit card" key={u.id} onClick={() => nav({ page: 'unit', unitId: u.id })}>
                 <span className="bu-idx">{String(i + 1).padStart(2, '0')}</span>
                 <div className="bu-main">
-                  <div className="bu-title">{u.title}</div>
+                  <div className="bu-title">{u.title}{here && lastRec && <span className="tag warn">上次学到第 {lastRec.sentenceIndex} / {lastRec.sentenceTotal} 句</span>}</div>
                   <div className="bu-sub">{n} 句{u.sentences.some((s) => s.zh) ? ' · 含中文' : ' · 仅英文（听写 / 拼块 / 挖空）'}</div>
                   <div className="pub"><div className="pb"><div className="pb-fill" style={{ width: `${up}%` }} /></div><span>已学 {got}/{n}</span></div>
                 </div>
