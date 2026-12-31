@@ -26,13 +26,13 @@ page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
 page.on('pageerror', (e) => errors.push(e.message));
 
 await page.waitForTimeout(1500);
-// v2.0.0：课程页（六阶 54 课）→ 第一阶 第 1 课（本课页）→ 单词直接过 → 语法训练选 综合闯关
+// v2.2.0：课程页（八阶 78 课）→ 第一阶 第 1 课（本课页）→ 单词直接过 → 语法训练选 综合闯关
 await page.locator('.sidebar >> text=课程').first().click();
 await page.waitForTimeout(900);
 const stages = await page.locator('.stage-card').count();
-if (stages !== 6) throw new Error(`鹿鸣课程应有 6 阶，实际 ${stages}`);
+if (stages !== 8) throw new Error(`鹿鸣课程应有 8 阶，实际 ${stages}`);
 const lessonRows = await page.locator('.lesson-row').count();
-if (lessonRows !== 54) throw new Error(`鹿鸣课程应有 54 课，实际 ${lessonRows}`);
+if (lessonRows !== 78) throw new Error(`鹿鸣课程应有 78 课，实际 ${lessonRows}`);
 await page.screenshot({ path: path.join(outDir, '10-courses.png') });
 await page.locator('.lesson-row[data-lesson="sy1l1"]').click();
 await page.waitForTimeout(900);
