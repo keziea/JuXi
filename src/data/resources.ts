@@ -13,7 +13,7 @@ export const GRAMMAR_SOURCES: ResourceItem[] = [
     name: 'English Grammar in Use（语法在用）',
     org: 'Raymond Murphy · 剑桥大学出版社',
     level: 'A1–B2 三级',
-    desc: '全球最畅销的自学语法书：左页讲解、右页练习，按语法点分单元，拿来就能用。和本软件“一讲一个语法点”的编排最合拍。',
+    desc: '全球最畅销的自学语法书：左页讲解、右页练习，按语法点分单元，拿来就能用。和本软件“一课一组句型、一句一句练”的编排最合拍。',
     url: 'https://www.cambridge.org/us/cambridgeenglish/catalog/grammar-vocabulary-and-pronunciation/english-grammar-use',
     tag: '首选自学教材'
   },
@@ -130,7 +130,7 @@ export const PRON_SOURCES: ResourceItem[] = [
 ];
 
 export const RESOURCE_GUIDE = [
-  { h: '语法怎么学', b: '跟着软件里的「16 讲」按顺序练；想深入某一讲，就翻《English Grammar in Use》对应单元；拿不准的用法查剑桥在线语法。' },
+  { h: '语法怎么学', b: '跟着软件「拾语课程」的四册自编教材按顺序学：第一册开口句 → 第二册日常句 → 第三册交流句 → 第四册表达句，每课 6 句一句一句练，每册最后一课是小对话。想深入某个语法点，再翻《English Grammar in Use》对应单元；拿不准的用法查剑桥在线语法。' },
   { h: '发音怎么练', b: '平时整句跟读用内置有道发音；断网时用系统离线语音；查单个词的真人音标去剑桥词典或韦氏；音标入门看“音标”页和 BBC 44 音。' },
-  { h: '一天怎么安排', b: '10 分钟新课（1 讲里的 2–3 句）+ 5 分钟复习到期句子；先求每天开口、动笔，再求量。' }
+  { h: '一天怎么安排', b: '10 分钟新课（一课 6 句里的 2–3 句）+ 5 分钟复习到期句子；先求每天开口、动笔，再求量。' }
 ];
