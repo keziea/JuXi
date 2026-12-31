@@ -11,6 +11,7 @@ const electronPath = require('electron');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const outDir = path.join(root, 'test-out');
+const PKG_VERSION = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const backupFile = path.join(outDir, 'data-export-test.zip');
 fs.mkdirSync(outDir, { recursive: true });
 for (const f of [backupFile]) { try { fs.unlinkSync(f); } catch {} }
@@ -48,7 +49,9 @@ await page.locator('.sidebar >> text=书库').first().click();
 await page.waitForTimeout(700);
 await page.locator('.book-card .btn:has-text("打开书")').first().click();
 await page.waitForTimeout(600);
-// v1.6.0：先选闯关类型（默写）→ 确定 → 再选单元
+// v1.6.0：先选闯关类型（默写）→ 确定 → 再选单元；v1.8.1：先进书点「开始闯关」才展开类型
+await page.locator('.bh-start').click();
+await page.waitForTimeout(400);
 await page.locator('.mode-card-main:has-text("默写")').click();
 await page.waitForTimeout(200);
 await page.locator('.mode-confirm button').click();
@@ -112,9 +115,9 @@ const wordsCsv = await zip.file('data/words.csv').async('string');
 const grammarMd = await zip.file('report/语法课程进度.md').async('string');
 const studyMd = await zip.file('report/学习报告.md').async('string');
 console.log('zip meta:', JSON.stringify({ kind: manifest.kind, version: manifest.version, appVersion: manifest.appVersion, summary: manifest.summary, booksJson: booksJson.books?.length, grammarLessons: grammarJson.lessons?.length }));
-if (manifest.app !== 'juxi' || manifest.kind !== 'juxi-full-backup' || manifest.appVersion !== '1.8.0' || manifest.version !== 5) throw new Error('manifest 元信息不对或版本号未升到 1.8.0 / v5');
+if (manifest.app !== 'juxi' || manifest.kind !== 'juxi-full-backup' || manifest.appVersion !== PKG_VERSION || manifest.version !== 5) throw new Error('manifest 元信息不对或版本号未升到 ' + PKG_VERSION + ' / v5');
 if (!manifest.summary || !('wordProgress' in manifest.summary) || !('wordMastered' in manifest.summary)) throw new Error('manifest.summary 缺少背单词统计字段');
-if (stateWrap.app !== 'juxi' || stateWrap.appVersion !== '1.8.0') throw new Error('state.json 缺少版本号 1.8.0');
+if (stateWrap.app !== 'juxi' || stateWrap.appVersion !== PKG_VERSION) throw new Error('state.json 缺少版本号 ' + PKG_VERSION);
 if (!stateWrap.state || !stateWrap.state.wordProgress) throw new Error('state.json 缺少 wordProgress');
 if (stateWrap.summary.units !== 1 || stateWrap.summary.sentences !== 2) throw new Error('ZIP 内 summary 统计不对');
 if (!Array.isArray(stateWrap.state.records) || stateWrap.state.records.length < 1) throw new Error('ZIP state.json 未包含学习记录');
