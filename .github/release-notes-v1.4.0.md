@@ -1,6 +1,6 @@
 # 句析 v1.4.0 · 扫描版 PDF 离线识别拆课 · 发音人随你挑 · 导入页更简约
 
-> 安装包：`JuXi-Setup.exe`（同 `JuXi-Setup-1.4.0.exe`，约 105 MB）· 源码包：`JuXi-Source.zip`（约 20 MB）
+> 安装包：`JuXi-Setup.exe`（同 `JuXi-Setup-1.4.0.exe`，约 98 MB）· 源码包：`JuXi-Source.zip`（约 20 MB）
 > 支持 Windows 10 / 11 64 位 · 数据只存本机 · 免费
 
 ---
@@ -38,6 +38,7 @@
 - 对话课里 OCR 把一句读成两遍的半截句不再导致回合错位。
 - 参考译文栏只取栏目之后的中文行，练习页里的说明文字不再混进句子。
 - 退出应用时清理 OCR worker，不残留后台进程。
+- 精简打包内容：剔除 tesseract.js-core 里仅浏览器使用的 `*.wasm.js` 与 source map（约 27 MB），安装包从约 110 MB 降到 98 MB，满足 Gitee 单个附件 100 MB 上限；Node 侧 OCR 只依赖 `.js` + `.wasm`，精简后打包版 OCR 端到端复测通过。
 
 ### 5. 保留不变
 
