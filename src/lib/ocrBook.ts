@@ -108,7 +108,7 @@ export async function pdfPageCount(file: File): Promise<number> {
 export async function ocrPdfBook(file: File, opts: OcrOptions = {}): Promise<OcrRunResult> {
   const t0 = Date.now();
   const api = ocrApi();
-  if (!api) throw new Error('当前环境不支持离线文字识别（请在拾语桌面端里导入扫描版 PDF）');
+  if (!api) throw new Error('当前环境不支持离线文字识别（请在鹿鸣桌面端里导入扫描版 PDF）');
 
   const pdfjs = await import('pdfjs-dist');
   const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
