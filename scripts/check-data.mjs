@@ -1,9 +1,9 @@
 /**
- * 校验内置课程数据（v2.1.0 鹿鸣六阶阶梯课程）：
+ * 校验内置课程数据（v2.2.0 鹿鸣八阶阶梯课程）：
  *  1. 每句的 chunks 以空格拼接后必须与 en 完全一致（仅允许句末标点只写在 en 里）；
  *  2. 句子 id 全局唯一；单元 id 全局唯一；每课 8~20 句（含同句型变体）；
  *  3. zh / tip 不为空，每课讲解卡不少于 2 张；
- *  4. 六册书齐备（8 / 12 / 12 / 10 / 6 / 6 课，共 54 课），书内 ord 连续；
+ *  4. 八册书齐备（12 / 8 / 12 / 12 / 10 / 6 / 6 / 12 课，共 78 课），书内 ord 连续；
  *  5. 语块释义（g）不直接出现成分名称，避免“猜一猜”泄题；
  *  6. 同句型变体：每课至少有一组连续 3 句以上的同型句（v2.1.0 重复练）。
  * 用法：npm run check:data
@@ -39,12 +39,12 @@ const ids = new Set();
 const unitIds = new Set();
 const ROLE_WORDS = ['主语', '谓语', '宾语', '表语', '定语', '状语', '补语', '引导词', '连词', '独立成分'];
 
-/** v2.1.0 六阶课数：第一阶 8 课，第二 / 三阶各 12 课，第四阶 10 课，第五 / 六阶各 6 课 */
-const WANT_UNITS = { 'sy-b1': 8, 'sy-b2': 12, 'sy-b3': 12, 'sy-b4': 10, 'sy-b5': 6, 'sy-b6': 6 };
+/** v2.2.0 八阶课数：〇阶 12、一阶 8、二 / 三阶各 12、四阶 10、五 / 六阶各 6、七阶 12 */
+const WANT_UNITS = { 'sy-b0': 12, 'sy-b1': 8, 'sy-b2': 12, 'sy-b3': 12, 'sy-b4': 10, 'sy-b5': 6, 'sy-b6': 6, 'sy-b7': 12 };
 const WANT_TOTAL = Object.values(WANT_UNITS).reduce((a, b) => a + b, 0);
 
-if (!Array.isArray(books) || books.length !== 6) {
-  console.error(`expected 6 builtin stages, got ${books?.length}`);
+if (!Array.isArray(books) || books.length !== 8) {
+  console.error(`expected 8 builtin stages, got ${books?.length}`);
   errors++;
 }
 if (units.length !== WANT_TOTAL) {
