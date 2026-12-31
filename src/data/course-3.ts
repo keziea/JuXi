@@ -154,8 +154,8 @@ const LESSONS: RawLesson[] = [
 export const COURSE_3: BuiltinBook = buildBook(
   {
     id: 'sy-b3',
-    title: '拾语句课 · 第三册 · 交流句',
-    short: '拾语 · 第三册',
+    title: '鹿鸣课程 · 第三阶 · 交流 · 交流句',
+    short: '鹿鸣 · 第三阶',
     level: 'A2',
     subtitle: '用过去时讲故事，用将来时说计划，会把话说明白',
     desc: 'A2 进阶：一般过去时、假期叙述、将来时与 when 从句、比较级与最高级、打电话、看病、邀请，最后一课约周末计划。'
