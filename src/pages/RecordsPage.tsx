@@ -3,6 +3,7 @@ import { PageProps } from '../nav';
 import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
 import { listBooks } from '../lib/books';
 import { isDrillMode, modeBookStats, modeName, SESSION_MODES } from '../lib/modes';
+import { deckList, deckStats } from '../lib/vocab';
 import { useStore } from '../state/store';
 import { StudyRecord, Unit } from '../types';
 import { Icon, PageHead, RankBadge } from '../components/ui';
@@ -213,6 +214,32 @@ export default function RecordsPage({ nav }: PageProps) {
                   ) : (
                     <span className="muted small">去书库或课程里选它</span>
                   )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 背单词进度（v1.7.0） */}
+      <section className="rec-section">
+        <h2 className="sec-title">背单词进度 <span className="sec-hint">每个词库已学多少、掌握多少、还有多少到期复习</span></h2>
+        <div className="rec-modes">
+          {deckList(state).map((d) => {
+            const st = deckStats(state, d.id);
+            const prog = st.total ? Math.round((st.learned / st.total) * 100) : 0;
+            return (
+              <div className={`rec-mode card${st.learned ? ' has' : ''}`} key={d.id}>
+                <div className="rec-mode-top">
+                  <b>{d.name}</b>
+                  <span>{st.learned} / {st.total} 词 · {prog}%</span>
+                </div>
+                <div className="pb"><div className="pb-fill" style={{ width: `${prog}%` }} /></div>
+                <div className="rec-mode-foot">
+                  <span>已掌握 {st.mastered} 词 · 待复习 {st.due} 词</span>
+                  <button className="btn soft sm" onClick={() => nav({ page: 'vocab', nonce: Date.now() })}>
+                    <Icon name="word" size={13} /> 去背单词
+                  </button>
                 </div>
               </div>
             );
