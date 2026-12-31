@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { BookMeta, DayStat, LastPos, LastSession, State, StudyRecord, Unit } from '../types';
+import { BookMeta, DayStat, LastPos, LastSession, State, StudyRecord, Unit, WordProg } from '../types';
 import { todayKey, dateKeyOffset } from '../lib/check';
 import { schedule } from '../lib/srs';
+import { scheduleWord } from '../lib/vocab';
 import { setSfxMuted } from '../lib/sfx';
 
 const KEY = 'juxi.state.v1';
@@ -23,7 +24,9 @@ export function defaultState(): State {
       autoSpeak: true,
       sfx: true,
       voice: 'auto',
-      audioVer: AUDIO_VER
+      audioVer: AUDIO_VER,
+      wordDailyNew: 10,
+      wordDailyReview: 40
     },
     progress: {},
     lessons: {},
@@ -33,7 +36,8 @@ export function defaultState(): State {
     words: {},
     notes: {},
     records: [],
-    modeProgress: {}
+    modeProgress: {},
+    wordProgress: {}
   };
 }
 
@@ -47,6 +51,8 @@ function normalizeState(s: any): State {
   }
   if (!['auto', 'pack', 'youdao', 'sys'].includes(settings.engine)) settings.engine = 'auto';
   if (!settings.voice || typeof settings.voice !== 'string') settings.voice = 'auto';
+  settings.wordDailyNew = Math.min(100, Math.max(1, Math.round(Number(settings.wordDailyNew) || 10)));
+  settings.wordDailyReview = Math.min(200, Math.max(5, Math.round(Number(settings.wordDailyReview) || 40)));
   return {
     ...d,
     ...s,
@@ -57,7 +63,8 @@ function normalizeState(s: any): State {
     words: s.words && typeof s.words === 'object' ? s.words : {},
     notes: s.notes && typeof s.notes === 'object' ? s.notes : {},
     records: Array.isArray(s.records) ? s.records : [],
-    modeProgress: s.modeProgress && typeof s.modeProgress === 'object' ? s.modeProgress : {}
+    modeProgress: s.modeProgress && typeof s.modeProgress === 'object' ? s.modeProgress : {},
+    wordProgress: s.wordProgress && typeof s.wordProgress === 'object' ? s.wordProgress : {}
   };
 }
 
@@ -158,7 +165,7 @@ export function useStore() {
 /** 取（或建立）今天的统计，并维护连续天数 */
 export function touchDay(d: State): DayStat {
   const k = todayKey();
-  if (!d.stats.daily[k]) d.stats.daily[k] = { xp: 0, sentences: 0, steps: 0, correct: 0, total: 0, ms: 0 };
+  if (!d.stats.daily[k]) d.stats.daily[k] = { xp: 0, sentences: 0, steps: 0, correct: 0, total: 0, ms: 0, newWords: 0, wordReviews: 0, wordCorrect: 0, wordTotal: 0 };
   if (d.stats.lastDay !== k) {
     const yest = dateKeyOffset(new Date(), -1);
     d.stats.streak = d.stats.lastDay === yest ? (d.stats.streak || 0) + 1 : 1;
@@ -176,6 +183,29 @@ export function recordStep(d: State, ok: boolean, ms: number, xp: number) {
   day.xp += gain;
   d.stats.xp = (d.stats.xp || 0) + gain;
   day.ms += Math.max(0, ms);
+}
+
+/** 背单词作答：写入单词记忆进度、当日统计与经验值（v1.7.0） */
+export function recordWordAnswer(
+  d: State,
+  word: string,
+  rating: 0 | 1 | 2 | 3,
+  meta: { isNew: boolean; ok: boolean; ms: number; xp?: number }
+) {
+  const key = word.toLowerCase();
+  const now = Date.now();
+  const old = d.wordProgress?.[key];
+  const prog: WordProg = scheduleWord(old, rating, now);
+  (d.wordProgress ||= {})[key] = prog;
+  const day = touchDay(d);
+  day.wordTotal = (day.wordTotal || 0) + 1;
+  if (meta.ok) day.wordCorrect = (day.wordCorrect || 0) + 1;
+  if (meta.isNew) day.newWords = (day.newWords || 0) + 1;
+  else day.wordReviews = (day.wordReviews || 0) + 1;
+  const gain = Math.max(0, Math.round(meta.xp ?? (rating === 0 ? 1 : rating === 1 ? 2 : rating === 2 ? 4 : 5)));
+  day.xp += gain;
+  d.stats.xp = (d.stats.xp || 0) + gain;
+  day.ms += Math.max(0, meta.ms || 0);
 }
 
 export interface SentenceMeta {
@@ -318,6 +348,10 @@ export interface BackupSummary {
   streak: number;
   records?: number;
   modeProgress?: number;
+  /** 已学过的单词数（有背词进度） */
+  wordProgress?: number;
+  /** 已掌握单词数 */
+  wordMastered?: number;
 }
 
 /** 统计一份学习数据里有多少内容（导出前 / 导入预览时展示） */
@@ -325,6 +359,7 @@ export function summaryOfState(s: Partial<State> | null | undefined): BackupSumm
   const imported = Array.isArray(s?.imported) ? s!.imported : [];
   const builtinUnits = imported.filter((u) => !u.bookId).length;
   const sentences = imported.reduce((n, u) => n + (u.sentences ? u.sentences.length : 0), 0);
+  const wp = Object.values(s?.wordProgress || {});
   return {
     books: Array.isArray(s?.books) ? s!.books.length : 0,
     units: builtinUnits + imported.filter((u) => !!u.bookId).length,
@@ -335,15 +370,17 @@ export function summaryOfState(s: Partial<State> | null | undefined): BackupSumm
     xp: Number(s?.stats?.xp || 0),
     streak: Number(s?.stats?.streak || 0),
     records: Array.isArray(s?.records) ? s!.records!.length : 0,
-    modeProgress: Object.keys(s?.modeProgress || {}).length
+    modeProgress: Object.keys(s?.modeProgress || {}).length,
+    wordProgress: wp.length,
+    wordMastered: wp.filter((p) => (p.stage || 0) >= 5).length
   };
 }
 
-export function exportState(state: State, appVersion = '1.6.0'): string {
+export function exportState(state: State, appVersion = '1.7.0'): string {
   return JSON.stringify(
     {
       app: 'juxi',
-      version: 4,
+      version: 5,
       appVersion,
       exportedAt: new Date().toISOString(),
       summary: summaryOfState(state),
@@ -400,6 +437,26 @@ export function mergeState(target: State, incoming: State): { addedBooks: number
   }
   for (const [k, v] of Object.entries(incoming.words || {})) {
     if (!target.words[k]) target.words[k] = v;
+  }
+  for (const [k, v] of Object.entries(incoming.wordProgress || {})) {
+    if (!v || typeof v !== 'object') continue;
+    const dest = (target.wordProgress ||= {});
+    const cur = dest[k];
+    if (!cur) {
+      dest[k] = { ...v };
+      continue;
+    }
+    // 合并导入不降级已有记忆：阶段取更高、下次到期取更晚，次数取大
+    dest[k] = {
+      stage: Math.max(cur.stage || 0, v.stage || 0),
+      due: Math.max(cur.due || 0, v.due || 0),
+      reps: Math.max(cur.reps || 0, v.reps || 0),
+      lapses: Math.max(cur.lapses || 0, v.lapses || 0),
+      correct: Math.max(cur.correct || 0, v.correct || 0),
+      wrong: Math.max(cur.wrong || 0, v.wrong || 0),
+      lastAt: Math.max(cur.lastAt || 0, v.lastAt || 0),
+      firstAt: Math.min(cur.firstAt || v.firstAt || Date.now(), v.firstAt || cur.firstAt || Date.now())
+    };
   }
   for (const [k, v] of Object.entries(incoming.notes || {})) {
     if (!target.notes[k]) target.notes[k] = v;
