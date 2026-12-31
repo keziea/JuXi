@@ -46,6 +46,14 @@ export default function Dashboard({ nav }: PageProps) {
   const resumeText = resume
     ? `上次停在《${resume.unit.title}》第 ${resume.sess.idx + 1}/${resume.sess.steps} 步，接着往下练。`
     : '';
+  // v1.5.0：上次学到哪一课、第几句（学习记录）
+  const lp = state.lastPos;
+  const lpUnit = lp ? findUnit(units, lp.unitId) : undefined;
+  const lpBook = lp?.bookId ? (state.books || []).find((b) => b.id === lp.bookId) : undefined;
+  const lpText =
+    lp && lpUnit
+      ? `上次学到${lpBook ? `《${lpBook.title}》· ` : ''}「${lp.unitTitle}」第 ${lp.sentenceIndex} / ${lp.sentenceTotal} 句（${lp.mode === 'review' ? '间隔复习' : lp.mode === 'dictation' ? '听写训练' : lp.mode === 'recall' ? '中译英默写' : lp.mode === 'en2zh' ? '英译中回译' : lp.mode === 'all' ? '混合挑战' : '综合闯关'}），共完成 ${state.records?.length || 0} 条句子记录。`
+      : '';
 
   return (
     <div className="page">
@@ -61,10 +69,11 @@ export default function Dashboard({ nav }: PageProps) {
               ? `有 ${due} 个句子到了该复习的时间，先复习 5 分钟，再学新课。`
               : resume
               ? resumeText
-              : touched
+              : lpText || (touched
               ? `上次学到《${touchedUnit?.title}》。接着往下练，句子会越拆越顺。`
-              : '从 There is 开始，把每一句拆开、拼回、写出来。每天 10 分钟就够。'}
+              : '从 There is 开始，把每一句拆开、拼回、写出来。每天 10 分钟就够。')}
           </p>
+          {lpText && (due > 0 || resume) && <p className="hero-sub hero-sub-2">{lpText}</p>}
           <div className="hero-actions">
             {resume && (
               <button
@@ -86,6 +95,9 @@ export default function Dashboard({ nav }: PageProps) {
                 <Icon name="review" size={18} /> 今日复习 {due}
               </button>
             )}
+            <button className="btn glass lg" onClick={() => nav({ page: 'records' })}>
+              <Icon name="check" size={18} /> 学习记录
+            </button>
           </div>
         </div>
         <div className="hero-ring">
