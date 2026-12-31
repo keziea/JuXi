@@ -85,17 +85,21 @@ export default function LessonPage({ route, nav, back }: PageProps) {
     const st = modeUnitStats(state, m, unit);
     const lastMode = isDrillMode(cp?.lastMode) ? cp!.lastMode! : '';
     if (!st.total) return { pct: 0, started: false, where: '本课句子没有中文，这一类型用不了', unavailable: true };
-    if (!st.done) return { pct: 0, started: false, where: `还没开始 · 本课 ${st.total} 句` };
+    if (!st.done) {
+      const from = st.nextIndex ? `从第 ${st.nextIndex} 句开始` : '从头开始';
+      return { pct: 0, started: false, where: `还没开始 · 本课 ${st.total} 句 · ${from}` };
+    }
     return {
       pct: st.pct,
       started: true,
-      where: `已闯到 第 ${st.lastIndex || st.nextIndex} 句${st.passed ? ' · 本课已通过' : ''}`,
-      detail: `已练 ${st.done} / ${st.total} 句${lastMode === m ? ' · 上次练的就是这个' : ''}`
+      where: st.passed ? `本课已通过 · ${st.done} / ${st.total} 句` : `已练 ${st.done} / ${st.total} 句 · 下次第 ${st.nextIndex} 句`,
+      detail: lastMode === m ? '上次练的就是这一类型' : undefined
     };
   };
 
+  // v2.2.0 修：原来每次开始某个模式都把 lastIdx 清成 0，把「上次停在第几句」的记录抹掉了
   const startMode = (mode: SessionMode) => {
-    touch({ lastMode: mode, lastIdx: 0, grammarSkipped: false });
+    touch({ lastMode: mode, grammarSkipped: false });
     nav({ page: 'learn', unitId: unit.id, mode, nonce: Date.now() });
   };
 
@@ -138,7 +142,9 @@ export default function LessonPage({ route, nav, back }: PageProps) {
             <p>先看这几个词。会敲了就练句子；全都会，直接跳过这一步。</p>
           </div>
           <div className="ls-actions">
-            {vocabDone ? (
+            {vocab.length === 0 ? (
+              <span className="tag">本课没有抽到单词，直接练句子</span>
+            ) : vocabDone ? (
               <span className="tag ok"><Icon name="check" size={14} /> 单词已过</span>
             ) : (
               <>
