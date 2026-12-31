@@ -1,6 +1,6 @@
 {
   "name": "juxi-grammar",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "句析 · 英语语法句练工作台（Windows 桌面版）",
   "main": "electron/main.cjs",
