@@ -33,7 +33,7 @@ export default function Review({ nav }: PageProps) {
         <div className="card review-big">
           <div className="rb-left">
             <div className="rb-num"><b>{dueList.length}</b><span>个句子今天到期</span></div>
-            <p>{dueList.length ? '复习不是重学：拼一拼、填一填、默一默，几分钟就能把快要忘掉的句子捞回来。' : '干得漂亮，今天没有到期的句子。可以学新课，或者挑一讲再练一遍。'}</p>
+            <p>{dueList.length ? '复习不是重学：拼一拼、填一填、默一默，几分钟就能把快要忘掉的句子捞回来。' : '干得漂亮，今天没有到期的句子。可以学新课，或者挑一课再练一遍。'}</p>
           </div>
           <div className="rb-actions">
             {dueList.length > 0 ? (
