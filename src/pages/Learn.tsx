@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageProps } from '../nav';
-import { Route, Step, Unit } from '../types';
+import { Route, SessionMode, Step, Unit } from '../types';
 import { BUILTIN_UNITS, findUnit } from '../data/curriculum';
 import { buildReviewSteps, buildSession, indexSentences, PlayMode } from '../lib/exercises';
+import { eligibleSentences, isDrillMode, modeName } from '../lib/modes';
 import { rankOf, RANK_DESC } from '../lib/check';
 import { clearSession, completeSentence, markLesson, notePos, noteSession, recordStep, useStore } from '../state/store';
 import { useAudioPrefs, useSay, SOURCE_NAME } from '../lib/useSay';
@@ -11,6 +12,7 @@ import { sfxBad, sfxDone, sfxOk } from '../lib/sfx';
 import { ChunkSentence, WordAnchor } from '../components/SentenceView';
 import AnalysisCard from '../components/AnalysisCard';
 import WordPopover from '../components/WordPopover';
+import ListenExercise from '../components/ListenExercise';
 import { Icon, RankBadge, Ring } from '../components/ui';
 import {
   ChunkExercise,
@@ -24,40 +26,68 @@ import {
 } from '../components/Exercises';
 import TransExercise from '../components/TransExercise';
 
-const MODE_NAME: Record<string, string> = {
-  mix: '综合闯关',
-  recall: '中译英默写',
-  dictation: '听写训练',
-  en2zh: '英译中回译',
-  all: '混合挑战',
-  review: '间隔复习'
-};
-
 /** 书籍 / 导入的长单元：每次最多练 10 句，学完自动接下一段 */
 const SLICE_SIZE = 10;
 
-function sliceUnit(u: Unit, offset: number): Unit {
-  if (!u.auto || u.sentences.length <= SLICE_SIZE) return u;
-  return { ...u, sentences: u.sentences.slice(offset, offset + SLICE_SIZE) };
+interface SessionPlan {
+  steps: Step[];
+  /** 本次从原课第几句下标（0 起）开始 */
+  startIdx: number;
+  /** 这一模式在这一课里所有应完成的句子 id */
+  eligibleIds: string[];
 }
 
 function playModeOf(m?: string): PlayMode {
-  if (m === 'recall' || m === 'dictation' || m === 'en2zh' || m === 'all') return m;
+  if (m === 'listen-en' || m === 'listen-zh' || m === 'recall' || m === 'zh2en' || m === 'en2zh' || m === 'dictation' || m === 'all') return m;
   return 'mix';
+}
+
+/** 按「模式 + 这一课已经完成的句子」算出本次从哪一句开始、练哪几句 */
+function makePlan(
+  units: Unit[],
+  route: Route,
+  state: ReturnType<typeof useStore>['state']
+): SessionPlan {
+  if (route.mode === 'review') {
+    return { steps: buildReviewSteps(units, state.progress, 10, route.unitId), startIdx: 0, eligibleIds: [] };
+  }
+  const fu = findUnit(units, route.unitId);
+  if (!fu) return { steps: [], startIdx: 0, eligibleIds: [] };
+  const md = playModeOf(route.mode);
+  const elig = eligibleSentences(fu, md);
+  const eligibleIds = elig.map((s) => s.id);
+  const eligSet = new Set(eligibleIds);
+  const doneIds = new Set(state.modeProgress?.[md]?.[fu.id]?.done || []);
+  let startIdx = 0;
+  if (typeof route.offset === 'number' && route.offset >= 0) {
+    // 明确传了 offset：再练一遍 / 下一段等
+    startIdx = Math.min(route.offset, Math.max(0, fu.sentences.length - 1));
+  } else {
+    // v1.6.0：按这一种类型自己的进度续上——从该模式还没完成的第一句开始
+    const first = fu.sentences.findIndex((s) => eligSet.has(s.id) && !doneIds.has(s.id));
+    if (first >= 0) startIdx = first;
+  }
+  const remaining = fu.sentences.slice(startIdx).filter((s) => eligSet.has(s.id));
+  const picked = fu.auto ? remaining.slice(0, SLICE_SIZE) : remaining;
+  const sessionUnit: Unit = { ...fu, sentences: picked };
+  // 听写选择题的干扰项：优先整本书其他单元，不够再从全部课程里补
+  let pool = fu.bookId ? units.filter((u) => u.bookId === fu.bookId).flatMap((u) => u.sentences) : fu.sentences;
+  if (pool.length < 6) pool = [...pool, ...units.flatMap((u) => u.sentences)];
+  return { steps: buildSession(sessionUnit, md, pool), startIdx, eligibleIds };
 }
 
 export default function Learn({ route, nav, back }: PageProps) {
   const { state, update } = useStore();
   const say = useSay();
   const { accent, toggleAccent } = useAudioPrefs();
-  const units = useMemo(() => [...BUILTIN_UNITS, ...state.imported], []);
+  const units = useMemo(() => [...BUILTIN_UNITS, ...state.imported], [state.imported]);
+  const sessionMode = playModeOf(route.mode);
+  const modeKey: SessionMode = route.mode || sessionMode;
 
-  const [steps] = useState<Step[]>(() => {
-    if (route.mode === 'review') return buildReviewSteps(units, state.progress, 10, route.unitId);
-    const u = findUnit(units, route.unitId);
-    if (!u) return [];
-    return buildSession(sliceUnit(u, route.offset || 0), playModeOf(route.mode));
-  });
+  const [plan] = useState<SessionPlan>(() => makePlan(units, route, state));
+  const steps = plan.steps;
+  const sessionOffset = plan.startIdx;
+  const eligibleIds = plan.eligibleIds;
   const map = useMemo(() => indexSentences(units), [units]);
 
   const [idx, setIdx] = useState(0);
@@ -129,10 +159,11 @@ export default function Learn({ route, nav, back }: PageProps) {
             sentenceTotal: unit.sentences.length,
             en: sentence.en,
             zh: sentence.zh,
-            mode: route.mode || 'mix',
-            offset: route.offset || 0,
+            mode: modeKey,
+            offset: sessionOffset,
             idx,
-            steps: steps.length
+            steps: steps.length,
+            eligibleIds: isDrillMode(modeKey) ? eligibleIds : undefined
           })
         );
       } else {
@@ -143,7 +174,7 @@ export default function Learn({ route, nav, back }: PageProps) {
       else sfxBad();
       setPhase('done');
     },
-    [phase, sentence, unit, idx, steps, step, update, route]
+    [phase, sentence, unit, idx, steps, step, update, route, modeKey, sessionOffset, eligibleIds]
   );
 
   /* ------------------------------- 下一步 ------------------------------- */
@@ -155,14 +186,14 @@ export default function Learn({ route, nav, back }: PageProps) {
         const rk = rankOf(Math.round(acc * 100));
         setSumRank(rk);
         const full = findUnit(units, uid);
-        const nextOff = (route.offset || 0) + SLICE_SIZE;
-        const hasMore = !!full?.auto && nextOff < (full?.sentences.length || 0);
+        const nextOff = sessionOffset + SLICE_SIZE;
+        const hasMore = !!full?.auto && sessionOffset + SLICE_SIZE < (full?.sentences.length || 0);
         update((d) => {
           // 长单元分段练：只有整本单元每一句都学过，才算“已通关”
           const allDone = full ? full.sentences.every((s) => !!d.progress[s.id]) : true;
           markLesson(d, uid, rk, allDone);
           // 断点续学指向下一个待练段；本讲练完就清掉
-          if (hasMore) noteSession(d, { unitId: uid, mode: route.mode || 'mix', offset: nextOff, idx: 0, steps: 0 });
+          if (hasMore) noteSession(d, { unitId: uid, mode: modeKey, offset: nextOff, idx: 0, steps: 0 });
           else clearSession(d);
         });
       }
@@ -205,8 +236,8 @@ export default function Learn({ route, nav, back }: PageProps) {
       if (route.mode !== 'review') {
         noteSession(d, {
           unitId: unit.id,
-          mode: route.mode || 'mix',
-          offset: route.offset || 0,
+          mode: modeKey,
+          offset: sessionOffset,
           idx,
           steps: steps.length
         });
@@ -219,10 +250,10 @@ export default function Learn({ route, nav, back }: PageProps) {
         sentenceId: sentence.id,
         sentenceIndex: sIdx >= 0 ? sIdx + 1 : 1,
         sentenceTotal: unit.sentences.length,
-        offset: route.offset || 0,
+        offset: sessionOffset,
         idx,
         steps: steps.length,
-        mode: route.mode || 'mix',
+        mode: modeKey,
         at: Date.now()
       });
     });
@@ -268,14 +299,37 @@ export default function Learn({ route, nav, back }: PageProps) {
 
   /* ------------------------------- 空状态 ------------------------------- */
   if (!steps.length || !sentence || !unit) {
+    const target = findUnit(units, route.unitId);
+    const noZh = !!target && route.mode !== 'review' && eligibleSentences(target, playModeOf(route.mode)).length === 0;
+    const retPage = target?.bookId && route.mode !== 'review' ? 'book' : route.mode === 'review' ? 'dashboard' : 'courses';
     return (
       <div className="page">
         <div className="empty card">
-          <div className="empty-ico"><Icon name={route.mode === 'review' ? 'check' : 'book'} size={30} /></div>
-          <h3>{route.mode === 'review' ? '暂时没有到期的复习句子' : '没有找到这讲课程'}</h3>
-          <p>{route.mode === 'review' ? '学完新课之后，句子会按记忆曲线在合适的时间回来找你。' : '可能课程已被删除，回到课程列表重新选择。'}</p>
+          <div className="empty-ico"><Icon name={route.mode === 'review' || noZh ? 'check' : 'book'} size={30} /></div>
+          <h3>
+            {route.mode === 'review'
+              ? '暂时没有到期的复习句子'
+              : noZh
+                ? '这一课没有中文，这个类型练不了'
+                : '没有找到这讲课程'}
+          </h3>
+          <p>
+            {route.mode === 'review'
+              ? '学完新课之后，句子会按记忆曲线在合适的时间回来找你。'
+              : noZh
+                ? `「${modeName(modeKey)}」需要中文题面或中文选项，这一课只有英文。请回去换「听写 · 选英文」「听音写英文」或「综合闯关」。`
+                : '可能课程已被删除，回到课程列表重新选择。'}
+          </p>
           <div className="row gap">
-            <button className="btn primary" onClick={() => nav({ page: 'courses' })}>去课程列表</button>
+            {retPage === 'book' && target?.bookId ? (
+              <button className="btn primary" onClick={() => nav({ page: 'book', unitId: target.bookId, mode: isDrillMode(modeKey) ? modeKey : undefined } as any)}>
+                返回本课目录 · 换一种类型
+              </button>
+            ) : (
+              <button className="btn primary" onClick={() => nav({ page: retPage as any })}>
+                {retPage === 'dashboard' ? '回首页' : '去课程列表'}
+              </button>
+            )}
             <button className="btn soft" onClick={back}>返回</button>
           </div>
         </div>
@@ -288,12 +342,19 @@ export default function Learn({ route, nav, back }: PageProps) {
     const acc = totalRef.current ? Math.round((okRef.current / totalRef.current) * 100) : 100;
     const elapsed = Math.round((Date.now() - sessionStartRef.current) / 1000);
     const sentList = Array.from(new Set(steps.map((s) => s.sentenceId)));
-    const allUnits = units;
-    const nextUnit = route.mode !== 'review' && unit ? allUnits[allUnits.findIndex((u) => u.id === unit.id) + 1] : undefined;
-    const curOffset = route.offset || 0;
+    const nextUnit = (() => {
+      if (route.mode === 'review' || !unit) return undefined;
+      const siblings = unit.bookId
+        ? units.filter((u) => u.bookId === unit.bookId).sort((a, b) => (a.ord || 0) - (b.ord || 0))
+        : units;
+      const at = siblings.findIndex((u) => u.id === unit.id);
+      return at >= 0 ? siblings[at + 1] : undefined;
+    })();
+    const curOffset = sessionOffset;
     const hasMore = route.mode !== 'review' && !!unit?.auto && curOffset + SLICE_SIZE < (unit?.sentences.length || 0);
     const nextOff = curOffset + SLICE_SIZE;
     const endOff = Math.min(unit?.sentences.length || 0, nextOff + SLICE_SIZE);
+    const backToBook = unit.bookId && route.mode !== 'review';
     return (
       <div className="page learn-page">
         <div className="summary card">
@@ -305,9 +366,9 @@ export default function Learn({ route, nav, back }: PageProps) {
               </div>
             </Ring>
             <div className="sum-text">
-              <div className="sum-kicker">{MODE_NAME[route.mode || 'mix']} · 完成</div>
-              <h1>{route.mode === 'review' ? '复习完成，记忆又牢了一点' : `《${unit.title}》练完了`}</h1>
-              <p>{route.mode === 'review' ? '到期句子已经重新排进复习计划。' : `本讲评级 ${sumRank} —— ${RANK_DESC[sumRank] || ''}`}</p>
+              <div className="sum-kicker">{modeName(modeKey)} · 完成</div>
+              <h1>{route.mode === 'review' ? '复习完成，记忆又牢了一点' : `《${unit.title}》${modeName(modeKey)}练完了`}</h1>
+              <p>{route.mode === 'review' ? '到期句子已经重新排进复习计划。' : `本讲「${modeName(modeKey)}」评级 ${sumRank} —— ${RANK_DESC[sumRank] || ''}`}</p>
               <div className="sum-stats">
                 <div><b>{sentList.length}</b><span>句子</span></div>
                 <div><b>{totalRef.current}</b><span>步骤</span></div>
@@ -345,8 +406,8 @@ export default function Learn({ route, nav, back }: PageProps) {
                 继续下一段（第 {nextOff + 1}–{endOff} 句） <Icon name="right" size={18} />
               </button>
             ) : (
-              <button className="btn primary lg" onClick={() => nav({ page: 'learn', unitId: route.unitId, mode: route.mode, offset: curOffset, nonce: Date.now() })}>
-                <Icon name="refresh" size={18} /> 再练一遍
+              <button className="btn primary lg" onClick={() => nav({ page: 'learn', unitId: route.unitId, mode: route.mode, nonce: Date.now() })}>
+                <Icon name="refresh" size={18} /> {unit.auto ? '从这一类型开头再练一遍' : '再练一遍'}
               </button>
             )}
             {hasMore && (
@@ -355,13 +416,19 @@ export default function Learn({ route, nav, back }: PageProps) {
               </button>
             )}
             {nextUnit && route.mode !== 'review' && !hasMore && (
-              <button className="btn soft lg" onClick={() => nav({ page: 'unit', unitId: nextUnit.id })}>
-                下一讲：{nextUnit.title} <Icon name="right" size={18} />
+              <button className="btn soft lg" onClick={() => nav({ page: 'learn', unitId: nextUnit.id, mode: modeKey, nonce: Date.now() })}>
+                下一课（{modeName(modeKey)}）：{nextUnit.title} <Icon name="right" size={18} />
               </button>
             )}
-            <button className="btn soft lg" onClick={() => nav({ page: route.mode === 'review' ? 'dashboard' : 'courses' })}>
-              返回{route.mode === 'review' ? '首页' : '课程列表'}
-            </button>
+            {backToBook ? (
+              <button className="btn soft lg" onClick={() => nav({ page: 'book', unitId: unit.bookId, mode: modeKey })}>
+                返回本课目录（{modeName(modeKey)}）
+              </button>
+            ) : (
+              <button className="btn soft lg" onClick={() => nav({ page: route.mode === 'review' ? 'dashboard' : 'courses' })}>
+                返回{route.mode === 'review' ? '首页' : '课程列表'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -382,7 +449,7 @@ export default function Learn({ route, nav, back }: PageProps) {
         <div className="learn-head">
           <div className="learn-title">{unit.title}</div>
           <div className="learn-sub">
-            {MODE_NAME[route.mode || 'mix']} · 第 {idx + 1} / {steps.length} 步
+            {modeName(modeKey)} · 第 {idx + 1} / {steps.length} 步
             {srcLabel && <span className="say-source">音源：{SOURCE_NAME[srcLabel]}</span>}
           </div>
         </div>
@@ -414,6 +481,7 @@ export default function Learn({ route, nav, back }: PageProps) {
               <span className="stage-tip">{TYPE_TIP[step.type]}</span>
             </div>
 
+            {step.type !== 'listen' && (
             <div className="prompt-zone">
               {step.type === 'guess' && (
                 <>
@@ -427,28 +495,30 @@ export default function Learn({ route, nav, back }: PageProps) {
                 </>
               )}
               {step.type === 'cloze' && <p className="prompt-zh">{sentence.zh || '把空格里的英文补全'}</p>}
-              {step.type === 'recall' && <p className="prompt-zh">{sentence.zh}</p>}
+              {(step.type === 'recall' || step.type === 'zh2en') && <p className="prompt-zh">{sentence.zh || '（本句没有中文）'}</p>}
               {step.type === 'en2zh' && (
                 <>
                   <p className="prompt-en">{sentence.en}</p>
-                  <p className="prompt-zh small">把这句话的意思写成中文（意译也算对）。</p>
+                  <p className="prompt-zh small">看英文，把这句话的中文意思写出来（按 Enter 或点「检查」）。</p>
                 </>
               )}
               {step.type === 'dictation' && <p className="prompt-zh small">听发音，写出你听到的完整句子（中文在核对后显示）。</p>}
             </div>
+            )}
 
             {step.type === 'guess' && <GuessExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'chunk' && <ChunkExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'cloze' && <ClozeExercise sentence={sentence} step={step} onDone={handleDone} />}
-            {step.type === 'recall' && <RecallExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {(step.type === 'recall' || step.type === 'zh2en') && <RecallExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'dictation' && <DictationExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'en2zh' && <TransExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {step.type === 'listen' && <ListenExercise sentence={sentence} step={step} onDone={handleDone} />}
           </div>
         )}
         {phase === 'work' && (
           <div className="kbd-row">
             <span className="kbd-tip">
-              {step.type === 'guess' ? '数字键 1–4 选择 · ' : ''}空格 重播这一句 · 右上角可切美音 / 英音 / 慢速
+              {(step.type === 'guess' || step.type === 'listen') ? '数字键 1–4 选择 · ' : ''}空格 重播这一句 · 右上角可切美音 / 英音 / 慢速
             </span>
           </div>
         )}
