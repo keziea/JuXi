@@ -32,7 +32,8 @@ export function defaultState(): State {
     books: [],
     words: {},
     notes: {},
-    records: []
+    records: [],
+    modeProgress: {}
   };
 }
 
@@ -55,7 +56,8 @@ function normalizeState(s: any): State {
     books: Array.isArray(s.books) ? s.books : [],
     words: s.words && typeof s.words === 'object' ? s.words : {},
     notes: s.notes && typeof s.notes === 'object' ? s.notes : {},
-    records: Array.isArray(s.records) ? s.records : []
+    records: Array.isArray(s.records) ? s.records : [],
+    modeProgress: s.modeProgress && typeof s.modeProgress === 'object' ? s.modeProgress : {}
   };
 }
 
@@ -190,6 +192,8 @@ export interface SentenceMeta {
   offset?: number;
   idx?: number;
   steps?: number;
+  /** 本模式在本课里应完成的所有句子 id（用于判断该模式这一课是否通关） */
+  eligibleIds?: string[];
 }
 
 /** 完成/复习一句：更新间隔复习进度、当日统计，并追加一条学习记录 + 更新“上次学到哪一句” */
@@ -231,6 +235,21 @@ export function completeSentence(d: State, sentenceId: string, ok: boolean, rank
       mode: meta.mode,
       at
     };
+    // v1.6.0：按练习模式分开记录进度（默写到哪、听写·选英文到哪、看英写中到哪……各自独立）
+    if (meta.mode && meta.mode !== 'review') {
+      const all = (d.modeProgress ||= {});
+      const byUnit = (all[meta.mode] ||= {});
+      const cur = byUnit[meta.unitId] || { done: [], lastIndex: 0, lastAt: 0 };
+      if (!cur.done.includes(sentenceId)) cur.done.push(sentenceId);
+      cur.lastSentenceId = sentenceId;
+      cur.lastIndex = meta.sentenceIndex;
+      cur.best = betterRank(cur.best, rank);
+      const need = meta.eligibleIds && meta.eligibleIds.length ? meta.eligibleIds : null;
+      if (need) cur.passed = need.every((id) => cur.done.includes(id));
+      else if (meta.sentenceTotal > 0) cur.passed = cur.done.length >= meta.sentenceTotal;
+      cur.lastAt = at;
+      byUnit[meta.unitId] = cur;
+    }
   }
 }
 
@@ -264,6 +283,7 @@ export function removeImportedUnit(d: State, id: string) {
     for (const s of unit.sentences) delete d.progress[s.id];
   }
   delete d.lessons[id];
+  for (const byUnit of Object.values(d.modeProgress || {})) delete byUnit[id];
   d.imported = (d.imported || []).filter((u) => u.id !== id);
 }
 
@@ -281,6 +301,7 @@ export function removeBook(d: State, bookId: string) {
     ids.add(u.id);
     for (const s of u.sentences) delete d.progress[s.id];
     delete d.lessons[u.id];
+    for (const byUnit of Object.values(d.modeProgress || {})) delete byUnit[u.id];
   }
   d.imported = (d.imported || []).filter((u) => !ids.has(u.id));
   d.books = (d.books || []).filter((b) => b.id !== bookId);
@@ -296,6 +317,7 @@ export interface BackupSummary {
   xp: number;
   streak: number;
   records?: number;
+  modeProgress?: number;
 }
 
 /** 统计一份学习数据里有多少内容（导出前 / 导入预览时展示） */
@@ -312,15 +334,16 @@ export function summaryOfState(s: Partial<State> | null | undefined): BackupSumm
     words: Object.keys(s?.words || {}).length,
     xp: Number(s?.stats?.xp || 0),
     streak: Number(s?.stats?.streak || 0),
-    records: Array.isArray(s?.records) ? s!.records!.length : 0
+    records: Array.isArray(s?.records) ? s!.records!.length : 0,
+    modeProgress: Object.keys(s?.modeProgress || {}).length
   };
 }
 
-export function exportState(state: State, appVersion = '1.5.0'): string {
+export function exportState(state: State, appVersion = '1.6.0'): string {
   return JSON.stringify(
     {
       app: 'juxi',
-      version: 3,
+      version: 4,
       appVersion,
       exportedAt: new Date().toISOString(),
       summary: summaryOfState(state),
@@ -390,6 +413,34 @@ export function mergeState(target: State, incoming: State): { addedBooks: number
   }
   if (!target.lastPos && incoming.lastPos) target.lastPos = incoming.lastPos;
   if (!target.lastSession && incoming.lastSession) target.lastSession = incoming.lastSession;
+  if (incoming.modeProgress && typeof incoming.modeProgress === 'object') {
+    const tAll = (target.modeProgress ||= {});
+    for (const [mode, units] of Object.entries(incoming.modeProgress)) {
+      if (!units || typeof units !== 'object') continue;
+      const tUnits = (tAll[mode] ||= {});
+      for (const [uid, p] of Object.entries(units as Record<string, any>)) {
+        if (!p || typeof p !== 'object') continue;
+        const cur = tUnits[uid];
+        if (!cur) {
+          tUnits[uid] = {
+            ...p,
+            done: Array.isArray(p.done) ? Array.from(new Set(p.done)) : []
+          };
+          continue;
+        }
+        const done = Array.from(new Set([...(cur.done || []), ...(Array.isArray(p.done) ? p.done : [])]));
+        const latest = (p.lastAt || 0) >= (cur.lastAt || 0) ? p : cur;
+        tUnits[uid] = {
+          done,
+          lastSentenceId: latest.lastSentenceId,
+          lastIndex: latest.lastIndex || cur.lastIndex || 0,
+          best: betterRank(cur.best, p.best),
+          passed: !!cur.passed || !!p.passed,
+          lastAt: Math.max(cur.lastAt || 0, p.lastAt || 0)
+        };
+      }
+    }
+  }
   return { addedBooks, addedUnits, addedProgress };
 }
 
