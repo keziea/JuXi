@@ -400,14 +400,12 @@ export function buildBookFromChapters(
   const built: BookChapter[] = [];
   for (const ch of chapters) {
     const sentences: Omit<Sentence, 'id'>[] = [];
-    const seen = new Set<string>();
     for (const pair of ch.sentences) {
       const en = (pair.en || '').replace(/\s+/g, ' ').trim();
       const zh = (pair.zh || '').trim();
       if (!en || !/[A-Za-z]/.test(en)) continue;
-      const k = en.toLowerCase();
-      if (seen.has(k)) continue;
-      seen.add(k);
+      // v1.4.1：不再按英文去重——对话课里「Yes, it is. / Thank you.」本来就会重复出现，
+      // 去重会让导入后的句数比预览少（实测 1697 → 1653），也丢了原书里重复的对话句。
       sentences.push({ en, zh, chunks: autoChunks(en), tip: '扫描版 PDF 识别句子：语块由程序按规则自动拆解，仅作断句、拼块与听写参考，欢迎进入单元后手动校正。' });
     }
     if (sentences.length) built.push({ title: ch.title || `第 ${built.length + 1} 篇`, sentences });
