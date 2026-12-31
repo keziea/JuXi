@@ -27,12 +27,12 @@ await page.screenshot({ path: path.join(outDir, '20-packaged-dashboard.png') });
 console.log('title:', title, '| hero:', heroText, '| theme:', theme);
 if (!title.startsWith('鹿鸣')) errors.push('打包版窗口标题不是鹿鸣：' + title);
 
-// v2.0.0：课程页（六阶 54 课）→ 第 1 课 → 本课页 → 跳过单词 → 语法训练选 综合闯关 → 第一题出现
+// v2.2.0：课程页（八阶 78 课）→ 第 1 课 → 本课页 → 跳过单词 → 语法训练选 综合闯关 → 第一题出现
 await page.locator('.sidebar >> text=课程').first().click();
 await page.waitForTimeout(800);
 const stages = await page.locator('.stage-card').count();
 const rows = await page.locator('.lesson-row').count();
-if (stages !== 6 || rows !== 54) errors.push(`打包版课程页应为 6 阶 54 课，实际 ${stages} 阶 ${rows} 课`);
+if (stages !== 8 || rows !== 78) errors.push(`打包版课程页应为 8 阶 78 课，实际 ${stages} 阶 ${rows} 课`);
 await page.screenshot({ path: path.join(outDir, '20-packaged-courses.png') });
 await page.locator('.lesson-row[data-lesson="sy1l1"]').click();
 await page.waitForTimeout(800);
