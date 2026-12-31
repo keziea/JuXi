@@ -89,13 +89,26 @@ export default function BookPage({ route, nav, back }: PageProps) {
   const hero = (
     <section className="book-hero card">
       <div className="bk-cover lg">
-        <span className="bk-cover-t">拾语书库</span>
-        <span className="bk-cover-n">{book.title.replace(/\s+/g, '').slice(0, 6) || '未命名'}</span>
+        <span className="bk-cover-t">{book.builtin ? '拾语自编' : '拾语书库'}</span>
+        <span className="bk-cover-n">
+          {book.builtin
+            ? (book.title.match(/第[一二三四五六七八九十]+册/) || [book.title.replace(/\s+/g, '').slice(0, 4)])[0]
+            : book.title.replace(/\s+/g, '').slice(0, 6) || '未命名'}
+        </span>
       </div>
       <div className="bh-main">
         <div className="uh-tags">
-          <span className="tag">书籍导入</span>
-          <span className="tag level">自动拆解</span>
+          {book.builtin ? (
+            <>
+              <span className="tag">拾语自编课程</span>
+              <span className="tag level">{book.level}</span>
+            </>
+          ) : (
+            <>
+              <span className="tag">书籍导入</span>
+              <span className="tag level">自动拆解</span>
+            </>
+          )}
           <span className="tag ok">已学 {learned} / {total} 句</span>
         </div>
         <h1>{book.title}</h1>
@@ -107,7 +120,7 @@ export default function BookPage({ route, nav, back }: PageProps) {
               : `正在闯「${modeName(mode || undefined)}」：每一课单独记这一种类型的进度，点一课就从还没练到的那一句接着来。`}
         </p>
         <div className="uh-meta">
-          <span><Icon name="book" size={15} /> {book.units.length} 个单元</span>
+          <span>{book.units.length} 个单元</span>
           <span><Icon name="check" size={15} /> 共 {total} 句 · 已学 {learned} 句</span>
           <span><Icon name="target" size={15} /> 整书进度 {pct}%</span>
         </div>
@@ -116,7 +129,11 @@ export default function BookPage({ route, nav, back }: PageProps) {
           <Icon name="check" size={14} />
           {lastRec
             ? `上次练的是「${modeName(lastRec.mode)}」${lastUnit ? ` · ${lastUnit.title}` : ''}，到第 ${lastRec.sentenceIndex} / ${lastRec.sentenceTotal} 句（${new Date(lastRec.at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}）`
-            : '这本书还没开始闯，点「开始闯关」选一种类型吧。'}
+            : stage === 'idle'
+              ? '这本书还没开始闯，点「开始闯关」选一种类型吧。'
+              : stage === 'choose'
+                ? '选一种类型点「确定」，就开始按这一类型闯这本书。'
+                : `已选「${modeName(mode || undefined)}」，还没有记录：点下面任意一课，从第 1 句开始闯。`}
         </div>
       </div>
       <div className="bh-actions">
@@ -140,7 +157,9 @@ export default function BookPage({ route, nav, back }: PageProps) {
             <small>{lastUnit.title.length > 14 ? lastUnit.title.slice(0, 14) + '…' : lastUnit.title} · 第 {lastRec!.sentenceIndex} 句</small>
           </button>
         )}
-        <button className="btn ghost sm danger" onClick={del}><Icon name="trash" size={15} /> 删除这本书</button>
+        {!book.builtin && (
+          <button className="btn ghost sm danger" onClick={del}><Icon name="trash" size={15} /> 删除这本书</button>
+        )}
       </div>
     </section>
   );
