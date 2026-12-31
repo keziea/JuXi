@@ -155,8 +155,8 @@ const LESSONS: RawLesson[] = [
 export const COURSE_1: BuiltinBook = buildBook(
   {
     id: 'sy-b1',
-    title: '拾语句课 · 第一册 · 开口句',
-    short: '拾语 · 第一册',
+    title: '鹿鸣课程 · 第一阶 · 启蒙 · 开口句',
+    short: '鹿鸣 · 第一阶',
     level: 'A0',
     subtitle: '从 Hello 到第一次见面：最简句起步，一句一句说完整',
     desc: 'A0 起步：自我介绍、这是什么、我的家人、颜色、数字、我的一天、课堂用语，最后用一段小对话收口。'
