@@ -47,7 +47,7 @@ if (before < 1) throw new Error('前置导入失败，无法测试学习记录�
 // 2) 学习记录：进入这本书第一课 → 中译英默写 → 做对第 1 句
 await page.locator('.sidebar >> text=书库').first().click();
 await page.waitForTimeout(700);
-await page.locator('.book-card:not(.builtin) .btn:has-text("打开书")').first().click();
+await page.locator('.book-card .btn:has-text("开始闯关")').first().click();
 await page.waitForTimeout(600);
 // v1.6.0：先选闯关类型（默写）→ 确定 → 再选单元；v1.8.1：先进书点「开始闯关」才展开类型
 await page.locator('.bh-start').click();
@@ -103,7 +103,7 @@ if (zipBuf[0] !== 0x50 || zipBuf[1] !== 0x4b) throw new Error('导出的文件�
 const zip = await JSZip.loadAsync(zipBuf);
 const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
 console.log('zip entries:', names.join(', '));
-for (const need of ['manifest.json', 'state.json', 'data/books.json', 'data/grammar-lessons.json', 'data/words.csv', 'data/records.csv', 'report/学习报告.md', 'report/书库进度.md', 'report/拾语课程进度.md']) {
+for (const need of ['manifest.json', 'state.json', 'data/books.json', 'data/grammar-lessons.json', 'data/words.csv', 'data/records.csv', 'report/学习报告.md', 'report/书库进度.md', 'report/鹿鸣课程进度.md']) {
   if (!zip.file(need)) throw new Error(`ZIP 缺少 ${need}`);
 }
 const manifest = JSON.parse(await zip.file('manifest.json').async('string'));
@@ -112,39 +112,33 @@ const booksJson = JSON.parse(await zip.file('data/books.json').async('string'));
 const grammarJson = JSON.parse(await zip.file('data/grammar-lessons.json').async('string'));
 const recordsCsv = await zip.file('data/records.csv').async('string');
 const wordsCsv = await zip.file('data/words.csv').async('string');
-const grammarMd = await zip.file('report/拾语课程进度.md').async('string');
+const grammarMd = await zip.file('report/鹿鸣课程进度.md').async('string');
 const studyMd = await zip.file('report/学习报告.md').async('string');
 console.log('zip meta:', JSON.stringify({ kind: manifest.kind, version: manifest.version, appVersion: manifest.appVersion, summary: manifest.summary, booksJson: booksJson.books?.length, grammarLessons: grammarJson.lessons?.length }));
-if (manifest.app !== 'juxi' || manifest.kind !== 'juxi-full-backup' || manifest.appVersion !== PKG_VERSION || manifest.version !== 5) throw new Error('manifest 元信息不对或版本号未升到 ' + PKG_VERSION + ' / v5');
+if (manifest.app !== 'luming' || manifest.kind !== 'luming-full-backup' || manifest.appVersion !== PKG_VERSION || manifest.version !== 6) throw new Error('manifest 元信息不对或版本号未升到 ' + PKG_VERSION + ' / v6');
 if (!manifest.summary || !('wordProgress' in manifest.summary) || !('wordMastered' in manifest.summary)) throw new Error('manifest.summary 缺少背单词统计字段');
-if (manifest.summary.builtinBooks !== 4 || manifest.summary.grammarLessons !== 32) throw new Error('manifest.summary 未记录拾语自编四册 / 32 课：' + JSON.stringify(manifest.summary));
-if (stateWrap.app !== 'juxi' || stateWrap.appVersion !== PKG_VERSION) throw new Error('state.json 缺少版本号 ' + PKG_VERSION);
+if (manifest.summary.builtinBooks !== 6 || manifest.summary.grammarLessons !== 44) throw new Error('manifest.summary 未记录鹿鸣自编六阶 / 44 课：' + JSON.stringify(manifest.summary));
+if (stateWrap.app !== 'luming' || stateWrap.appVersion !== PKG_VERSION) throw new Error('state.json 缺少版本号 ' + PKG_VERSION);
 if (!stateWrap.state || !stateWrap.state.wordProgress) throw new Error('state.json 缺少 wordProgress');
 if (stateWrap.summary.units !== 1 || stateWrap.summary.sentences !== 2) throw new Error('ZIP 内 summary 统计不对');
 if (!Array.isArray(stateWrap.state.records) || stateWrap.state.records.length < 1) throw new Error('ZIP state.json 未包含学习记录');
 if (!stateWrap.state.lastPos || stateWrap.state.lastPos.sentenceIndex !== 1) throw new Error('ZIP state.json 未包含上次学到第几句');
 if (!stateWrap.state.modeProgress || !stateWrap.state.modeProgress.recall) throw new Error('ZIP state.json 未包含按闯关类型分开的 modeProgress');
 if (!studyMd.includes('按闯关类型进度')) throw new Error('ZIP report/学习报告.md 缺少按闯关类型进度章节');
-if (!studyMd.includes('含拾语自编 4 册')) throw new Error('ZIP report/学习报告.md 未写拾语自编四册');
-// 书库 JSON：拾语自编 4 册（每册 8 课 48 句）+ 「我的导入」书（本次粘贴的单讲才 1 课 2 句）
-if (booksJson.books?.length !== 5) throw new Error(`ZIP data/books.json 应有 5 本（4 自编 + 我的导入），实际 ${booksJson.books?.length}`);
-const builtinInZip = booksJson.books.slice(0, 4);
-for (const b of builtinInZip) {
-  if (b.unitCount !== 8) throw new Error(`ZIP 自编册《${b.title}》应有 8 课，实际 ${b.unitCount}`);
-  const sent = b.units.reduce((n, u) => n + (u.sentences?.length || 0), 0);
-  if (sent !== 48) throw new Error(`ZIP 自编册《${b.title}》应有 48 句，实际 ${sent}`);
-}
-const impBook = booksJson.books[4];
+if (!studyMd.includes('含鹿鸣自编 6 册')) throw new Error('ZIP report/学习报告.md 未写鹿鸣自编六阶');
+// v2.0.0：书库只放用户导入的书（1 本 1 课 2 句）；鹿鸣六阶 44 课 264 句在 grammar-lessons.json
+if (booksJson.books?.length !== 1) throw new Error(`ZIP data/books.json 应只有我的导入 1 本，实际 ${booksJson.books?.length}`);
+const impBook = booksJson.books[0];
 const impSent = impBook.units.reduce((n, u) => n + (u.sentences?.length || 0), 0);
 if (impSent !== 2) throw new Error(`ZIP data/books.json 导入书句数不对：${impSent}`);
 const impUnit = (stateWrap.state.imported || [])[0];
 if (!impUnit || impUnit.sentences?.length !== 2) throw new Error('ZIP state.json 未包含导入课程的全部句子');
-if (!grammarJson.lessons || grammarJson.lessons.length !== 32) throw new Error('ZIP data/grammar-lessons.json 未包含拾语自编 32 课');
-if (grammarJson.lessons.reduce((n, u) => n + u.sentences.length, 0) !== 192) throw new Error('ZIP data/grammar-lessons.json 自编课程总句数不是 192');
-if (!grammarJson.packs || grammarJson.packs.length !== 4) throw new Error('ZIP data/grammar-lessons.json 缺四册分组 packs');
+if (!grammarJson.lessons || grammarJson.lessons.length !== 44) throw new Error('ZIP data/grammar-lessons.json 未包含鹿鸣自编 44 课');
+if (grammarJson.lessons.reduce((n, u) => n + u.sentences.length, 0) !== 264) throw new Error('ZIP data/grammar-lessons.json 自编课程总句数不是 264');
+if (!grammarJson.packs || grammarJson.packs.length !== 6) throw new Error('ZIP data/grammar-lessons.json 缺六阶分组 packs');
 if (!recordsCsv.includes('There is a book on the desk.')) throw new Error('ZIP data/records.csv 未包含学习记录内容');
 if (!wordsCsv.includes('单词')) throw new Error('ZIP data/words.csv 缺少表头');
-if (!grammarMd.includes('拾语 · 自编课程进度') || !grammarMd.includes('第一册') || !grammarMd.includes('第四册')) throw new Error('ZIP report/拾语课程进度.md 内容不对');
+if (!grammarMd.includes('鹿鸣 · 自编课程进度') || !grammarMd.includes('一阶') || !grammarMd.includes('六阶')) throw new Error('ZIP report/鹿鸣课程进度.md 内容不对');
 
 // 5) 重置全部数据（两次确认）
 await page.locator('button:has-text("重置全部数据")').click();
