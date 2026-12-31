@@ -244,15 +244,41 @@ export interface LessonHeading {
   raw: string;
 }
 
-/** 在英文 OCR 行里找「Lesson N 标题」标题行（位于页面左上角，排除右上角页眉） */
+// 「Lesson」偶尔会被 OCR 认成 Les.n / Leson / Less0n，统一放宽成 Les 开头 + 少量 OCR 杂字符
+const LESSON_AT_RE = /^[\s"'‘’]*Les[a-zA-Z.]{0,4}\s*(\d{1,3})(?!\d)(.*)$/i;
+
+/**
+ * 目录页判定：目录（Contents）一页上会列出十几条「Lesson N 标题 …… 页码」，
+ * 不排除的话每条都会被当成本书的一课，凭空多出一串垃圾单元。
+ * 规则：页面上方出现 CONTENTS / 目录，或同页出现 ≥ 2 个不同的「Lesson N」行首 → 视为目录页。
+ */
+export function isTocPage(lines: OcrLine[] | undefined, w: number, h: number): boolean {
+  if (!lines) return false;
+  const seen = new Set<number>();
+  for (const l of lines) {
+    const t = l.t.trim();
+    if (l.y0 < h * 0.3 && /^(table\s+of\s+)?contents\b/i.test(t)) return true;
+    const m = t.match(LESSON_AT_RE);
+    if (m) seen.add(Number(m[1]));
+  }
+  return seen.size >= 2;
+}
+
+/** 在英文 OCR 行里找「Lesson N 标题」标题行（位于页面左上角，排除右上角页眉、目录页、生词/注释页的页眉） */
 export function findLessonHeading(lines: OcrLine[] | undefined, w: number, h: number): LessonHeading | null {
   if (!lines) return null;
+  if (isTocPage(lines, w, h)) return null;
+  // 生词 / 注释 / 译文页顶端也会印「Lesson N」页眉（偶数页在左、奇数页在右），那不是新一课的开始
+  for (const l of lines) {
+    const t = l.t.trim();
+    if (l.y0 < h * 0.3 && /^(new\s+words\s+and\s+expressions|notes\s+on\s+the\s+text|written\s+exercises|summary\s+writing)\b/i.test(t)) return null;
+  }
   const cands: { l: OcrLine; no: number; rest: string }[] = [];
   for (const l of lines) {
-    if (l.y0 > h * 0.26 || l.x0 > w * 0.35) continue;
+    if (l.y0 > h * 0.26 || l.y0 < h * 0.033 || l.x0 > w * 0.35) continue; // 顶部 3.3% 以内是页眉带
     const raw = l.t.trim();
     // 标题行必须以 Lesson 开头（前面最多带引号/空白），排除页眉或正文里提到 Lesson 的行
-    const m = raw.match(/^[\s"']*Lesson\s*[.,:]?\s*(\d{1,3})(?!\d)(.*)$/i);
+    const m = raw.match(LESSON_AT_RE);
     if (!m) continue;
     cands.push({ l, no: Number(m[1]), rest: (m[2] || '').trim() });
   }
@@ -270,14 +296,21 @@ function cleanTitle(asciiPart: string): string {
   const toks = asciiPart.split(/\s+/).filter(Boolean);
   const kept: string[] = [];
   for (const t of toks) {
-    if (!isGoodToken(t)) break;
+    const bare = t.replace(/^[("'“‘]+/, '').replace(/[)"'”’.,!?;:]+$/, '');
+    // 斜杠并列词（Give me/him/her/us/them a …）保留
+    const slashOk = /^[A-Za-z]+(\/[A-Za-z]+)+$/.test(bare);
+    if (!slashOk && !isGoodToken(t)) break;
+    // 标题后面跟着的 2~4 位全大写字母多半是 OCR 误识的中文碎片（如 ZH / KNEE）
+    if (kept.length >= 1 && /^[A-Z]{2,4}$/.test(bare)) break;
     kept.push(t);
   }
   let s = joinTokens(kept).replace(/^[\s.:;,]+/, '').trim();
   if (!s) return '';
   if (!/[.!?]$/.test(s)) {
-    const m = s.match(/^(.*[.!?])\s*[^.!?]*$/);
-    if (m) s = m[1].trim();
+    const m = s.match(/^(.*?[.!?])\s+(\S.*)$/);
+    const lastTok = m ? m[1].split(/\s+/).pop() || '' : '';
+    // Mr. / Mrs. 之类缩写里的点不算句子结束
+    if (m && !/^(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr)\.$/i.test(lastTok)) s = m[1].trim();
   }
   if (!/\s/.test(s) && s.replace(/[^A-Za-z]/g, '').length > 6) return ''; // 连成一坨的（Isthisyour...?）
   if (s.length > 64) s = s.slice(0, 64);
@@ -338,10 +371,13 @@ function stripSpeaker(line: string): string {
 
 function collapseCjkSpaces(s: string): string {
   let t = s.replace(/\s+/g, ' ');
-  for (let i = 0; i < 3; i++) {
+  // OCR 把中文逐字拆开（「布 菜 克 先生」），反复合并直到不再变化（长行最多 12 轮）
+  for (let i = 0; i < 12; i++) {
+    const before = t;
     t = t.replace(/([\u4e00-\u9fff]) (?=[\u4e00-\u9fff])/g, '$1');
     t = t.replace(/([\u4e00-\u9fff])\s+([，。！？；：、])/g, '$1$2');
     t = t.replace(/([，。！？；：、])\s+(?=[\u4e00-\u9fff])/g, '$1');
+    if (t === before) break;
   }
   return t;
 }
@@ -446,6 +482,7 @@ function preparePage(p: OcrPageData): PreparedPage {
 
 /** 这一页英文识别完后，是否还需要再跑一遍中文通道（中文最费时间） */
 export function pageNeedsChinese(p: OcrPageData): boolean {
+  if (isTocPage(p.eng, p.w, p.h)) return false; // 目录页没有译文可读
   const heading = findLessonHeading(p.eng, p.w, p.h);
   if (!heading) return true;
   const all = (p.eng || []).map((l) => l.t).join(' ').toLowerCase();
@@ -552,10 +589,25 @@ function extractChineseLines(pages: PreparedPage[], startIdx: number, endIdx: nu
     let startY = -1;
     for (const l of pg.chi) {
       const s = collapseCjkSpaces(l.t);
-      // 「参考译文」栏目标题：带"参考 / 译文"的短行
-      if (/(参考\s*译文|参考译文|译文|参\s*考\s*译\s*文)/.test(s) && s.replace(/\s/g, '').length <= 10 && !/[，。！？]/.test(s)) {
+      // 「参考译文」栏目标题：去掉空格与标点噪点（OCR 常读成「参考 译文 ，」或「参考 译文」）后就是这几个字
+      const bare = s.replace(/[\s，,。.、；;:：!！?？"'“”‘’|_—\-]/g, '');
+      if (bare.length <= 8 && (/^(参考译文|参考|译文)$/.test(bare) || (/参考/.test(bare) && /译文/.test(bare)))) {
         startY = l.y0;
         break;
+      }
+    }
+    if (startY < 0) {
+      // 有的页「参考译文」标题根本没被识别出来：靠版式兜底——注释区与译文区之间有一段明显的大空行
+      const cand = pg.chi.filter((l) => !!cleanZhLine(l.t)).sort((a, b) => a.y0 - b.y0);
+      for (let k = 2; k < cand.length; k++) {
+        const firstLine = cleanZhLine(cand[k].t) || '';
+        const cjk = (firstLine.match(/[\u4e00-\u9fff]/g) || []).length;
+        // 译文首行必须是实打实的一整句中文，拦掉练习页里零星的乱码
+        if (cjk < 6) continue;
+        if (cand[k].y0 - cand[k - 1].y0 > pg.page.h * 0.055 && cand[k].y0 > pg.page.h * 0.2) {
+          startY = cand[k].y0 - 1;
+          break;
+        }
       }
     }
     if (startY < 0) continue; // 这一页没有译文栏
