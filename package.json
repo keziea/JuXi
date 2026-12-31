@@ -1,10 +1,10 @@
 {
-  "name": "ciju-study",
-  "version": "1.7.1",
+  "name": "shiyu-study",
+  "version": "1.8.0",
   "private": true,
-  "description": "词句 · 单词与英语语法句练工作台（Windows 桌面版）",
+  "description": "拾语 · 单词与英语语法句练工作台（Windows 桌面版）",
   "main": "electron/main.cjs",
-  "author": "CiJu",
+  "author": "Shiyu",
   "license": "MIT",
   "scripts": {
     "dev": "concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on tcp:127.0.0.1:5173 && electron . --dev\"",
@@ -40,8 +40,8 @@
     "wait-on": "^8.0.4"
   },
   "build": {
-    "appId": "com.ciju.study",
-    "productName": "词句",
+    "appId": "com.shiyu.study",
+    "productName": "拾语",
     "asar": false,
     "compression": "maximum",
     "electronLanguages": [
@@ -69,15 +69,15 @@
           ]
         }
       ],
-      "icon": "build/icon.ico",
-      "artifactName": "CiJu-Setup-${version}.${ext}"
+      "icon": "build/icon.png",
+      "artifactName": "Shiyu-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "词句",
+      "shortcutName": "拾语",
       "unicode": true,
       "include": "build/installer.nsh"
     }
