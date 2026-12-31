@@ -27,7 +27,7 @@ const GROUPS = ['学习', '查阅', '工具'];
 
 export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) => void }) {
   const { state } = useStore();
-  const [version, setVersion] = useState('1.7.0');
+  const [version, setVersion] = useState('1.7.1');
   useEffect(() => {
     window.juxi?.version().then(setVersion).catch(() => {});
   }, []);
