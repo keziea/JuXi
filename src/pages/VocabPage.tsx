@@ -15,9 +15,11 @@ import {
   deckWords,
   exampleOf,
   formatWordDue,
+  hasMeaning,
   newWordsLearnedToday,
   reviewQuestionType,
   SAVED_DECK,
+  spellDiff,
   StudyPlanItem,
   StudyWord,
   WORD_STAGE_NAMES,
@@ -38,7 +40,9 @@ interface SessionState {
   selected: string;
   typed: string;
   correct: boolean;
-  results: { word: string; ok: boolean; isNew: boolean }[];
+  /** 每个词在本次会话里已经回炉过几次（最多一次） */
+  retries: Record<string, number>;
+  results: { word: string; ok: boolean; isNew: boolean; retry?: boolean }[];
 }
 
 type Filter = 'all' | 'new' | 'learning' | 'reviewing' | 'mastered';
@@ -90,17 +94,23 @@ export default function VocabPage({ nav }: PageProps) {
     if (!items.length) return;
     cardStartRef.current = Date.now();
     setDeckId(sid);
+    const frozen: StudyPlanItem[] = items.map((it) =>
+      it.isNew
+        ? { ...it }
+        : { ...it, q: it.q || reviewQuestionType(state.wordProgress?.[it.word.word], it.word.word, hasMeaning(it.word)) }
+    );
     setSession({
       key: Date.now(),
       deckId: sid,
       label,
-      items,
+      items: frozen,
       idx: 0,
       revealed: false,
       answered: false,
       selected: '',
       typed: '',
       correct: false,
+      retries: {},
       results: []
     });
     setView('study');
@@ -118,6 +128,9 @@ export default function VocabPage({ nav }: PageProps) {
   };
 
   const exitStudy = () => {
+    if (session && session.idx > 0 && session.idx < session.items.length) {
+      if (!window.confirm(`这一组还剩 ${session.items.length - session.idx} 个词没背，已背下的进度会保留。确定退出吗？`)) return;
+    }
     stopSpeak();
     setSession(null);
     setView('home');
@@ -125,7 +138,8 @@ export default function VocabPage({ nav }: PageProps) {
 
   const cur = session && session.idx < session.items.length ? session.items[session.idx] : null;
   const curProg = cur ? state.wordProgress?.[cur.word.word] : undefined;
-  const curQType = cur && !cur.isNew ? reviewQuestionType(curProg, cur.word.word) : null;
+  // 题型在出卡时冻结在 item.q 上：答题改了记忆阶段也不会把当前这张卡换成别的题型
+  const curQType = cur && !cur.isNew ? cur.q || reviewQuestionType(curProg, cur.word.word, hasMeaning(cur.word)) : null;
   const sessionPool = useMemo(() => {
     const sid = session?.deckId || deckId;
     return [...deckWords(state, sid), ...allBuiltin];
@@ -144,20 +158,12 @@ export default function VocabPage({ nav }: PageProps) {
     if (item.isNew) {
       if (state.settings.autoSpeak) say(item.word.display);
     } else {
-      const p = state.wordProgress?.[item.word.word];
-      const qt = reviewQuestionType(p, item.word.word);
+      const qt = item.q || reviewQuestionType(state.wordProgress?.[item.word.word], item.word.word, hasMeaning(item.word));
       if (qt === 'listen-word') say(item.word.display);
       else if (qt === 'see-zh' && state.settings.autoSpeak) say(item.word.display);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.key, session?.idx]);
-
-  const advanceCard = () => {
-    setSession((s) => {
-      if (!s) return s;
-      return { ...s, idx: s.idx + 1, revealed: false, answered: false, selected: '', typed: '', correct: false };
-    });
-  };
 
   const finishCard = (result: { word: string; ok: boolean; isNew: boolean }) => {
     setSession((s) => {
@@ -218,7 +224,7 @@ export default function VocabPage({ nav }: PageProps) {
             correct,
             selected: value,
             typed: curQType === 'spell' ? value : s.typed,
-            results: [...s.results, { word: item.word.word, ok: correct, isNew: false }]
+            results: [...s.results, { word: item.word.word, ok: correct, isNew: false, retry: !!item.retry }]
           }
         : s
     );
@@ -227,7 +233,30 @@ export default function VocabPage({ nav }: PageProps) {
   const nextReview = () => {
     if (!session || !cur) return;
     if (!session.answered) return;
-    advanceCard();
+    const item = cur;
+    const wrong = !session.correct;
+    const done = session.retries?.[item.word.word] || 0;
+    setSession((s) => {
+      if (!s) return s;
+      const retries = { ...(s.retries || {}) };
+      const items = [...s.items];
+      // 答错的词排到本组末尾再考一遍，回炉这一遍用最简单的「看英文选中文」确认记住
+      if (wrong && done < 1) {
+        retries[item.word.word] = done + 1;
+        items.push({ word: item.word, isNew: false, q: 'see-zh', retry: true });
+      }
+      return {
+        ...s,
+        items,
+        retries,
+        idx: s.idx + 1,
+        revealed: false,
+        answered: false,
+        selected: '',
+        typed: '',
+        correct: false
+      };
+    });
   };
 
   const revealNew = () => {
@@ -321,6 +350,7 @@ export default function VocabPage({ nav }: PageProps) {
             onSpeak={() => say(cur.word.display)}
             onSpeakSlow={() => say(cur.word.display, { rate: 0.58 })}
             onRate={rateNew}
+            onOpenWords={() => { exitStudy(); nav({ page: 'words' }); }}
           />
         ) : (
           <QuizCard
@@ -333,7 +363,9 @@ export default function VocabPage({ nav }: PageProps) {
             selected={session.selected}
             typed={session.typed}
             stage={curProg?.stage ?? 0}
+            retry={!!cur.retry}
             onSpeak={() => say(cur.word.display)}
+            onSpeakSlow={() => say(cur.word.display, { rate: 0.55 })}
             onAnswer={answerReview}
             onNext={nextReview}
             onTyped={(v) => setSession((s) => (s ? { ...s, typed: v } : s))}
@@ -344,13 +376,8 @@ export default function VocabPage({ nav }: PageProps) {
   }
 
   if (view === 'browse') {
-    const counts: Record<Filter, number> = {
-      all: deckWordsList.length,
-      new: deckWordsList.filter((w) => wordStatus(state.wordProgress?.[w.word]) === 'new').length,
-      learning: deckWordsList.filter((w) => wordStatus(state.wordProgress?.[w.word]) === 'learning').length,
-      reviewing: deckWordsList.filter((w) => wordStatus(state.wordProgress?.[w.word]) === 'reviewing').length,
-      mastered: deckWordsList.filter((w) => wordStatus(state.wordProgress?.[w.word]) === 'mastered').length
-    };
+    const counts: Record<Filter, number> = { all: deckWordsList.length, new: 0, learning: 0, reviewing: 0, mastered: 0 };
+    for (const w of deckWordsList) counts[wordStatus(state.wordProgress?.[w.word])] += 1;
     return (
       <div className="page vocab-page">
         <PageHead
@@ -417,6 +444,24 @@ export default function VocabPage({ nav }: PageProps) {
                   </div>
                   <div className="vword-side">
                     <button className="icon-btn" onClick={() => say(w.display)} title="朗读"><Icon name="volume" size={18} /></button>
+                    {p && p.stage >= 3 && (
+                      <button
+                        className="btn ghost sm"
+                        title="把这个词退回「不认识」，10 分钟后重新复习"
+                        data-testid={`vocab-refresh-${w.word}`}
+                        onClick={() =>
+                          update((d) => {
+                            const prog = d.wordProgress?.[w.word];
+                            if (!prog) return;
+                            prog.stage = 0;
+                            prog.due = Date.now() + 10 * 60 * 1000;
+                            prog.lastAt = Date.now();
+                          })
+                        }
+                      >
+                        <Icon name="refresh" size={15} /> 重新熟悉
+                      </button>
+                    )}
                     {w.source === 'saved' && (
                       <button
                         className="icon-btn danger"
@@ -519,7 +564,7 @@ export default function VocabPage({ nav }: PageProps) {
             </div>
             <div className="vocab-goal-num"><b>{Math.min(learnedToday, dailyNew)}</b> / {dailyNew}</div>
             <div className="vocab-bar"><i style={{ width: `${Math.min(100, (learnedToday / dailyNew) * 100)}%` }} /></div>
-            <div className="vocab-goal-foot">已掌握 {totalLearned} 个词 · 到期复习 {curDeckStats.due} 个</div>
+            <div className="vocab-goal-foot">已掌握 {totalLearned} 个词 · 到期复习 {curDeckStats.due} 个{state.stats.streak > 1 ? ` · 连续 ${state.stats.streak} 天` : ''}</div>
           </div>
         </div>
       </section>
@@ -628,16 +673,18 @@ function WordHead({ word, onSpeak, onSpeakSlow, hideWord }: { word: StudyWord; o
   );
 }
 
-function NewWordCard({ word, revealed, onReveal, onSpeak, onSpeakSlow, onRate }: {
+function NewWordCard({ word, revealed, onReveal, onSpeak, onSpeakSlow, onRate, onOpenWords }: {
   word: StudyWord;
   revealed: boolean;
   onReveal: () => void;
   onSpeak: () => void;
   onSpeakSlow: () => void;
   onRate: (r: 0 | 1 | 2 | 3) => void;
+  onOpenWords: () => void;
 }) {
   const ex = useMemo(() => exampleOf(word.word), [word.word]);
   const say = useSay();
+  const withMeaning = hasMeaning(word);
   return (
     <div className="vcard-wrap">
       <div className="vcard card" data-testid="vocab-new-card">
@@ -654,7 +701,14 @@ function NewWordCard({ word, revealed, onReveal, onSpeak, onSpeakSlow, onRate }:
         ) : (
           <>
             <div className="vcard-answer">
-              <div className="vcard-zh">{word.pos && <span className="vpos">{word.pos}</span>}{word.zh}</div>
+              {withMeaning ? (
+                <div className="vcard-zh">{word.pos && <span className="vpos">{word.pos}</span>}{word.zh}</div>
+              ) : (
+                <div className="vcard-nozh">
+                  <p>这个词是你在句子里收藏的生词，还没补查释义。先靠发音和拼写记形，也可以去生词本点它在线补查。</p>
+                  <button className="btn soft sm" onClick={onOpenWords}><Icon name="star" size={15} /> 去生词本补查释义</button>
+                </div>
+              )}
               {ex && (
                 <div className="vcard-ex">
                   <div className="vcard-ex-line">
@@ -682,7 +736,7 @@ function NewWordCard({ word, revealed, onReveal, onSpeak, onSpeakSlow, onRate }:
   );
 }
 
-function QuizCard({ word, qtype, choices, answered, correct, selected, typed, stage, onSpeak, onAnswer, onNext, onTyped }: {
+function QuizCard({ word, qtype, choices, answered, correct, selected, typed, stage, retry, onSpeak, onSpeakSlow, onAnswer, onNext, onTyped }: {
   word: StudyWord;
   qtype: 'see-zh' | 'zh-see' | 'listen-word' | 'spell';
   choices: string[];
@@ -691,7 +745,9 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
   selected: string;
   typed: string;
   stage: number;
+  retry?: boolean;
   onSpeak: () => void;
+  onSpeakSlow: () => void;
   onAnswer: (v: string) => void;
   onNext: () => void;
   onTyped: (v: string) => void;
@@ -703,6 +759,7 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
     if (qtype === 'spell' && !answered) inputRef.current?.focus();
   }, [qtype, answered]);
   const correctValue = qtype === 'see-zh' ? word.zh : word.display;
+  const diff = useMemo(() => (qtype === 'spell' && answered && !correct ? spellDiff(typed, word.display) : null), [qtype, answered, correct, typed, word.display]);
   const title =
     qtype === 'see-zh' ? '看英文，选中文意思'
       : qtype === 'zh-see' ? '看中文，选英文单词'
@@ -714,10 +771,11 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
       <div className="vcard card" data-testid="vocab-quiz-card">
         <div className="vcard-tags">
           <span className="vtag review">复习 · {WORD_STAGE_NAMES[Math.min(8, Math.max(0, stage))]}</span>
+          {retry && <span className="vtag retry">回炉第 2 遍</span>}
           <span className="vtag">{title}</span>
         </div>
 
-        {qtype === 'see-zh' && <WordHead word={word} onSpeak={onSpeak} onSpeakSlow={() => onSpeak()} />}
+        {qtype === 'see-zh' && <WordHead word={word} onSpeak={onSpeak} onSpeakSlow={onSpeakSlow} />}
         {qtype === 'zh-see' && (
           <div className="vcard-prompt vcard-prompt-zh">
             {word.pos && <span className="vpos">{word.pos}</span>}
@@ -727,6 +785,9 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
         {qtype === 'listen-word' && (
           <div className="vcard-listen">
             <button className="vlisten-btn" onClick={onSpeak} title="再听一遍"><Icon name="volume" size={40} /></button>
+            <div className="vlisten-side">
+              <button className="btn ghost sm" onClick={onSpeakSlow}><Icon name="volume" size={15} /> 慢速再听</button>
+            </div>
             <p>点喇叭再听一遍，然后选出你听到的单词</p>
           </div>
         )}
@@ -797,6 +858,24 @@ function QuizCard({ word, qtype, choices, answered, correct, selected, typed, st
               <b>{correct ? '答对了！' : '这次没答对'}</b>
               <span>{word.display} {word.phonetic} · {word.pos} {word.zh}</span>
             </div>
+            {!correct && diff && (
+              <div className="vspell-diff" data-testid="vocab-spell-diff">
+                <div className="vspell-diff-row">
+                  <span className="vspell-diff-label">你写的</span>
+                  <span className="vspell-diff-typed">{typed.trim() || '（空）'}</span>
+                </div>
+                <div className="vspell-diff-row">
+                  <span className="vspell-diff-label">正确拼写</span>
+                  <span className="vspell-diff-word">
+                    {diff.letters.map((l, i) => (
+                      <i key={i} className={l.ok ? 'ok' : 'bad'}>{l.ch}</i>
+                    ))}
+                    {diff.extra && <i className="bad">＋</i>}
+                  </span>
+                </div>
+                {diff.extra && <p className="vspell-diff-tip">多打了字母，注意词尾。</p>}
+              </div>
+            )}
             {!correct && <p className="vfeedback-tip">已记为「不认识」，10 分钟后会再出现；先读一遍、拼一遍，记牢它。</p>}
             {ex && (
               <div className="vcard-ex">
@@ -826,9 +905,13 @@ function DoneCard({ session, deckLabel, planCount, hasFree, onAgainDaily, onFree
   onFree: () => void;
   onHome: () => void;
 }) {
-  const total = session.results.length;
-  const ok = session.results.filter((r) => r.ok).length;
-  const newCnt = session.results.filter((r) => r.isNew).length;
+  // 同一个词可能因为答错回炉考了两遍，统计按「最后一遍」算，避免重复计数
+  const byWord = new Map<string, { ok: boolean; isNew: boolean }>();
+  for (const r of session.results) byWord.set(r.word, { ok: r.ok, isNew: r.isNew });
+  const total = byWord.size;
+  const ok = [...byWord.values()].filter((r) => r.ok).length;
+  const newCnt = [...byWord.values()].filter((r) => r.isNew).length;
+  const retryCnt = session.items.filter((i) => i.retry).length;
   const reviewCnt = total - newCnt;
   const acc = total ? Math.round((ok / total) * 100) : 0;
   return (
@@ -843,6 +926,7 @@ function DoneCard({ session, deckLabel, planCount, hasFree, onAgainDaily, onFree
           <div><b>{reviewCnt}</b><span>复习</span></div>
           <div><b>{acc}%</b><span>正确率</span></div>
         </div>
+        {retryCnt > 0 && <p className="vdone-note">其中 {retryCnt} 个词答错后已回炉重考过一遍，错题按记忆曲线会再排进复习。</p>}
         <div className="vdone-actions">
           {planCount > 0 && <button className="btn primary lg" onClick={onAgainDaily}>继续今日任务 · {planCount} 词</button>}
           {hasFree && <button className="btn soft lg" onClick={onFree}><Icon name="refresh" size={16} /> 自由复习一轮</button>}
