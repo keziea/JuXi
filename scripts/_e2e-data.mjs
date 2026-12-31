@@ -117,7 +117,7 @@ const studyMd = await zip.file('report/学习报告.md').async('string');
 console.log('zip meta:', JSON.stringify({ kind: manifest.kind, version: manifest.version, appVersion: manifest.appVersion, summary: manifest.summary, booksJson: booksJson.books?.length, grammarLessons: grammarJson.lessons?.length }));
 if (manifest.app !== 'luming' || manifest.kind !== 'luming-full-backup' || manifest.appVersion !== PKG_VERSION || manifest.version !== 6) throw new Error('manifest 元信息不对或版本号未升到 ' + PKG_VERSION + ' / v6');
 if (!manifest.summary || !('wordProgress' in manifest.summary) || !('wordMastered' in manifest.summary)) throw new Error('manifest.summary 缺少背单词统计字段');
-if (manifest.summary.builtinBooks !== 6 || manifest.summary.grammarLessons !== 54) throw new Error('manifest.summary 未记录鹿鸣自编六阶 / 54 课：' + JSON.stringify(manifest.summary));
+if (manifest.summary.builtinBooks !== 8 || manifest.summary.grammarLessons !== 78) throw new Error('manifest.summary 未记录鹿鸣自编八阶 / 78 课：' + JSON.stringify(manifest.summary));
 if (stateWrap.app !== 'luming' || stateWrap.appVersion !== PKG_VERSION) throw new Error('state.json 缺少版本号 ' + PKG_VERSION);
 if (!stateWrap.state || !stateWrap.state.wordProgress) throw new Error('state.json 缺少 wordProgress');
 if (stateWrap.summary.units !== 1 || stateWrap.summary.sentences !== 2) throw new Error('ZIP 内 summary 统计不对');
@@ -126,15 +126,15 @@ if (!stateWrap.state.lastPos || stateWrap.state.lastPos.sentenceIndex !== 1) thr
 if (!stateWrap.state.modeProgress || !stateWrap.state.modeProgress.recall) throw new Error('ZIP state.json 未包含按闯关类型分开的 modeProgress');
 if (!studyMd.includes('按闯关类型进度')) throw new Error('ZIP report/学习报告.md 缺少按闯关类型进度章节');
 if (!studyMd.includes('含鹿鸣自编 6 册')) throw new Error('ZIP report/学习报告.md 未写鹿鸣自编六阶');
-// v2.0.0：书库只放用户导入的书（1 本 1 课 2 句）；鹿鸣六阶 54 课 657 句在 grammar-lessons.json
+// v2.2.0：书库只放用户导入的书（1 本 1 课 2 句）；鹿鸣八阶 78 课 1004 句在 grammar-lessons.json
 if (booksJson.books?.length !== 1) throw new Error(`ZIP data/books.json 应只有我的导入 1 本，实际 ${booksJson.books?.length}`);
 const impBook = booksJson.books[0];
 const impSent = impBook.units.reduce((n, u) => n + (u.sentences?.length || 0), 0);
 if (impSent !== 2) throw new Error(`ZIP data/books.json 导入书句数不对：${impSent}`);
 const impUnit = (stateWrap.state.imported || [])[0];
 if (!impUnit || impUnit.sentences?.length !== 2) throw new Error('ZIP state.json 未包含导入课程的全部句子');
-if (!grammarJson.lessons || grammarJson.lessons.length !== 54) throw new Error('ZIP data/grammar-lessons.json 未包含鹿鸣自编 54 课');
-if (grammarJson.lessons.reduce((n, u) => n + u.sentences.length, 0) !== 657) throw new Error('ZIP data/grammar-lessons.json 自编课程总句数不是 657');
+if (!grammarJson.lessons || grammarJson.lessons.length !== 78) throw new Error('ZIP data/grammar-lessons.json 未包含鹿鸣自编 78 课');
+if (grammarJson.lessons.reduce((n, u) => n + u.sentences.length, 0) !== 1004) throw new Error('ZIP data/grammar-lessons.json 自编课程总句数不是 1004');
 if (!grammarJson.packs || grammarJson.packs.length !== 6) throw new Error('ZIP data/grammar-lessons.json 缺六阶分组 packs');
 if (!recordsCsv.includes('There is a book on the desk.')) throw new Error('ZIP data/records.csv 未包含学习记录内容');
 if (!wordsCsv.includes('单词')) throw new Error('ZIP data/words.csv 缺少表头');
