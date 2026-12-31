@@ -60,7 +60,7 @@ export default function BookPage({ route, nav, back }: PageProps) {
   const hero = (
     <section className="book-hero card">
       <div className="bk-cover lg">
-        <span className="bk-cover-t">句析书库</span>
+        <span className="bk-cover-t">词句书库</span>
         <span className="bk-cover-n">{book.title.replace(/\s+/g, '').slice(0, 6) || '未命名'}</span>
       </div>
       <div className="bh-main">
