@@ -1,10 +1,10 @@
 {
-  "name": "shiyu-study",
-  "version": "1.9.0",
+  "name": "luming-study",
+  "version": "2.0.0",
   "private": true,
-  "description": "拾语 · 单词与英语语法句练工作台（Windows 桌面版）",
+  "description": "鹿鸣 · 英语学习台（Windows 桌面版）",
   "main": "electron/main.cjs",
-  "author": "Shiyu",
+  "author": "Luming",
   "license": "MIT",
   "scripts": {
     "dev": "concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on tcp:127.0.0.1:5173 && electron . --dev\"",
@@ -18,7 +18,8 @@
     "ocr:assets": "node scripts/ocr-assets.mjs",
     "smoke": "node scripts/smoke.mjs",
     "e2e": "node scripts/e2e.mjs",
-    "smoke:packaged": "node scripts/smoke-packaged.mjs"
+    "smoke:packaged": "node scripts/smoke-packaged.mjs",
+    "e2e:courses": "node scripts/_e2e-courses.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -40,8 +41,8 @@
     "wait-on": "^8.0.4"
   },
   "build": {
-    "appId": "com.shiyu.study",
-    "productName": "拾语",
+    "appId": "com.luming.study",
+    "productName": "鹿鸣",
     "asar": false,
     "compression": "maximum",
     "electronLanguages": [
@@ -70,14 +71,14 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "Shiyu-Setup-${version}.${ext}"
+      "artifactName": "Luming-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "拾语",
+      "shortcutName": "鹿鸣",
       "unicode": true,
       "include": "build/installer.nsh"
     }
