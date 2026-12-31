@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { PageProps } from '../nav';
+import { SessionMode } from '../types';
 import { BUILTIN_UNITS, findUnit } from '../data/curriculum';
 import { countDue } from '../lib/exercises';
+import { modeName, modeUnitStats } from '../lib/modes';
 import { useStore } from '../state/store';
 import { useSay } from '../lib/useSay';
 import { ChunkSentence, WordAnchor } from '../components/SentenceView';
 import WordPopover from '../components/WordPopover';
+import ModeChooser from '../components/ModeChooser';
 import { Icon, RankBadge } from '../components/ui';
 
 export default function UnitPage({ route, nav, back }: PageProps) {
@@ -14,6 +17,8 @@ export default function UnitPage({ route, nav, back }: PageProps) {
   const units = [...BUILTIN_UNITS, ...state.imported];
   const unit = findUnit(units, route.unitId);
   const [pop, setPop] = useState<WordAnchor | null>(null);
+  const [pickOpen, setPickOpen] = useState(false);
+  const [pick, setPick] = useState<SessionMode | null>(null);
 
   if (!unit) {
     return (
@@ -29,15 +34,9 @@ export default function UnitPage({ route, nav, back }: PageProps) {
   const lp = state.lessons[unit.id];
   const learned = unit.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
   const due = countDue(units, state.progress, unit.id);
-  // 导入/书籍单元：每 10 句一段；默认从第一句还没学过的段落开始
+  // 导入/书籍单元：每 10 句一段
   const SLICE = 10;
-  const firstUn = unit.auto ? unit.sentences.findIndex((s) => !state.progress[s.id]) : -1;
   const lastHere = state.lastPos && state.lastPos.unitId === unit.id ? state.lastPos : undefined;
-  const startOff = lastHere
-    ? lastHere.offset || 0
-    : unit.auto && unit.sentences.length > SLICE && firstUn >= 0
-      ? Math.floor(firstUn / SLICE) * SLICE
-      : 0;
   const segCount = unit.auto ? Math.ceil(unit.sentences.length / SLICE) : 1;
 
   return (
@@ -62,32 +61,22 @@ export default function UnitPage({ route, nav, back }: PageProps) {
           </div>
           {lastHere && (
             <div className="bk-last">
-              <Icon name="check" size={14} /> 上次学到第 {lastHere.sentenceIndex} / {lastHere.sentenceTotal} 句（{lastHere.mode === 'review' ? '间隔复习' : '已记录学习位置'}），点下方按钮从第 {startOff + 1} 句所在段接着学。
+              <Icon name="check" size={14} /> 上次练的是「{modeName(lastHere.mode)}」，到第 {lastHere.sentenceIndex} / {lastHere.sentenceTotal} 句。点「开始闯关」选同一种类型，会从这一类型还没练到的句子接着来。
             </div>
           )}
         </div>
         <div className="uh-actions">
-          <button className="btn primary xl" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'mix', offset: startOff, nonce: Date.now() })}>
-            <Icon name="play" size={19} /> 开始综合闯关
-            <small>{unit.auto ? '拼块 → 挖空 → 默写/听写' : '猜成分 → 拼块 → 挖空 → 默写'}</small>
+          <button
+            className="btn primary xl"
+            onClick={() => {
+              setPick(null);
+              setPickOpen(true);
+            }}
+          >
+            <Icon name="play" size={19} /> 开始闯关
+            <small>先选类型：听写 / 默写 / 看英文写中文 / 看中文写英文</small>
           </button>
-          <div className="uh-alt">
-            <button className="btn soft" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'recall', offset: startOff, nonce: Date.now() })}>
-              <Icon name="book" size={17} /> 中译英默写
-            </button>
-            <button className="btn soft" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'en2zh', offset: startOff, nonce: Date.now() })}>
-              <Icon name="word" size={17} /> 英译中回译
-            </button>
-            <button className="btn soft" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'dictation', offset: startOff, nonce: Date.now() })}>
-              <Icon name="volume" size={17} /> 听写训练
-            </button>
-            <button className="btn soft" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'all', offset: startOff, nonce: Date.now() })}>
-              <Icon name="refresh" size={17} /> 混合挑战
-            </button>
-          </div>
-          {unit.auto && unit.sentences.length > SLICE && (
-            <p className="uh-seg-note">长单元按每段 {SLICE} 句分开练，学完一段自动接下一段；当前从第 {startOff + 1} 句开始。</p>
-          )}
+          <p className="uh-seg-note">每一种类型分开记进度：默写练到第几句、听写练到第几句，互不混在一起。</p>
           {due > 0 && (
             <button className="btn gold" onClick={() => nav({ page: 'learn', unitId: unit.id, mode: 'review', nonce: Date.now() })}>
               <Icon name="review" size={17} /> 复习本讲到期句子（{due}）
@@ -95,6 +84,36 @@ export default function UnitPage({ route, nav, back }: PageProps) {
           )}
         </div>
       </section>
+
+      {pickOpen && (
+        <div className="modal-mask" onClick={() => setPickOpen(false)}>
+          <div className="mode-modal card" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="选择闯关类型">
+            <div className="mode-modal-head">
+              <div>
+                <h2>选择闯关类型</h2>
+                <p>先选怎么闯，点「确定」立刻开始；这一类型的进度会单独记在这一课里。</p>
+              </div>
+              <button className="icon-btn big" onClick={() => setPickOpen(false)} title="关闭"><Icon name="close" size={20} /></button>
+            </div>
+            <ModeChooser
+              value={pick}
+              onChange={setPick}
+              onConfirm={() => {
+                if (!pick) return;
+                setPickOpen(false);
+                nav({ page: 'learn', unitId: unit.id, mode: pick, nonce: Date.now() });
+              }}
+              confirmLabel="确定 · 开始闯关"
+              hint={pick ? `已选：${modeName(pick)} · 点确定立刻开始这一类型` : '先选一种闯关类型，再点确定'}
+              stats={(m) => {
+                const st = modeUnitStats(state, m, unit);
+                if (!st.total) return '本课没有中文，这一类型不可用';
+                return st.done > 0 ? `已练 ${st.done}/${st.total} 句${st.passed ? ' · 已通过' : ` · 继续第 ${st.nextIndex} 句`}` : `共 ${st.total} 句 · 还没开始`;
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       <section className="guide-section">
         <h2 className="sec-title">本讲语法讲堂</h2>
