@@ -1,4 +1,4 @@
-// v1.7.0 端到端：品牌改名「词句」→ 背单词首页 → 词表 → 新词自评 → 今日完成 → 复习错题 → 拼写/看义选词 → 刷新持久化 → ZIP 备份含单词进度 → 生词本词库
+// v1.7.0 端到端：品牌改名「拾语」→ 背单词首页 → 词表 → 新词自评 → 今日完成 → 复习错题 → 拼写/看义选词 → 刷新持久化 → ZIP 备份含单词进度 → 生词本词库
 import { _electron as electron } from 'playwright-core';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -46,8 +46,8 @@ const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
 const tbName = norm(await page.locator('.tb-name').innerText());
 const sideName = norm(await page.locator('.side-name').innerText());
 console.log('brand:', tbName, '/', sideName, '/ title:', await page.title());
-if (tbName !== '词句' || sideName !== '词句') throw new Error('品牌 UI 未改成「词句」');
-if (!(await page.title()).startsWith('词句')) throw new Error('窗口标题未改成「词句」');
+if (tbName !== '拾语' || sideName !== '拾语') throw new Error('品牌 UI 未改成「拾语」');
+if (!(await page.title()).startsWith('拾语')) throw new Error('窗口标题未改成「拾语」');
 
 // 2) 背单词首页
 await page.locator('.sidebar .nav-item:has-text("背单词")').first().click();
@@ -215,6 +215,16 @@ if (!(await page.locator('[data-testid=vocab-spell-diff]').count())) {
 const diffText = norm(await page.locator('[data-testid=vocab-spell-diff]').innerText());
 if (!diffText.includes('brid') || !diffText.includes('正确拼写')) throw new Error('逐字比对内容不对：' + diffText);
 await shot('58-vocab-spell-wrong.png');
+// v1.8.0：拼写答错必须照着重抄一遍，抄对之前「下一词」不能用
+if (!(await page.locator('[data-testid=vocab-rewrite]').count())) throw new Error('拼写答错没有出「照着抄一遍」框');
+if (!(await page.locator('[data-testid=vocab-next]').isDisabled())) throw new Error('重抄之前「下一词」应该是禁用的');
+await page.locator('[data-testid=vocab-rewrite-input]').fill('brid');
+await page.waitForTimeout(200);
+if (!(await page.locator('[data-testid=vocab-next]').isDisabled())) throw new Error('抄的内容还不对时不该放行');
+await page.locator('[data-testid=vocab-rewrite-input]').fill('bird');
+await page.waitForTimeout(200);
+if (await page.locator('[data-testid=vocab-next]').isDisabled()) throw new Error('抄对之后「下一词」应该可用');
+await shot('62-vocab-rewrite.png');
 await page.locator('[data-testid=vocab-next]').click();
 await page.waitForTimeout(500);
 // 第二题：apple 阶段 4 → 看义选词
@@ -273,6 +283,40 @@ if (appleReset.stage !== 0 || !(appleReset.due > Date.now() + 8 * 60 * 1000)) th
 await page.locator('[data-testid=vocab-search]').fill('');
 await page.locator('.vocab-head-actions button:has-text("返回背单词")').click();
 await page.waitForTimeout(400);
+
+// 7d) v1.8.0：错题本入口 + 中途退出后能接着背 + 快捷键说明
+if (!(await page.locator('[data-testid=vocab-wrong-start]').count())) throw new Error('首页没有「错题重练」入口（bird 答错过，应该出现）');
+await page.locator('[data-testid=vocab-wrong-start]').click();
+await page.waitForTimeout(700);
+const wrongHead = norm(await page.locator('.vstudy-head').innerText());
+console.log('wrong drill head:', wrongHead);
+if (!wrongHead.includes('错题重练')) throw new Error('错题重练会话标题不对：' + wrongHead);
+if (!(await page.locator('[data-testid=vocab-quiz-card]').count())) throw new Error('错题重练没有出题');
+await shot('63-vocab-wrong-drill.png');
+// 中途退出（确认框自动确定），应留下「接着背」提示
+await page.keyboard.press('Escape');
+await page.waitForTimeout(600);
+if (!(await page.locator('[data-testid=vocab-resume]').count())) throw new Error('中途退出后没有出现「接着背」续接条');
+const resumeText = norm(await page.locator('[data-testid=vocab-resume]').innerText());
+console.log('resume bar:', resumeText);
+if (!resumeText.includes('没背完')) throw new Error('续接条文案不对：' + resumeText);
+await shot('64-vocab-resume.png');
+await page.locator('[data-testid=vocab-resume-go]').click();
+await page.waitForTimeout(700);
+if (!(await page.locator('[data-testid=vocab-quiz-card]').count())) throw new Error('点「接着背」没有回到题目');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(600);
+await page.locator('.vocab-resume-actions button:has-text("重新开始")').click();
+await page.waitForTimeout(300);
+if (await page.locator('[data-testid=vocab-resume]').count()) throw new Error('点「重新开始」后续接条应消失');
+// 快捷键说明：按 ? 打开、Esc 关闭
+await page.keyboard.press('?');
+await page.waitForTimeout(400);
+if (!(await page.locator('[data-testid=vocab-help-sheet]').count())) throw new Error('按 ? 没打开快捷键说明');
+await shot('65-vocab-help.png');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+if (await page.locator('[data-testid=vocab-help-sheet]').count()) throw new Error('Esc 没关掉快捷键说明');
 
 // 8) 生词本词库：手动往 state.words 加词，刷新后应出现在「我的生词本」并可学习
 state = await readState();
@@ -337,11 +381,11 @@ const stateWrap = JSON.parse(await zip.file('state.json').async('string'));
 const wordsCsv = await zip.file('data/words.csv').async('string');
 const studyMd = await zip.file('report/学习报告.md').async('string');
 console.log('manifest:', JSON.stringify({ appVersion: manifest.appVersion, version: manifest.version, wordProgress: manifest.summary.wordProgress, wordMastered: manifest.summary.wordMastered }));
-if (manifest.appVersion !== '1.7.1' || manifest.version !== 5) throw new Error('备份版本号未升到 1.7.0 / v5');
+if (manifest.appVersion !== '1.8.0' || manifest.version !== 5) throw new Error('备份版本号未升到 1.8.0 / v5');
 if (manifest.summary.wordProgress < 12) throw new Error('备份 summary 未包含单词进度统计');
 if (!stateWrap.state.wordProgress || !stateWrap.state.wordProgress.pen || !stateWrap.state.wordProgress.bird) throw new Error('ZIP state.json 未包含 wordProgress');
 if (!wordsCsv.includes('记忆阶段') || !wordsCsv.includes('apple') || !wordsCsv.includes('bird')) throw new Error('words.csv 未包含单词记忆阶段或 learned 单词');
-if (!studyMd.includes('# 词句 · 学习报告') || !studyMd.includes('## 背单词进度')) throw new Error('学习报告缺少品牌或背单词章节');
+if (!studyMd.includes('# 拾语 · 学习报告') || !studyMd.includes('## 背单词进度')) throw new Error('学习报告缺少品牌或背单词章节');
 
 // 10) 运行期无报错（忽略离线 TTS/网络类失败日志）
 if (errors.length) throw new Error('运行期 JS 报错：' + errors.join(' | '));
