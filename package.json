@@ -1,6 +1,6 @@
 {
   "name": "shiyu-study",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "private": true,
   "description": "拾语 · 单词与英语语法句练工作台（Windows 桌面版）",
   "main": "electron/main.cjs",
