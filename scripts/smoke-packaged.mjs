@@ -1,5 +1,5 @@
 /**
- * 打包产物冒烟：直接启动 release/win-unpacked/词句.exe，验证能进首页并进入第 1 讲作答一步。
+ * 打包产物冒烟：直接启动 release/win-unpacked/拾语.exe，验证能进首页并进入第 1 讲作答一步。
  * 用法：node scripts/smoke-packaged.mjs
  */
 import { _electron as electron } from 'playwright-core';
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
-const exe = path.join(root, 'release', 'win-unpacked', '词句.exe');
+const exe = path.join(root, 'release', 'win-unpacked', '拾语.exe');
 const outDir = path.join(root, 'test-out');
 fs.mkdirSync(outDir, { recursive: true });
 
