@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { State, StudyRecord, Unit } from '../types';
-import { BUILTIN_UNITS, PACKS } from '../data/curriculum';
+import { BUILTIN_BOOKS, BUILTIN_UNITS, PACKS } from '../data/curriculum';
 import { listBooks } from './books';
 import { isDrillMode, modeName, modeBookStats, SESSION_MODES } from './modes';
 import { exportState, summaryOfState } from '../state/store';
@@ -38,7 +38,7 @@ function buildStudyReport(state: State, appVersion: string): string {
   lines.push('# 拾语 · 学习报告', '');
   lines.push(`- 导出时间：${iso(Date.now())}`);
   lines.push(`- 软件版本：v${appVersion}`);
-  lines.push(`- 书库书籍：${books.length} 本；导入 / 内置单元：${state.imported.length} 个；内置语法课程：${BUILTIN_UNITS.length} 讲（${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句）`);
+  lines.push(`- 书库书籍：${books.length} 本（含拾语自编 ${BUILTIN_BOOKS.length} 册）；导入单元：${state.imported.length} 个；拾语自编课程：${BUILTIN_UNITS.length} 课（${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句）`);
   lines.push(`- 已学句子：${s.progress} 句；学过的课：${s.lessons} 节；生词本：${s.words} 条；学习记录：${s.records || 0} 条`);
   lines.push(`- 背单词：学过 ${s.wordProgress || 0} 个词，已掌握 ${s.wordMastered || 0} 个词`);
   lines.push(`- 累计 XP：${state.stats.xp || 0}；连续打卡：${state.stats.streak || 0} 天`, '');
@@ -60,7 +60,7 @@ function buildStudyReport(state: State, appVersion: string): string {
   lines.push('## 上次学到', '');
   if (lp) {
     const book = lp.bookId ? books.find((b) => b.id === lp.bookId) : undefined;
-    lines.push(`- 位置：${book ? `《${book.title}》` : lp.pack || '语法课程'} · ${lp.unitTitle}`);
+    lines.push(`- 位置：${book ? `《${book.title}》` : lp.pack || '拾语课程'} · ${lp.unitTitle}`);
     lines.push(`- 句子：第 ${lp.sentenceIndex} / ${lp.sentenceTotal} 句（${modeName(lp.mode)}）`);
     lines.push(`- 时间：${iso(lp.at)}`);
   } else {
@@ -75,7 +75,7 @@ function buildStudyReport(state: State, appVersion: string): string {
     const done = b.units.filter((u) => state.lessons[u.id]?.done).length;
     lines.push(`- 《${b.title}》：${b.units.length} 课 / ${total} 句，已学 ${learned} 句（${pct}%），已通关 ${done} 课`);
   }
-  lines.push('', '## 内置语法课程一览', '');
+  lines.push('', '## 拾语自编课程一览', '');
   for (const pack of PACKS) {
     const list = pack.ids.map((id) => BUILTIN_UNITS.find((u) => u.id === id)).filter(Boolean) as Unit[];
     const total = list.reduce((n, u) => n + u.sentences.length, 0);
@@ -121,8 +121,8 @@ function buildBooksReport(state: State): string {
 }
 
 function buildGrammarReport(state: State): string {
-  const lines: string[] = ['# 拾语 · 内置语法课程进度', ''];
-  lines.push('内置 16 讲共 96 句，按讲列出每句的学习状态。完整句子、语块与语法点见 `data/grammar-lessons.json`。', '');
+  const lines: string[] = ['# 拾语 · 自编课程进度', ''];
+  lines.push(`拾语自编四册阶梯课程（A0 → B1）共 ${BUILTIN_BOOKS.length} 册 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句，按课列出每句的学习状态。完整句子、语块与语法点见 \`data/grammar-lessons.json\`。`, '');
   for (const pack of PACKS) {
     const list = pack.ids.map((id) => BUILTIN_UNITS.find((u) => u.id === id)).filter(Boolean) as Unit[];
     const total = list.reduce((n, u) => n + u.sentences.length, 0);
@@ -150,7 +150,7 @@ function buildGrammarReport(state: State): string {
 function buildRecordsCsv(state: State): string {
   const rows: any[][] = [['时间', '所属', '单元标题', '书内课序', '第几句', '本课总句数', '玩法', '评级', '是否完成', '英文原句', '中文']];
   for (const r of state.records || []) {
-    rows.push([iso(r.at), r.bookId ? r.pack : r.pack || '语法课程', r.unitTitle, r.lessonOrd || '', r.sentenceIndex, r.sentenceTotal, modeName(r.mode), r.rank || '', r.ok === false ? '否' : '是', r.en, r.zh || '']);
+    rows.push([iso(r.at), r.pack || '拾语课程', r.unitTitle, r.lessonOrd || '', r.sentenceIndex, r.sentenceTotal, modeName(r.mode), r.rank || '', r.ok === false ? '否' : '是', r.en, r.zh || '']);
   }
   return csv(rows);
 }
@@ -268,7 +268,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
     'data/records.csv',
     'report/学习报告.md',
     'report/书库进度.md',
-    'report/语法课程进度.md'
+    'report/拾语课程进度.md'
   ];
   const manifest = {
     app: 'juxi',
@@ -276,7 +276,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
     version: 5,
     appVersion,
     exportedAt,
-    summary: { ...summary, books: summary.books, importedUnits: state.imported.length, grammarLessons: BUILTIN_UNITS.length },
+    summary: { ...summary, books: summary.books, importedUnits: state.imported.length, grammarLessons: BUILTIN_UNITS.length, builtinBooks: BUILTIN_BOOKS.length },
     lastPos: state.lastPos || null,
     contents
   };
@@ -289,7 +289,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
   zip.file('data/records.csv', buildRecordsCsv(state));
   zip.file('report/学习报告.md', buildStudyReport(state, appVersion));
   zip.file('report/书库进度.md', buildBooksReport(state));
-  zip.file('report/语法课程进度.md', buildGrammarReport(state));
+  zip.file('report/拾语课程进度.md', buildGrammarReport(state));
 
   const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
   const buf = new ArrayBuffer(bytes.byteLength);
