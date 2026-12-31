@@ -38,7 +38,7 @@ const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.6.0');
+  const [version, setVersion] = useState('1.7.0');
   const [armed, setArmed] = useState(false);
   const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean; summary: ReturnType<typeof summaryOfState> } | null>(null);
   const [msg, setMsg] = useState('');
@@ -130,7 +130,7 @@ export default function SettingsPage({}: PageProps) {
   const acceptBackupText = (raw: string, name: string) => {
     const st = importState(raw);
     if (!st) {
-      flash('这个文件不是有效的句析备份');
+      flash('这个文件不是有效的词句备份');
       return;
     }
     setPending({ data: st, name, summary: summaryOfState(st) });
@@ -151,7 +151,7 @@ export default function SettingsPage({}: PageProps) {
         try {
           const raw = await readStateFromZip(r.base64);
           if (!raw) {
-            flash('这个压缩包里没有找到句析学习数据（state.json），不是有效的句析备份');
+            flash('这个压缩包里没有找到词句学习数据（state.json），不是有效的词句备份');
             return;
           }
           acceptBackupText(raw, r.name || '备份压缩包');
@@ -176,7 +176,7 @@ export default function SettingsPage({}: PageProps) {
       flash('正在读取备份文件…');
       const raw = await readStateFromFile(f);
       if (!raw) {
-        flash('这个文件里没有找到句析学习数据，不是有效的句析备份');
+        flash('这个文件里没有找到词句学习数据，不是有效的词句备份');
         return;
       }
       acceptBackupText(raw, f.name);
@@ -408,12 +408,25 @@ export default function SettingsPage({}: PageProps) {
         </section>
 
         <section className="card set-card">
+          <h2><Icon name="word" size={19} /> 背单词目标</h2>
+          <div className="set-row">
+            <span className="set-label">每日新词</span>
+            <Seg
+              value={s.wordDailyNew || 10}
+              options={[5, 10, 15, 20, 30].map((n) => ({ v: n, label: `${n} 词` }))}
+              onChange={(v) => patch({ wordDailyNew: v })}
+            />
+          </div>
+          <p className="set-note">到期复习优先安排，新词按这个上限补充；背单词页面里也能随时改。</p>
+        </section>
+
+        <section className="card set-card">
           <h2><Icon name="info" size={19} /> 数据与备份</h2>
           <div className="set-row wrap">
-            <button className="btn primary" onClick={doExport} title="把书库全部书籍与句子、内置 16 讲语法课程、学习进度、学习记录、生词本、统计与设置整份打包导出为一个 ZIP 压缩包">
+            <button className="btn primary" onClick={doExport} title="把书库全部书籍与句子、内置 16 讲语法课程、句子与闯关进度、背单词进度与生词本、学习记录、统计与设置整份打包导出为一个 ZIP 压缩包">
               <Icon name="down" size={17} /> 导出全部数据（ZIP 压缩包）
             </button>
-            <button className="btn soft" onClick={pickBackup} title="选择一个句析 ZIP 压缩包（或旧版 JSON 备份），可整份覆盖恢复，也可合并进当前数据">
+            <button className="btn soft" onClick={pickBackup} title="选择一个词句 ZIP 压缩包（或旧版 JSON 备份），可整份覆盖恢复，也可合并进当前数据">
               <Icon name="up" size={17} /> 导入数据（ZIP / 旧版 JSON）
             </button>
             <input
@@ -432,10 +445,10 @@ export default function SettingsPage({}: PageProps) {
             </button>
           </div>
           <p className="set-note">
-            导出内容（ZIP 全量压缩包）：<code>state.json</code>（完整学习状态，导入时用它还原）、<code>data/books.json</code>（书库每本书每一课全部句子）、
-            <code>data/grammar-lessons.json</code>（内置 16 讲语法课程 96 句与语块）、<code>data/words.csv</code>（生词本）、<code>data/records.csv</code>（学习记录）、
+            导出内容（ZIP 全量压缩包）：<code>state.json</code>（完整学习状态，含单词记忆进度、句子进度、闯关模式进度，导入时用它还原）、<code>data/books.json</code>（书库每本书每一课全部句子）、
+            <code>data/grammar-lessons.json</code>（内置 16 讲语法课程 96 句与语块）、<code>data/words.csv</code>（生词本与单词记忆阶段）、<code>data/records.csv</code>（学习记录）、
             <code>report/</code> 下的学习报告 / 书库进度 / 语法课程进度，以及外观与发音设置、统计、上次学到第几课第几句。
-            导出时弹出系统「另存为」自己选位置（默认文件名 <code>JuXi-Backup-v{version}-日期.zip</code>）。导入时也选这份 ZIP 即可，可选<b>整份覆盖</b>或<b>合并补入</b>；旧版 <code>.json</code> 备份也能导入。
+            导出时弹出系统「另存为」自己选位置（默认文件名 <code>CiJu-Backup-v{version}-日期.zip</code>）。导入时也选这份 ZIP 即可，可选<b>整份覆盖</b>或<b>合并补入</b>；旧版 <code>.json</code> 与旧版「句析」备份也能导入。
           </p>
 
           <div className="snap-box">
@@ -461,7 +474,7 @@ export default function SettingsPage({}: PageProps) {
           {pending && (
             <div className="confirm-bar">
               <span>
-                「{pending.name}」：{pending.summary.books} 本书 · {pending.summary.units} 个单元 · {pending.summary.sentences} 句 · {pending.summary.progress} 条进度 · {pending.summary.records || 0} 条学习记录 · {pending.summary.words} 个生词。要覆盖当前数据，还是合并进来？
+                「{pending.name}」：{pending.summary.books} 本书 · {pending.summary.units} 个单元 · {pending.summary.sentences} 句 · {pending.summary.progress} 条句子进度 · {pending.summary.wordProgress || 0} 个单词进度 · {pending.summary.records || 0} 条学习记录 · {pending.summary.words} 个生词。要覆盖当前数据，还是合并进来？
               </span>
               <button className="btn primary sm" onClick={() => applyImport('replace')} title="用备份整份覆盖当前全部学习数据">整份覆盖</button>
               {!pending.slim && (
@@ -470,13 +483,13 @@ export default function SettingsPage({}: PageProps) {
               <button className="btn ghost sm" onClick={() => setPending(null)}>取消</button>
             </div>
           )}
-          <p className="set-note">完整状态（书库、进度、学习记录、设置等）保存在本机应用数据目录的 <code>juxi-state.json</code>（不再受浏览器存储 5MB 配额限制，大书也不会丢）。换电脑前导出 ZIP 压缩包，在新电脑上导入即可；每天还会自动留一份本机快照。</p>
+          <p className="set-note">完整状态（书库、句子与单词进度、学习记录、设置等）保存在本机应用数据目录的 <code>juxi-state.json</code>（不再受浏览器存储 5MB 配额限制，大书也不会丢）。从旧版「句析」升级时会自动把旧数据搬过来。换电脑前导出 ZIP 压缩包，在新电脑上导入即可；每天还会自动留一份本机快照。</p>
         </section>
 
         <section className="card set-card about-card">
-          <h2><Icon name="spark" size={19} /> 关于句析</h2>
-          <p><b>句析 v{version}</b> · 英语语法句练工作台（Windows 桌面版）</p>
-          <p className="set-note">方法：一句一句地学——先看和听，再猜成分、拼语块、补空缺、写整句、听写，最后按记忆曲线复习。内置 16 讲核心语法共 96 句，全部带语块拆解与语法点。</p>
+          <h2><Icon name="spark" size={19} /> 关于词句</h2>
+          <p><b>词句 v{version}</b> · 单词与英语语法句练工作台（Windows 桌面版）</p>
+          <p className="set-note">方法：单词用卡片 + 间隔重复（看词自评、四选一、听音选词、看义拼写）；句子一句一句地学——先看和听，再猜成分、拼语块、补空缺、写整句、听写，最后按记忆曲线复习。内置 16 讲核心语法共 96 句与 3 个核心词库，全部离线可用。</p>
           <p className="set-note">文档：软件目录下的 docs 文件夹。入口是《00_总操作文档.md》，它管着全部子文档。</p>
         </section>
       </div>
