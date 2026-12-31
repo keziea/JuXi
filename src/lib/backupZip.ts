@@ -35,7 +35,7 @@ function buildStudyReport(state: State, appVersion: string): string {
   const lp = state.lastPos;
   const books = listBooks(state);
   const lines: string[] = [];
-  lines.push('# 词句 · 学习报告', '');
+  lines.push('# 拾语 · 学习报告', '');
   lines.push(`- 导出时间：${iso(Date.now())}`);
   lines.push(`- 软件版本：v${appVersion}`);
   lines.push(`- 书库书籍：${books.length} 本；导入 / 内置单元：${state.imported.length} 个；内置语法课程：${BUILTIN_UNITS.length} 讲（${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句）`);
@@ -95,7 +95,7 @@ function buildStudyReport(state: State, appVersion: string): string {
 
 function buildBooksReport(state: State): string {
   const books = listBooks(state);
-  const lines: string[] = ['# 词句 · 书库进度', ''];
+  const lines: string[] = ['# 拾语 · 书库进度', ''];
   lines.push('每本书按课列出：已学句数、评级、通关状态、最近学习时间与上次学到的句子。全部单元与句子正文见 `data/books.json` 与 `state.json`。', '');
   if (!books.length) lines.push('书库暂无书籍。');
   for (const b of books) {
@@ -121,7 +121,7 @@ function buildBooksReport(state: State): string {
 }
 
 function buildGrammarReport(state: State): string {
-  const lines: string[] = ['# 词句 · 内置语法课程进度', ''];
+  const lines: string[] = ['# 拾语 · 内置语法课程进度', ''];
   lines.push('内置 16 讲共 96 句，按讲列出每句的学习状态。完整句子、语块与语法点见 `data/grammar-lessons.json`。', '');
   for (const pack of PACKS) {
     const list = pack.ids.map((id) => BUILTIN_UNITS.find((u) => u.id === id)).filter(Boolean) as Unit[];
@@ -299,7 +299,7 @@ export async function buildBackupZip(state: State, appVersion: string): Promise<
     base64: bytesToBase64(bytes),
     blob,
     bytes: bytes.length,
-    defaultName: `CiJu-Backup-v${appVersion}-${dateTag}.zip`,
+    defaultName: `Shiyu-Backup-v${appVersion}-${dateTag}.zip`,
     summary
   };
 }
