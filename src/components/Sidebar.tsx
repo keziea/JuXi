@@ -11,7 +11,7 @@ const NAV: { page: Route['page']; label: string; icon: IconName; group: string }
   { page: 'dashboard', label: '今日学习', icon: 'home', group: '学习' },
   { page: 'vocab', label: '背单词', icon: 'word', group: '学习' },
   { page: 'records', label: '学习记录', icon: 'check', group: '学习' },
-  { page: 'courses', label: '拾语课程', icon: 'book', group: '学习' },
+  { page: 'courses', label: '课程', icon: 'book', group: '学习' },
   { page: 'books', label: '书库', icon: 'shelf', group: '学习' },
   { page: 'review', label: '间隔复习', icon: 'review', group: '学习' },
   { page: 'library', label: '语法库', icon: 'library', group: '查阅' },
@@ -27,7 +27,7 @@ const GROUPS = ['学习', '查阅', '工具'];
 
 export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) => void }) {
   const { state } = useStore();
-  const [version, setVersion] = useState('1.9.0');
+  const [version, setVersion] = useState('2.0.0');
   useEffect(() => {
     window.juxi?.version().then(setVersion).catch(() => {});
   }, []);
@@ -35,23 +35,26 @@ export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) 
   const units = [...BUILTIN_UNITS, ...state.imported];
   const due = countDue(units, state.progress);
   const wordDue = totalDueCount(state);
+  // 选中态归属：课程相关（lesson / 课程单元的 unit、learn、read）归「课程」，书库导入的书归「书库」，复习归「间隔复习」
+  const importedHit = state.imported.some((u) => u.id === route.unitId || u.bookId === route.unitId);
   const activePage =
-    route.page === 'book' ? 'books'
-      : route.page === 'unit' || route.page === 'learn'
-        ? route.mode === 'review'
-          ? 'review'
-          : (route.unitId || '').startsWith('bk-')
-            ? 'books'
-            : 'courses'
-        : route.page;
+    route.page === 'book' || route.page === 'read' ? 'books'
+      : route.page === 'lesson' ? 'courses'
+        : route.page === 'unit' || route.page === 'learn'
+          ? route.mode === 'review'
+            ? 'review'
+            : importedHit
+              ? 'books'
+              : 'courses'
+          : route.page;
 
   return (
     <aside className="sidebar">
       <div className="side-logo">
         <LogoMark size={40} />
         <div>
-          <div className="side-name">拾语</div>
-          <div className="side-tag">背单词 · 拆句子 · 练语法</div>
+          <div className="side-name">鹿鸣</div>
+          <div className="side-tag">背单词 · 练句子 · 学语法</div>
         </div>
       </div>
 
@@ -76,7 +79,7 @@ export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) 
       </nav>
 
       <div className="side-foot">
-        <div className="side-quote">每天 10 分钟，<br />一句一句练会语法。</div>
+        <div className="side-quote">每天 10 分钟，<br />一句一句学会说英语。</div>
         <div className="side-ver">v{version} · 本地离线可用</div>
       </div>
     </aside>
