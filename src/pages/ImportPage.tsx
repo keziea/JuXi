@@ -298,7 +298,7 @@ export default function ImportPage({ nav }: PageProps) {
                   <div className="ocr-title">
                     <b>{ocrFile.name}</b>
                     <span>
-                      扫描版 PDF · 共 {ocrPages} 页 · 本机离线识别（英文正文 + 中文译文分开认，不用联网）
+                      扫描版 PDF · 共 {ocrPages} 页 · 本机离线多核并行识别（英文正文 + 中文译文分开认，不用联网）
                     </span>
                   </div>
                 </div>
@@ -316,7 +316,7 @@ export default function ImportPage({ nav }: PageProps) {
                       </span>
                     </div>
                     <div className="ocr-foot">
-                      <span className="set-note">整本约 15–30 分钟；识别过的页会自动缓存，下次导入同一本书几秒出结果。只想练前几课可以取消后把范围改小。</span>
+                      <span className="set-note">按 CPU 核数多路并行（最多 6 路）：16 线程机器实测 16 页约 15 秒、整本约 4–6 分钟（旧版约 15 分钟）；识别过的页会走缓存跳过重复渲染，第二次导入同一本书几秒出结果。只想练前几课可以取消后把范围改小，已识别的页不会重跑。</span>
                       <button className="btn ghost sm danger" onClick={() => { ocrCancel.current = true; }}>
                         <Icon name="trash" size={14} /> 取消识别
                       </button>
