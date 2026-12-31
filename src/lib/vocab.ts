@@ -3,6 +3,8 @@ import { VOCAB_DECKS, VOCAB_WORDS, VocabWord } from '../data/vocab';
 import { State, WordProg } from '../types';
 
 export const SAVED_DECK = 'saved';
+/** 错题本：不是一本真词库，而是从所有词里筛出「答错过、还没背熟」的词，随时单独重练 */
+export const WRONG_DECK = 'wrong';
 
 export interface StudyWord {
   /** 小写主键，词库与生词本共用一份记忆进度 */
@@ -138,11 +140,39 @@ export function deckList(state: State): { id: string; name: string; desc: string
 
 export function deckWords(state: State, deckId: string): StudyWord[] {
   if (deckId === SAVED_DECK) return savedWordsOf(state);
+  if (deckId === WRONG_DECK) return wrongWordsOf(state);
   const d = VOCAB_DECKS.find((x) => x.id === deckId);
   return d ? builtinWordsOf(d.level) : [];
 }
 
+/** 全书所有可背的词（内置三级 + 生词本），错题本与词表筛选共用这一份索引 */
+export function allStudyWords(state: State): StudyWord[] {
+  const out: StudyWord[] = [];
+  for (const lv of [1, 2, 3]) out.push(...builtinWordsOf(lv));
+  const seen = new Set(out.map((w) => w.word));
+  for (const w of savedWordsOf(state)) if (!seen.has(w.word)) out.push(w);
+  return out;
+}
+
+/** 错题本词表：答错过的、且还没背到掌握的，错得多的排前面 */
+export function wrongWordsOf(state: State): StudyWord[] {
+  return allStudyWords(state)
+    .filter((w) => {
+      const p = state.wordProgress?.[w.word];
+      return !!p && (p.wrong || 0) > 0 && (p.stage || 0) < MASTER_STAGE;
+    })
+    .sort((a, b) => {
+      const pa = state.wordProgress?.[a.word];
+      const pb = state.wordProgress?.[b.word];
+      const wa = pa?.wrong || 0;
+      const wb = pb?.wrong || 0;
+      if (wb !== wa) return wb - wa;
+      return (pa?.stage || 0) - (pb?.stage || 0);
+    });
+}
+
 export function deckName(state: State, deckId: string): string {
+  if (deckId === WRONG_DECK) return '错题本';
   return deckList(state).find((d) => d.id === deckId)?.name || '核心词库';
 }
 
