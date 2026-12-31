@@ -1,4 +1,4 @@
-// v1.7.0 端到端：品牌改名「拾语」→ 背单词首页 → 词表 → 新词自评 → 今日完成 → 复习错题 → 拼写/看义选词 → 刷新持久化 → ZIP 备份含单词进度 → 生词本词库
+// v2.0.0 端到端：品牌「鹿鸣」→ 背单词首页 → 词表 → 新词自评 → 今日完成 → 复习错题 → 拼写/看义选词 → 刷新持久化 → ZIP 备份含单词进度 → 生词本词库
 import { _electron as electron } from 'playwright-core';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -47,8 +47,8 @@ const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
 const tbName = norm(await page.locator('.tb-name').innerText());
 const sideName = norm(await page.locator('.side-name').innerText());
 console.log('brand:', tbName, '/', sideName, '/ title:', await page.title());
-if (tbName !== '拾语' || sideName !== '拾语') throw new Error('品牌 UI 未改成「拾语」');
-if (!(await page.title()).startsWith('拾语')) throw new Error('窗口标题未改成「拾语」');
+if (tbName !== '鹿鸣' || sideName !== '鹿鸣') throw new Error('品牌 UI 未改成「鹿鸣」');
+if (!(await page.title()).startsWith('鹿鸣')) throw new Error('窗口标题未改成「鹿鸣」');
 
 // 2) 背单词首页
 await page.locator('.sidebar .nav-item:has-text("背单词")').first().click();
@@ -385,11 +385,11 @@ const stateWrap = JSON.parse(await zip.file('state.json').async('string'));
 const wordsCsv = await zip.file('data/words.csv').async('string');
 const studyMd = await zip.file('report/学习报告.md').async('string');
 console.log('manifest:', JSON.stringify({ appVersion: manifest.appVersion, version: manifest.version, wordProgress: manifest.summary.wordProgress, wordMastered: manifest.summary.wordMastered }));
-if (manifest.appVersion !== PKG_VERSION || manifest.version !== 5) throw new Error('备份版本号未升到 ' + PKG_VERSION + ' / v5');
+if (manifest.appVersion !== PKG_VERSION || manifest.version !== 6) throw new Error('备份版本号未升到 ' + PKG_VERSION + ' / v6');
 if (manifest.summary.wordProgress < 12) throw new Error('备份 summary 未包含单词进度统计');
 if (!stateWrap.state.wordProgress || !stateWrap.state.wordProgress.pen || !stateWrap.state.wordProgress.bird) throw new Error('ZIP state.json 未包含 wordProgress');
 if (!wordsCsv.includes('记忆阶段') || !wordsCsv.includes('apple') || !wordsCsv.includes('bird')) throw new Error('words.csv 未包含单词记忆阶段或 learned 单词');
-if (!studyMd.includes('# 拾语 · 学习报告') || !studyMd.includes('## 背单词进度')) throw new Error('学习报告缺少品牌或背单词章节');
+if (!studyMd.includes('# 鹿鸣 · 学习报告') || !studyMd.includes('## 背单词进度')) throw new Error('学习报告缺少品牌或背单词章节');
 
 // 10) 运行期无报错（忽略离线 TTS/网络类失败日志）
 if (errors.length) throw new Error('运行期 JS 报错：' + errors.join(' | '));
