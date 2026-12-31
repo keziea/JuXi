@@ -1520,6 +1520,22 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius
 .vlisten-btn { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; border: none; cursor: pointer; background: var(--brand); color: #fff; box-shadow: 0 12px 28px color-mix(in srgb, var(--brand) 35%, transparent); transition: transform 0.15s; }
 .vlisten-btn:hover { transform: scale(1.04); }
 .vcard-listen p { margin: 0; font-size: 13px; color: var(--ink-2); }
+.vlisten-side { display: flex; gap: 8px; }
+
+/* v1.7.1 细节：生词本无释义提示、错词回炉标签、拼写逐字比对 */
+.vtag.retry { background: color-mix(in srgb, var(--danger) 14%, transparent); border-color: transparent; color: var(--danger); }
+.vcard-nozh { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--gold-soft); border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent); }
+.vcard-nozh p { margin: 0; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+.vspell-diff { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid color-mix(in srgb, var(--danger) 22%, transparent); }
+.vspell-diff-row { display: flex; align-items: baseline; gap: 10px; }
+.vspell-diff-label { flex: none; font-size: 12px; color: var(--ink-3); min-width: 56px; }
+.vspell-diff-typed { font-family: var(--mono); font-size: 16px; color: var(--ink-2); text-decoration: line-through; }
+.vspell-diff-word { font-family: var(--mono); font-size: 19px; letter-spacing: 1px; }
+.vspell-diff-word i { font-style: normal; }
+.vspell-diff-word i.ok { color: var(--ok); }
+.vspell-diff-word i.bad { color: var(--danger); text-decoration: underline; text-underline-offset: 3px; }
+.vspell-diff-tip { margin: 0; font-size: 12px; color: var(--ink-3); }
+.vdone-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); max-width: 460px; }
 
 .voptions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .voption { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 11px 14px; border-radius: 13px; border: 1.4px solid var(--line); background: var(--card); color: var(--ink); text-align: left; font-size: 14.5px; line-height: 1.5; font-family: inherit; cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.15s; }
