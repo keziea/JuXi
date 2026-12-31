@@ -78,7 +78,7 @@ export default function Dashboard({ nav }: PageProps) {
               ? resumeText
               : lpText || (touched
               ? `上次学到《${touchedUnit?.title}》。接着往下练，句子会越拆越顺。`
-              : '从第一册第 1 课开始，一句一句把完整句子学会、拆开、拼回、写出来。每天 10 分钟就够。')}
+              : '从课程页第一阶第 1 课开始：先过本课单词，再一句一句把完整句子学会、拆开、拼回、写出来。每天 10 分钟就够。')}
           </p>
           {lpText && (due > 0 || resume) && <p className="hero-sub hero-sub-2">{lpText}</p>}
           <div className="hero-actions">
@@ -177,7 +177,7 @@ export default function Dashboard({ nav }: PageProps) {
         </div>
 
         <div className="card method-card">
-          <h3>拾语四步法</h3>
+          <h3>鹿鸣四步法</h3>
           <div className="method-grid">
             <div className="method"><i>1</i><b>看</b><span>听读整句，认识语块</span></div>
             <div className="method"><i>2</i><b>猜</b><span>判断语块是什么成分</span></div>
@@ -189,8 +189,8 @@ export default function Dashboard({ nav }: PageProps) {
 
       <section className="map-section">
         <PageHead
-          title="拾语课程 · 四册阶梯"
-          sub={`拾语自编 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句 · A0 开口句 → A1 日常句 → A2 交流句 → B1 表达句 · 每课 6 句，一句一句教完整句子`}
+          title="鹿鸣课程 · 六阶阶梯"
+          sub={`鹿鸣自编 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句 · A0 开口句 → A1 日常句 → A2 交流句 → B1 表达句 → B2 复合句 → C1 长难句 · 每课两段：先过本课单词（可跳过），再练本课句子的语法训练（可跳过）`}
           action={<button className="btn ghost" onClick={() => nav({ page: 'courses' })}>查看全部课程 <Icon name="right" size={16} /></button>}
         />
         {PACKS.map((pack) => (
@@ -198,8 +198,8 @@ export default function Dashboard({ nav }: PageProps) {
             <div className="pack-title">
               <span>{pack.name}</span>
               <em>{pack.desc}</em>
-              <button className="btn soft sm" onClick={() => nav({ page: 'book', unitId: pack.bookId })}>
-                打开这一册 · 开始闯关 <Icon name="right" size={14} />
+              <button className="btn soft sm" onClick={() => nav({ page: 'lesson', unitId: pack.ids[0] })}>
+                进入这一阶第一课 <Icon name="right" size={14} />
               </button>
             </div>
             <div className="unit-grid">
@@ -210,7 +210,7 @@ export default function Dashboard({ nav }: PageProps) {
                 const lp = state.lessons[u.id];
                 const pct = Math.round((learned / u.sentences.length) * 100);
                 return (
-                  <button className={`unit-card card ${lp?.done ? 'done' : ''}`} key={u.id} onClick={() => nav({ page: 'unit', unitId: u.id })}>
+                  <button className={`unit-card card ${lp?.done ? 'done' : ''}`} key={u.id} onClick={() => nav({ page: 'lesson', unitId: u.id })}>
                     <div className="uc-top">
                       <span className="uc-num">{String(i + 1).padStart(2, '0')}</span>
                       <span className="uc-level">{u.level}</span>
