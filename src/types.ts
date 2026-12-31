@@ -64,6 +64,10 @@ export interface Settings {
   voice?: string;
   /** 发音设置版本号，用于把老版本默认值迁移到离线发音包（见 store.normalizeState） */
   audioVer?: number;
+  /** 背单词（v1.7.0）：每日新词上限，默认 10 */
+  wordDailyNew?: number;
+  /** 背单词（v1.7.0）：每日到期复习上限，默认 40 */
+  wordDailyReview?: number;
 }
 
 export interface SenProg {
@@ -89,6 +93,11 @@ export interface DayStat {
   correct: number;
   total: number;
   ms: number;
+  /** 背单词（v1.7.0）：当天新学词数、复习词数、正确数、作答总数 */
+  newWords?: number;
+  wordReviews?: number;
+  wordCorrect?: number;
+  wordTotal?: number;
 }
 
 export interface WordNote {
@@ -96,6 +105,22 @@ export interface WordNote {
   phonetic: string;
   def: string;
   at: number;
+}
+
+/** 单个单词的背词记忆进度（v1.7.0）：stage 0–8 对应间隔 10 分钟 → 60 天 */
+export interface WordProg {
+  /** 记忆阶段 0..8，5 起算「已掌握」 */
+  stage: number;
+  /** 下次到期时间戳（毫秒） */
+  due: number;
+  /** 累计作答次数 */
+  reps: number;
+  /** 遗忘次数（点「不认识」或测错） */
+  lapses: number;
+  correct: number;
+  wrong: number;
+  lastAt: number;
+  firstAt: number;
 }
 
 /** 单句学习记录：学完一句（或复习一句）就记一条，能回看“学到哪本书哪一课哪一句” */
@@ -172,6 +197,8 @@ export interface State {
   records?: StudyRecord[];
   /** 按练习模式分开记录的进度：mode -> unitId -> 进度（v1.6.0） */
   modeProgress?: Record<string, Record<string, ModeUnitProg>>;
+  /** 单词记忆进度：小写单词 -> 进度（v1.7.0） */
+  wordProgress?: Record<string, WordProg>;
 }
 
 export type SessionMode =
@@ -196,7 +223,7 @@ export interface LastSession {
 }
 
 export interface Route {
-  page: 'dashboard' | 'records' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
+  page: 'dashboard' | 'vocab' | 'records' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
   unitId?: string;
   /** book 详情页用：书 id 也放在 unitId 里 */
   mode?: SessionMode;
