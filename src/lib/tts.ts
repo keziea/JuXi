@@ -138,12 +138,13 @@ const prettyVoiceName = (n: string) => n.replace(/^Microsoft\s+/i, '').replace(/
 /** 全部可选发音人：智能链路 + 内置离线包 + 在线真人（有道）/ 在线整句（百度）+ 本机系统语音逐个列出 */
 export function listVoiceProfiles(): VoiceProfile[] {
   const list: VoiceProfile[] = [
-    { id: 'auto', name: '智能推荐', kind: 'auto', accent: 'US', tag: '默认', desc: '先放内置离线包，没有的句子自动找在线真人并缓存，断网时交给系统语音兜底' },
+    { id: 'auto', name: '智能推荐', kind: 'auto', accent: 'US', tag: '默认', desc: '先放内置离线包，没有的句子自动找在线音源（单词走有道真人、整句走百度）并缓存，断网时交给系统语音兜底' },
     { id: 'pack-us', name: '离线标准美音', kind: 'pack', accent: 'US', tag: '离线', desc: '安装包自带音频，整句与单词即点即响，完全断网也能用' },
     { id: 'pack-uk', name: '离线标准英音', kind: 'pack', accent: 'UK', tag: '离线', desc: '安装包自带英音单词与短语音频，断网可用' },
-    { id: 'youdao-us', name: '有道真人 · 美音', kind: 'youdao', accent: 'US', tag: '在线真人', desc: '真人词典语料，单词、短语最自然；整句也可读，听到的会自动缓存' },
-    { id: 'youdao-uk', name: '有道真人 · 英音', kind: 'youdao', accent: 'UK', tag: '在线真人', desc: '真人英音语料，单词、短语最自然' },
-    { id: 'baidu-us', name: '百度整句 · 美音', kind: 'baidu', accent: 'US', tag: '在线合成', desc: '整句朗读清晰、支持任意长句，适合整句听写与跟读' }
+    { id: 'youdao-us', name: '有道真人 · 美音', kind: 'youdao', accent: 'US', tag: '在线真人', desc: '真人词典语料，单词与短句最自然；更长的整句自动改走百度美音合成，听到的都会缓存' },
+    { id: 'youdao-uk', name: '有道真人 · 英音', kind: 'youdao', accent: 'UK', tag: '在线真人', desc: '真人英音语料，单词与短句最自然；更长的整句自动改走百度英音合成' },
+    { id: 'baidu-us', name: '百度整句 · 美音', kind: 'baidu', accent: 'US', tag: '在线合成', desc: '美音整句合成，任意长句都能读，适合整句听写与跟读' },
+    { id: 'baidu-uk', name: '百度整句 · 英音', kind: 'baidu', accent: 'UK', tag: '在线合成', desc: '英音整句合成，任意长句都能读；在线英音长句由它兜底' }
   ];
   for (const v of englishVoices().sort((a, b) => sysVoiceScore(b as any) - sysVoiceScore(a as any))) {
     list.push({
