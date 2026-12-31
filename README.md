@@ -9,16 +9,16 @@
 **呦呦鹿鸣，食野之苹。一句一句，把英语学会。**
 
 <p>
-  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Setup-2.1.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.1.0.exe" />
+  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Setup-2.2.0.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.2.0.exe" />
   </a>
   &nbsp;
-  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Source-2.1.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.1.0.zip" />
+  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Source-2.2.0.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.2.0.zip" />
   </a>
 </p>
 
-<p><sub><strong>v2.1.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.1.0.exe</code> / <code>Luming-Source-2.1.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v2.2.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.2.0.exe</code> / <code>Luming-Source-2.2.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -26,9 +26,9 @@
 
 ## ✨ 这是什么
 
-**鹿鸣**（原「拾语」，v2.1.0 起改名）是一款把 **背单词、练句子、学语法** 放在一起的 Windows 桌面软件，全部学习数据只存在你自己的电脑里。
+**鹿鸣**（原「拾语」，v2.2.0 起改名）是一款把 **背单词、练句子、学语法** 放在一起的 Windows 桌面软件，全部学习数据只存在你自己的电脑里。
 
-- **鹿鸣六阶课程（自编 · 54 课 657 句）**：从「Hello! 你好！」开始，一句一句教完整句子，A0 → A1 → A2 → B1 → B2 → C1 六阶往上走到长难句与小对话。**每课只留两步，按钮能少就少**：① 本课单词——点「学这几个词」进去默写 / 听写（看中文写英文、听发音写英文；敲错必给正确拼写并要求重敲，过几个词再考一次）；全都会就点「全会，跳过」。② 句子训练——点「开始练句子」才展开练法（听写 / 默写 / 看英文写中文 / 看中文写英文 + 听音写英文 / 综合闯关 / 混合挑战），选一种点确定就按它接着上次的进度闯；本课都会可直接跳下一课。课程按课记录进度，**想从第几课开始都行**，每种模式各记各的百分比。
+- **鹿鸣八阶课程（自编 · 78 课 1004 句）**：从「Hello! 你好！」开始，一句一句教完整句子，〇阶开口 A0- → 一阶启蒙 A0 → 二阶日常 A1 → 三阶交流 A2 → 四阶表达 B1 → 五阶进阶 B2 → 六阶高阶 C1 → 七阶实战 B1+，从「你好」一路走到打电话、点餐、问路、看病、投诉这些真场合。**每课只留两步，按钮能少就少**：① 本课单词——点「学这几个词」进去默写 / 听写（看中文写英文、听发音写英文；敲错必给正确拼写并要求重敲，过几个词再考一次）；全都会就点「全会，跳过」。② 句子训练——点「开始练句子」才展开练法（听写 / 默写 / 看英文写中文 / 看中文写英文 + 听音写英文 / 综合闯关 / 混合挑战），选一种点确定就按它接着上次的进度闯；本课都会可直接跳下一课。课程按课记录进度，**想从第几课开始都行**，每种模式各记各的百分比。
 - **答错就「照着抄一遍」，隔 3 题重考**：默写 / 看中文写英文 / 听音写英文答错不再原地重试到对——立刻给出正确句子让你照着抄，抄错给红绿对照，**抄到全对为止**；抄对后这一句隔 3 题会再考你一次，重考答对才算真学会，再错就再抄再考。
 - **科学书库（纯导入）**：书库只放你自己导入的书——EPUB / TXT / DOCX / PDF（文字版 + 扫描版离线 OCR）/ HTML / MD / FB2 / ODT / RTF。**翻开阅读**：按原书章节一页页翻，**点任意单词**看音标、中文释义并跟读，**点句子喇叭**听整句读并展开中文。也可以「开始闯关」按类型闯，每种类型记独立进度。
 - **背单词**：内置 3 个词库共 167 个核心词（入门必会 · A1 / 日常交流 · A2 / 读写提升 · B1）+ 我的生词本；间隔重复排今天该复习的词，支持新词自评、四种选择、看义拼写、自由复习、错词回炉、错题本、接着背、学习报告。
@@ -41,25 +41,25 @@
 
 ---
 
-## 🆕 v2.1.0：改名「鹿鸣 / Luming」· 亚克力玻璃界面 · 六阶 54 课 · 科学书库翻开阅读
+## 🆕 v2.2.0：改名「鹿鸣 / Luming」· 亚克力玻璃界面 · 八阶 78 课 · 科学书库翻开阅读
 
-- 🏷 **改名与换标**：拾语 → **鹿鸣 / Luming**（「英语学习台 · 背单词 · 练句子 · 学语法」）。新图标是鹿头 + 声波玻璃块（靛蓝 → 青绿），重出 16–1024 九档 PNG；安装目录 `%LOCALAPPDATA%\Programs\Luming`、主程序 `鹿鸣.exe`、快捷方式「鹿鸣」、安装包 `Luming-Setup-2.1.0.exe`、源码包 `Luming-Source-2.1.0.zip`、备份包 `Luming-Backup-v2.1.0-日期.zip`。**修掉 Windows 图标显示成 4 个方格的问题**：打包后的 `鹿鸣.exe` 与安装包内嵌的都是新鹿头图标。
+- 🏷 **改名与换标**：拾语 → **鹿鸣 / Luming**（「英语学习台 · 背单词 · 练句子 · 学语法」）。新图标是鹿头 + 声波玻璃块（靛蓝 → 青绿），重出 16–1024 九档 PNG；安装目录 `%LOCALAPPDATA%\Programs\Luming`、主程序 `鹿鸣.exe`、快捷方式「鹿鸣」、安装包 `Luming-Setup-2.2.0.exe`、源码包 `Luming-Source-2.2.0.zip`、备份包 `Luming-Backup-v2.2.0-日期.zip`。**修掉 Windows 图标显示成 4 个方格的问题**：打包后的 `鹿鸣.exe` 与安装包内嵌的都是新鹿头图标。
 - 🔗 **仓库改名**：GitHub → `keziea/Luming`，Gitee → `azs_A/luming`；两份 README 与下载链接全部换成新仓库名和新文件名。
 - 🧳 **老数据自动搬家**：首次启动把 `%APPDATA%\shiyu-study`（v1.8–1.9）及更早 `ciju-study` / `juxi-grammar` / `句析` 里的状态、发音缓存、OCR 缓存搬到 `%APPDATA%\luming-study`；旧版 ZIP 备份照样能导入。
 - 🪟 **霜璃（亚克力玻璃）主题**：默认主题换成浅色磨砂玻璃，侧栏/卡片半透明、细高光描边、柔和投影，背景靛蓝—青—淡紫渐变；主题共 4 个（霜璃 / 薄荷 / 墨黑 / 羊皮纸），旧默认「薄荷」自动切霜璃，手选的墨黑 / 羊皮纸保留。
 - ⌨️ **键盘敲击反馈**：设置 → 界面 →「键盘敲击反馈」（默认开），敲键有很轻的按键音 + 输入框下压回弹。
-- 📚 **课程独立成页 · 鹿鸣六阶 54 课 657 句**：侧栏新增「课程」；顶部「当前学到」卡（第几阶第几课、模式 %、本课已学、六阶总进度、继续按钮）+ 六张阶段卡 + 每阶课行（已学完 / 学到 n/16 句 / 单词跳过 / 语法跳过 / 最近练「默写」x%）。第五阶 · 复合 B2（虚拟 / 让步 / 强调倒装 / 非谓语 / 名词性从句 / 地道衔接）与第六阶 · 学术 C1（正式衔接 / 从句嵌套 / 论证 / 让步反驳 / 数据趋势 / 摘要总结）；每课 8~15 句，同一句型配 3~4 个变体连着练。
+- 📚 **课程独立成页 · 鹿鸣八阶 78 课 1004 句**：侧栏新增「课程」；顶部「当前学到」卡（第几阶第几课、模式 %、本课已学、八阶总进度、继续按钮）+ 八张阶段卡（〇阶开口 → 七阶实战，顶部一排阶跳转胶囊直达） + 每阶课行（已学完 / 学到 n/16 句 / 单词跳过 / 语法跳过 / 最近练「默写」x%）。第五阶 · 复合 B2（虚拟 / 让步 / 强调倒装 / 非谓语 / 名词性从句 / 地道衔接）与第八阶 · 学术 C1（正式衔接 / 从句嵌套 / 论证 / 让步反驳 / 数据趋势 / 摘要总结）；每课 8~15 句，同一句型配 3~4 个变体连着练。
 - 🪜 **本课页只留两步**：①「本课单词」——`学这几个词` 进去默写 / 听写（看中文写英文、听发音写英文；敲错给正确拼写并要求重敲，过几词再考一次），`全会，跳过` 直接往下；②「句子训练」——点 `开始练句子` 才展开四种练法，选一种点确定就按它接着进度闯，`本课都会 · 下一课` 随时可跳；句子预览与讲解要点都收进折叠条。
 - ✍️ **答错重抄 + 隔 3 题重考**：默写 / 看中文写英文 / 听音写英文答错（或看答案）→ 进入「照着抄一遍」，抄错红绿逐词对照、抄到全对才放行；抄对后同一句隔 3 题以重考身份回来，答对才记入该模式通关进度，再错再抄再考；没考完的记在待重考清单里，下次接着练先考。
 - 📖 **书库 = 纯导入「科学书库」+ 翻开阅读**：不再内置自编书；页头与空库有可导格式（TXT / MD / EPUB / DOCX / PDF 文字版与扫描版 OCR / HTML / FB2 / ODT / RTF）与四步流程指引；每本书卡有「翻开阅读」与「开始闯关」。翻阅页：上一章 / 下一章、朗读本课、显示全部中文、逐句点喇叭读整句并展开中文、点任意单词弹层看音标 / 中文释义（本地词库 → 上下文提示 → 在线中文词典）/ 英文释义并发音。
-- 🧪 **测试**：`check:data`（6 阶 44 单元 657 句 0 错）、`smoke.mjs`、新增 `e2e:courses`（36 项断言：课程页 / 本课页 / 跳过 / 重抄 / 隔 3 题重考 / 待重考清单 / 翻开阅读点词点句 / 霜璃主题 / 键盘反馈）、`e2e.mjs`（综合闯关 24 步到结算）、`_e2e-modes.mjs`、`_e2e-data.mjs`（luming-full-backup v6 全量 ZIP 导出→重置→覆盖→刷新→合并）、`_e2e-vocab.mjs`、`_e2e-persist.mjs`、`_test-migrate.mjs`、`smoke-packaged.mjs` 全部通过。
-- **发布物**：`Luming-Setup-2.1.0.exe`（固定名 `Luming-Setup.exe`）、`Luming-Source-2.1.0.zip`（固定名 `Luming-Source.zip`）。
-- **兼容**：备份 manifest 升为 `luming-full-backup` v6，旧版 `juxi-full-backup` v5 及更早的 ZIP / JSON 仍可直接导入；旧版 657 句进度与导入书库保留在状态里不删。
+- 🧪 **测试**：`check:data`（8 阶 78 课 1004 句 0 错）、`smoke.mjs`、新增 `e2e:courses`（36 项断言：课程页 / 本课页 / 跳过 / 重抄 / 隔 3 题重考 / 待重考清单 / 翻开阅读点词点句 / 霜璃主题 / 键盘反馈）、`e2e.mjs`（综合闯关 24 步到结算）、`_e2e-modes.mjs`、`_e2e-data.mjs`（luming-full-backup v6 全量 ZIP 导出→重置→覆盖→刷新→合并）、`_e2e-vocab.mjs`、`_e2e-persist.mjs`、`_test-migrate.mjs`、`smoke-packaged.mjs` 全部通过。
+- **发布物**：`Luming-Setup-2.2.0.exe`（固定名 `Luming-Setup.exe`）、`Luming-Source-2.2.0.zip`（固定名 `Luming-Source.zip`）。
+- **兼容**：备份 manifest 升为 `luming-full-backup` v6，旧版 `juxi-full-backup` v5 及更早的 ZIP / JSON 仍可直接导入；旧版 1004 句进度与导入书库保留在状态里不删。
 
 <details>
 <summary>📜 更早版本（v1.0 – v1.9）</summary>
 
-- **v1.9.0**：自编四册阶梯课程 32 课 657 句，四册进书库。
+- **v1.9.0**：自编四册阶梯课程 32 课 192 句，四册进书库。
 - **v1.8.1**：书页「开始闯关」先点再选；每种闯关类型都有进度百分比与「已闯到第几单元第几句」。
 - **v1.8.0**：改名「拾语 / Shiyu」、新图标、错题本、拼写重抄、接着背。
 - **v1.7.x**：品牌改名「词句」，新增背单词（三词库 167 词 + 生词本、间隔重复、新词自评、错词回炉、拼写比对）；v1.7.1 背单词细节打磨。
@@ -79,13 +79,13 @@
 
 ## 📥 下载与安装
 
-1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.1.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.1.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.2.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.2.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\Luming`，安装后桌面与开始菜单快捷方式自动指向 `Luming\鹿鸣.exe`。
 3. **覆盖升级**：直接运行新版安装程序、安装到上次同一个目录即可；首次启动会把旧 `%APPDATA%\shiyu-study` 的书库、单词与闯关进度迁到 `%APPDATA%\luming-study`，一条不丢。
 
-> **Gitee 镜像**：[azs_A/luming](https://gitee.com/azs_A/luming)，安装包与源码包同样挂在 Releases 里（`releases/download/latest/Luming-Setup-2.1.0.exe`、`Luming-Source-2.1.0.zip` 等）。
+> **Gitee 镜像**：[azs_A/luming](https://gitee.com/azs_A/luming)，安装包与源码包同样挂在 Releases 里（`releases/download/latest/Luming-Setup-2.2.0.exe`、`Luming-Source-2.2.0.zip` 等）。
 >
-> **压缩包怎么用**：`Luming-Source-2.1.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`Luming-Source-2.2.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 ---
 
@@ -99,12 +99,12 @@
 
 ## 🧩 功能一览
 
-- **学习**：今日学习首页（目标环、四格统计、继续上次、背单词入口、六阶课程地图）、**课程**（当前学到 + 六阶 54 课 + 本课页两段式 + 本课句子）、**背单词**、**学习记录**（上次学到哪本书哪一课第几句、各模式进度、书库 / 语法 / 单词进度、时间线）、**书库**（科学书库 + 翻开阅读）、**间隔复习**
+- **学习**：今日学习首页（目标环、四格统计、继续上次、背单词入口、八阶课程地图）、**课程**（当前学到 + 八阶 78 课 + 本课页两段式 + 本课句子）、**背单词**、**学习记录**（上次学到哪本书哪一课第几句、各模式进度、书库 / 语法 / 单词进度、时间线）、**书库**（科学书库 + 翻开阅读）、**间隔复习**
 - **闯关模式**（课程与导入书通用）：听写 · 选英文原句 / 听写 · 选中文意思 / 默写 / 看英文写中文 / 看中文写英文 / 听音写英文 / 综合闯关 / 混合挑战；每种类型在每课 / 每本书各记进度百分比与上次位置，默认从该类型没完成的第一句续上
 - **答错机制**：默写 / 看中文写英文 / 听音写英文答错 → 重抄到全对 → 隔 3 题重考 → 通过才计通关；重考错继续循环；待重考清单跨会话保留
 - **查询**：语法库、音标教室、生词本、权威资源
 - **工具**：导入书籍（TXT / MD / EPUB / DOCX / PDF 文字版 + 扫描版 OCR / HTML / FB2 / ODT / RTF、粘贴单讲）、学习统计、设置（外观主题、键盘敲击反馈、发音人 10 种可试听、字号、动画等）
-- **数据**：完整状态存 `%APPDATA%\luming-study\juxi-state.json`（重启不丢书、不受浏览器 5MB 配额限制）；**ZIP 全量备份**——「导出全部数据（ZIP 压缩包）」含 `manifest.json`、`state.json`、书库全部导入书与句子（`data/books.json`）、鹿鸣六阶课程 54 课 657 句（`data/grammar-lessons.json`）、生词与单词进度（`data/words.csv`）、全部学习记录（`data/records.csv`）、三份进度报告（`report/学习报告.md` / `report/书库进度.md` / `report/鹿鸣课程进度.md`）；「导入数据（ZIP / 旧版 JSON）」可选**整份覆盖**或**合并补入**；每日自动快照、两步确认重置
+- **数据**：完整状态存 `%APPDATA%\luming-study\juxi-state.json`（重启不丢书、不受浏览器 5MB 配额限制）；**ZIP 全量备份**——「导出全部数据（ZIP 压缩包）」含 `manifest.json`、`state.json`、书库全部导入书与句子（`data/books.json`）、鹿鸣八阶课程 78 课 1004 句（`data/grammar-lessons.json`）、生词与单词进度（`data/words.csv`）、全部学习记录（`data/records.csv`）、三份进度报告（`report/学习报告.md` / `report/书库进度.md` / `report/鹿鸣课程进度.md`）；「导入数据（ZIP / 旧版 JSON）」可选**整份覆盖**或**合并补入**；每日自动快照、两步确认重置
 - **发音**：内置离线发音包 878 条 + 在线整句发音回退 + 系统离线语音；10 个发音人磁贴可试听；美音 / 英音 / 慢速 0.7× 随时切换；断网也能播
 
 ---
@@ -118,9 +118,9 @@
 | 02 | [用户操作文档](docs/02_用户操作文档.md) | 从安装到课程、背单词、书库、闯关、备份的每一步 |
 | 03 | [技术架构文档](docs/03_技术架构文档.md) | Electron + React + Vite 架构、store、索引 / 解析 / OCR / 发音 / 备份 |
 | 04 | [功能规格文档](docs/04_功能规格文档.md) | 每个功能的行为规则、边界与验收口径 |
-| 05 | [课程与资源文档](docs/05_课程与资源文档.md) | 鹿鸣六阶 54 课 657 句课程清单、背单词词库（167 词）、数据字段规范、导入格式 |
-| 06 | [测试验收文档](docs/06_测试验收文档.md) | 测试脚本清单、v2.1.0 实测记录与截图 |
-| 07 | [更新日志](docs/07_更新日志.md) | v1.0 → v2.1.0 全部版本记录 |
+| 05 | [课程与资源文档](docs/05_课程与资源文档.md) | 鹿鸣八阶 78 课 1004 句课程清单、背单词词库（167 词）、数据字段规范、导入格式 |
+| 06 | [测试验收文档](docs/06_测试验收文档.md) | 测试脚本清单、v2.2.0 实测记录与截图 |
+| 07 | [更新日志](docs/07_更新日志.md) | v1.0 → v2.2.0 全部版本记录 |
 
 ---
 
@@ -132,7 +132,7 @@
 npm install
 npm run dev            # Vite + Electron 开发模式
 npm run build:renderer # 只构建渲染层（dist/）
-npm run check:data     # 校验六阶课程数据（6 阶 54 课 657 句）
+npm run check:data     # 校验八阶课程数据（8 阶 78 课 1004 句）
 npm run smoke          # 主冒烟（Electron 源码态）
 npm run e2e            # 综合闯关全流程
 npm run e2e:courses    # 课程 / 重抄 / 重考 / 翻开阅读 / 主题 / 键盘反馈
@@ -147,11 +147,11 @@ $env:CSC_IDENTITY_AUTO_DISCOVERY='false'; npm run dist:local  # 打包安装程�
 ├─ electron/            主进程 main.cjs + preload.cjs（窗口、状态文件、迁移、TTS 缓存、OCR、ZIP 导出导入）
 ├─ src/
 │  ├─ components/       侧栏、标题栏、Logo（鹿鸣）、WordPopover、Exercises（Guess/Chunk/Cloze/Recall/Dictation/Trans/Listen）等
-│  ├─ data/             鹿鸣六阶课程 course-1..6.ts + course-kit.ts + curriculum.ts、背单词词库 vocab.ts（167 词）、语法库、音标、资源、audio-manifest（离线发音清单）
+│  ├─ data/             鹿鸣八阶课程 course-0..7.ts + course-kit.ts + curriculum.ts、背单词词库 vocab.ts（167 词）、语法库、音标、资源、audio-manifest（离线发音清单）
 │  ├─ lib/              books（仅用户导入书）、dict（英文/中文词典）、sfx（音效）、keyfx（键盘敲击反馈）、backupZip（ZIP 备份 / 报告）、ocrBook、tts、parser 等
 │  ├─ pages/            Dashboard / Courses / LessonPage / Learn / BooksPage / BookPage / ReadPage / Vocab / RecordsPage / SettingsPage 等
 │  ├─ state/            store.tsx（状态、持久化、迁移、导出 / 导入 / 合并）
-│  └─ styles.css        全部样式（含 v2.1.0 霜璃主题与课程 / 阅读 / 重抄样式）
+│  └─ styles.css        全部样式（含 v2.2.0 霜璃主题与课程 / 阅读 / 重抄样式）
 ├─ build/               应用图标 icon-16..1024.png、安装脚本 installer.nsh
 ├─ public/              应用内图标与离线音频包
 ├─ scripts/             校验 / 冒烟 / 端到端 / 打包产物冒烟 / 发音包与 OCR 资源构建脚本
