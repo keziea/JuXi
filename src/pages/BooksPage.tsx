@@ -51,7 +51,7 @@ export default function BooksPage({ nav }: PageProps) {
             return (
               <div className="book-card card" key={b.id}>
                 <button className="bk-cover" onClick={() => nav({ page: 'book', unitId: b.id })} aria-label={b.title}>
-                  <span className="bk-cover-t">句析书库</span>
+                  <span className="bk-cover-t">词句书库</span>
                   <span className="bk-cover-n">{b.title.replace(/\s+/g, '').slice(0, 6) || '未命名'}</span>
                 </button>
                 <div className="bk-main">
