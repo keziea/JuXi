@@ -9,16 +9,16 @@
 **把一句话拆开，语法就懂了。**
 
 <p>
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup-1.5.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 JuXi-Setup-1.5.0.exe" />
+  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup-1.6.0.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 JuXi-Setup-1.6.0.exe" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source-1.5.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 JuXi-Source-1.5.0.zip" />
+  <a href="https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source-1.6.0.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 JuXi-Source-1.6.0.zip" />
   </a>
 </p>
 
-<p><sub><strong>v1.5.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>JuXi-Setup-1.5.0.exe</code> / <code>JuXi-Source-1.5.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v1.6.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>JuXi-Setup-1.6.0.exe</code> / <code>JuXi-Source-1.6.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -38,6 +38,22 @@
 
 ---
 
+## 🆕 v1.6.0：重做「开始闯关」· 四种主模式 · 每种类型独立记进度
+
+- 🚪 **点书先选闯关类型**：书库点「打开书 · 选类型闯关」后先停在「选择闯关类型」，选好一种再点「确定 · 下一步选单元」才列出全部单元；不选类型不会自动跳过，未选时确定按钮禁用。
+- 🎧 **四种主模式 + 更多玩法**：
+  - **听写**：播放发音四选一，分「选英文原句」与「选中文意思」两种；
+  - **默写**：显示中文，敲出英文句子，按 `Enter` 或点「检查」立刻判断对错；
+  - **看英文写中文**：看英文写出中文意思；
+  - **看中文写英文**：看中文写出英文句子；
+  - **更多玩法**：听音写英文、综合闯关、混合挑战；单元页点「开始闯关」也先弹出同一个类型选择器。
+- 📊 **按类型独立记进度**：`modeProgress[类型][单元]` 分别记录每一类完成的句子、上次练到第几句、最佳评级与是否通过；默写练到第几课第几句、听写练到第几课第几句互不覆盖。点单元直接从「这一类型还没完成的第一句」开始；书页单元列表显示「当前类型 done/total」「继续第 X 句」「已通过」；学习记录页新增「按闯关类型进度」。
+- 💾 **ZIP 全量备份同步**：备份包含 `modeProgress`（manifest v4），整份覆盖 / 合并补入都会带上；学习报告新增按类型进度章节。
+- 🏷 **下载文件名继续自带版本号**：本版附件为 `JuXi-Setup-1.6.0.exe` / `JuXi-Source-1.6.0.zip`，固定名 `JuXi-Setup.exe` / `JuXi-Source.zip` 同步保留。
+
+> v1.5.0 的书库持久化修复、学习记录与 ZIP 全量备份，v1.4.2 的 OCR 多核提速，v1.4.1 的整书拆到每一课每一句与在线发音修复，v1.4.0 的扫描版 PDF 离线识别与发音人可选，v1.3.0 的内置离线发音包全部保留。
+
+---
 ## 🆕 v1.5.0：修复书库丢书 · 学习记录（学到哪一课第几句）· ZIP 全量备份导出导入
 
 - 💾 **书库不再丢书**：学习状态从浏览器本地存储改为写应用数据目录的 `juxi-state.json`，大书（整本《新概念英语第一册》144 课 1697 句）不会再因为存储配额不够而保存失败；导入的书立即出现在书库，关闭重启软件后书、每一课每一句、已学进度都还在。
@@ -176,11 +192,11 @@
 
 ## 🚀 快速开始
 
-1. 点顶部 **「下载安装包」** 下载 **`JuXi-Setup-1.5.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`JuXi-Source-1.5.0.zip`**（最新版完整源码，文件名自带版本号）。旧链接用的固定名 `JuXi-Setup.exe` / `JuXi-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`JuXi-Setup-1.6.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`JuXi-Source-1.6.0.zip`**（最新版完整源码，文件名自带版本号）。旧链接用的固定名 `JuXi-Setup.exe` / `JuXi-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\JuXi`，安装后桌面与开始菜单快捷方式自动指向 `JuXi\句析.exe`，无需手动找路径。
 3. 打开即学：首页点「开始第一讲」，或到「导入书籍」点击或拖入你自己的第一本书，按原书单元练。
 
-> **压缩包怎么用**：`JuXi-Source-1.5.0.zip`（同 `JuXi-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`JuXi-Source-1.6.0.zip`（同 `JuXi-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 > **安装提示**：安装包暂未做代码签名，若 Windows SmartScreen 提示“已保护你的电脑”，点「更多信息 → 仍要运行」即可。  
 > 支持 Windows 10 / 11 64 位；**内置课程的发音已随安装包自带（878 条），断网也能听**；扫描版 PDF 的离线识别同样**完全在本机完成、不联网**。需要联网的只有「在线发音人（有道真人 / 百度整句）」「导入书籍里新句子的在线音」与「在线查词」，拿不到时自动降级为离线包或系统语音。
@@ -223,7 +239,7 @@ Let us go to school together.
 ## 🧭 功能一览
 
 - **学习**：今日学习首页（今日目标环、四格统计、复习提醒、16 讲语法地图）、**学习记录**（上次学到哪本书哪一课第几句、书库/语法进度、最近记录时间线）、语法课程、书库、间隔复习
-- **练习**：猜一猜 · 句子成分、拼块成句、挖空填空、中译英默写、英译中回译、听写训练、混合挑战、综合闯关、单句评级与结算页；键盘 `1`–`4` / `空格` / `Enter` 全程可用
+- **练习**：点书先选闯关类型（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文 + 听音写英文 / 综合闯关 / 混合挑战），每种类型独立记进度；另有猜一猜 · 句子成分、拼块成句、挖空填空、单句评级与结算页；键盘 `1`–`4` / `空格` / `Enter` 全程可用
 - **发音**：**10 个发音人可选可试听**（智能推荐 / 离线标准美音 / 离线标准英音 / 有道真人美·英 / 百度整句美·英 / 本机系统语音逐个列出）；内置离线包 878 条（断网可听）→ 本机缓存 → 在线（有道/百度互为兜底）→ 系统语音；练习页工具条可切美音 / 英音 / 慢速
 - **顺手度**：学习记录与位置标注（上次学到第几课第几句，记录页/首页/书库/书页/单元页都能看到并一键继续）、断点续学、每日自动快照（可回滚）、界面音效（可关）、生词本搜索与全部连读
 - **导入**：TXT / MD / EPUB / DOCX / PDF（文字版 + **扫描版离线 OCR**）/ HTML / FB2 / ODT / RTF 多格式电子书选书或拖入；扫描版 PDF 进度条 + 可取消 + 页码范围 + 缓存续跑；**v1.4.2 多核并行 OCR 提速约 3 倍，缓存预检二次导入几秒出结果**；整书按 `Lesson N` 拆到每课每句（新概念第一册实测 299 页 → 144 课 1692 句）；粘贴单讲课程；解析预览后导入书库
@@ -309,8 +325,8 @@ npm run dist:local
 
 | 平台 | 安装包入口（带版本号 · 始终最新） | 压缩包入口（带版本号 · 始终最新） | 固定名兼容入口 | 内容 |
 |---|---|---|---|---|
-| **GitHub** | `releases/latest/download/JuXi-Setup-1.5.0.exe` | `releases/latest/download/JuXi-Source-1.5.0.zip` | `releases/latest/download/JuXi-Setup.exe` · `releases/latest/download/JuXi-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 18.3 MB（完整源码、文档与资源） |
-| **Gitee** | `releases/download/latest/JuXi-Setup-1.5.0.exe` | `releases/download/latest/JuXi-Source-1.5.0.zip` | `releases/download/latest/JuXi-Setup.exe` · `releases/download/latest/JuXi-Source.zip` | 同上，Gitee 镜像下载 |
+| **GitHub** | `releases/latest/download/JuXi-Setup-1.6.0.exe` | `releases/latest/download/JuXi-Source-1.6.0.zip` | `releases/latest/download/JuXi-Setup.exe` · `releases/latest/download/JuXi-Source.zip` | 安装包约 98 MB（含离线发音包与离线 OCR 语言包；已剔除浏览器专用 wasm.js，控制在 100 MB 内以适配 Gitee 附件上限）；压缩包约 18.3 MB（完整源码、文档与资源） |
+| **Gitee** | `releases/download/latest/JuXi-Setup-1.6.0.exe` | `releases/download/latest/JuXi-Source-1.6.0.zip` | `releases/download/latest/JuXi-Setup.exe` · `releases/download/latest/JuXi-Source.zip` | 同上，Gitee 镜像下载 |
 
 ---
 
@@ -318,7 +334,8 @@ npm run dist:local
 
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
-| **v1.5.0**（最新） | 2026-12-31 | 修复导入书在书库不出现/重启丢失（状态改存 `juxi-state.json`）；新增「学习记录」页与各页“上次学到第几课第几句”标注；数据导出/导入改为 ZIP 全量压缩包（9 个文件，兼容旧 JSON，整份覆盖 / 合并补入） | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup-1.5.0.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source-1.5.0.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.5.0) |
+| **v1.6.0**（最新） | 2026-12-31 | 重做「开始闯关」：点书先选类型再列单元；四种主模式（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文）+ 听音写英文 / 综合闯关 / 混合挑战；每种类型独立记进度（`modeProgress`），按类型续学与统计 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup-1.6.0.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source-1.6.0.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.6.0) |
+| v1.5.0 | 2026-12-31 | 修复导入书在书库不出现/重启丢失（状态改存 `juxi-state.json`）；新增「学习记录」页与各页“上次学到第几课第几句”标注；数据导出/导入改为 ZIP 全量压缩包（9 个文件，兼容旧 JSON，整份覆盖 / 合并补入） | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup-1.6.0.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source-1.6.0.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.5.0) |
 | v1.4.2 | 2026-12-31 | README 下载按钮放大到 400px；扫描版 PDF 多核并行 OCR 提速约 3 倍 + 缓存预检二次导入几秒出结果；数据导出 / 导入改走系统文件对话框并支持整份覆盖 / 合并补入；下载文件名带版本号（`JuXi-Setup-1.4.2.exe` / `JuXi-Source-1.4.2.zip`） | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Setup-1.4.2.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/latest/JuXi-Source-1.4.2.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.4.2) |
 | v1.4.1 | 2026-12-31 | 整书扫描版 PDF 拆课拆句补强（新概念第一册 299 页 → 144 课、1692 句、1129 句带中文；目录页 / 页眉 / 漏课 / 译文标题全修）；在线发音修复（有道长句回退百度整句、新增「百度整句 · 英音」，共 10 个发音人磁贴） | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/v1.4.1/JuXi-Setup-1.4.1.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/v1.4.1/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.4.1) |
 | v1.4.0 | 2026-12-30 | 扫描版 PDF 离线 OCR 拆课拆句 + 逐句中英配对（进度条 / 取消 / 页码范围 / 缓存续跑）；发音人可选可试听（离线 / 有道真人 / 百度整句 / 系统语音逐个列出）；导入页简化 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/v1.4.0/JuXi-Setup-1.4.0.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/v1.4.0/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.4.0) |
@@ -329,7 +346,7 @@ npm run dist:local
 | v1.1.0 | 2026-12-30 | 整本书导入、书库按单元练、英译中回译、混合挑战、长单元分段 | [下载安装包](https://gitee.com/azs_A/juxi/releases/download/v1.1.0/JuXi-Setup-1.1.0.exe) · [下载压缩包](https://gitee.com/azs_A/juxi/releases/download/v1.1.0/JuXi-Source.zip) · [版本页](https://gitee.com/azs_A/juxi/releases/tag/v1.1.0) |
 | v1.0.0 | 2026-12-30 | 首个正式版：句析四步法 + 16 讲 96 句 + 双发音引擎 + 完整文档体系 | 首发本地安装包 `JuXi-Setup-1.0.0.exe` |
 
-> 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `JuXi-Setup-1.5.0.exe` 与 `JuXi-Source-1.5.0.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`JuXi-Setup.exe` / `JuXi-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面或上表按当时版本下载。
+> 顶部两个按钮永远指向**最新版且文件名带版本号**：本版为 `JuXi-Setup-1.6.0.exe` 与 `JuXi-Source-1.6.0.zip`，每次发版都会同时上传「带版本号的新附件」与「固定名附件（`JuXi-Setup.exe` / `JuXi-Source.zip`，兼容旧链接）」，并把 README 按钮链接改到新版本号；历史版本可在各平台的 Releases 页面或上表按当时版本下载。
 
 ---
 
@@ -346,3 +363,6 @@ npm run dist:local
 <b>拆开一句话，语法就懂了。</b><br/>
 <sub>如果句析对你有帮助，欢迎点个 ⭐ Star</sub>
 </div>
+
+
+
