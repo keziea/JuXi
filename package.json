@@ -1,6 +1,6 @@
 {
   "name": "ciju-study",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "private": true,
   "description": "词句 · 单词与英语语法句练工作台（Windows 桌面版）",
   "main": "electron/main.cjs",
