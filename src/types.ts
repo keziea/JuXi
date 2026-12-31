@@ -98,6 +98,44 @@ export interface WordNote {
   at: number;
 }
 
+/** 单句学习记录：学完一句（或复习一句）就记一条，能回看“学到哪本书哪一课哪一句” */
+export interface StudyRecord {
+  id: string;
+  at: number;
+  unitId: string;
+  unitTitle: string;
+  /** 所属书名 / 内置课程包名 */
+  pack: string;
+  bookId?: string;
+  /** 在书中的第几课（1 起） */
+  lessonOrd?: number;
+  sentenceId: string;
+  /** 在本课中的第几句（1 起） */
+  sentenceIndex: number;
+  sentenceTotal: number;
+  en: string;
+  zh?: string;
+  mode: string;
+  rank?: string;
+  ok?: boolean;
+}
+
+/** 学习位置：上次学到哪一课、第几句、正在练哪个模式 */
+export interface LastPos {
+  unitId: string;
+  unitTitle: string;
+  pack: string;
+  bookId?: string;
+  sentenceId: string;
+  sentenceIndex: number;
+  sentenceTotal: number;
+  offset: number;
+  idx: number;
+  steps: number;
+  mode: string;
+  at: number;
+}
+
 export interface State {
   settings: Settings;
   progress: Record<string, SenProg>;
@@ -114,6 +152,10 @@ export interface State {
   notes: Record<string, string>;
   /** 上次练习位置（用于首页“继续上次”） */
   lastSession?: LastSession;
+  /** 上次学到哪一课哪一句（v1.5.0） */
+  lastPos?: LastPos;
+  /** 句子学习记录（v1.5.0，按时间倒序保留最近 500 条） */
+  records?: StudyRecord[];
 }
 
 export type SessionMode = 'mix' | 'recall' | 'dictation' | 'en2zh' | 'all' | 'review';
@@ -129,7 +171,7 @@ export interface LastSession {
 }
 
 export interface Route {
-  page: 'dashboard' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
+  page: 'dashboard' | 'records' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
   unitId?: string;
   /** book 详情页用：书 id 也放在 unitId 里 */
   mode?: SessionMode;
