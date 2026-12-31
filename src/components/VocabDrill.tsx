@@ -1,27 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { VocabItem } from '../types';
 import { useSay } from '../lib/useSay';
+import { judgeZh } from '../lib/check';
 import { sfxBad, sfxDone, sfxTap } from '../lib/sfx';
 import { Icon } from './ui';
 
 /**
- * 本课单词练习（v2.1.0）
+ * 本课单词练习（v2.2.0）
  * ------------------------------------------------------------------
- * 就两种，和句子那边一样的两种：
- *   默写：看中文，把英文敲出来；
- *   听写：听发音，把英文敲出来。
+ * 三种练法，都能练到，各记各的：
+ *   write  默写：看中文，把英文敲出来；
+ *   listen 听写：听发音，把英文敲出来；
+ *   zh     认词：看英文，写出中文意思（判分放宽，同义词/近义说法都算对）。
  *
  * 规则故意做得简单：
- *   · 敲对 → 下一个；
- *   · 敲错 → 立刻给出正确拼写，要求把这一行重新敲对（不放过），
+ *   · 敲对 → 停 0.65 秒让人看清反馈，再下一个；
+ *   · 敲错 → 立刻给出正确答案，要求把这一行重新敲对（不放过），
  *     同时把这个词排到这一轮的末尾，过几个词之后再考一次，直到全对为止。
  * 全部过完才允许进句子训练；中途想走，上面的「回本课」随时可退。
  */
-type Drill = 'write' | 'listen';
+type Drill = 'write' | 'listen' | 'zh';
 
 function norm(s: string) {
   return s.trim().toLowerCase().replace(/\s+/g, ' ');
 }
+
+const DRILL_TIP: Record<Drill, string> = {
+  write: '看中文，把英文敲出来',
+  listen: '听发音，把英文敲出来',
+  zh: '看英文，写出中文意思'
+};
 
 export default function VocabDrill({
   vocab,
@@ -79,14 +87,16 @@ export default function VocabDrill({
 
   const check = () => {
     if (!item) return;
-    const right = norm(item.t);
     const got = norm(val);
     if (!got) return;
-    if (got === right) {
+    // 认词模式判中文：允许同义说法，短词放宽到 0.6
+    const isZh = drill === 'zh';
+    const ok = isZh ? judgeZh(val, item.g, 0.6).ok : got === norm(item.t);
+    if (ok) {
       sfxDone();
       setPassed((p) => ({ ...p, [cur]: true }));
       setPhase('ok');
-      window.setTimeout(() => nextWord(seq, pos + 1), 380);
+      window.setTimeout(() => nextWord(seq, pos + 1), 650);
       return;
     }
     sfxBad();
@@ -140,6 +150,16 @@ export default function VocabDrill({
           >
             听写 · 听发音写英文
           </button>
+          <button
+            className={`vd-pill ${drill === 'zh' ? 'on' : ''}`}
+            onClick={() => {
+              sfxTap();
+              setDrill('zh');
+            }}
+            data-testid="vd-zh"
+          >
+            认词 · 看英文写中文
+          </button>
         </div>
         <div className="vd-count">
           {cleared} / {total}
@@ -158,19 +178,21 @@ export default function VocabDrill({
       ) : (
         <>
           <div className={`vd-stage ${phase === 'bad' ? 'bad' : phase === 'ok' ? 'ok' : ''}`}>
-            {drill === 'write' ? (
-              <>
-                <span className="vd-hint">看中文，把英文敲出来</span>
-                <b className="vd-zh" data-testid="vd-prompt">{item?.g}</b>
-              </>
-            ) : (
-              <>
-                <span className="vd-hint">听发音，把英文敲出来</span>
-                <button className="vd-say" onClick={() => item && speak(item.t)} aria-label="再听一次">
-                  <Icon name="volume" size={26} />
-                  <span>再听一次</span>
+            <span className="vd-hint">{DRILL_TIP[drill]}</span>
+            {drill === 'write' && <b className="vd-zh" data-testid="vd-prompt">{item?.g}</b>}
+            {drill === 'zh' && (
+              <b className="vd-zh vd-en-word" data-testid="vd-en">
+                {item?.t}
+                <button className="vd-say inline" onClick={() => item && speak(item.t)} aria-label="听发音">
+                  <Icon name="volume" size={17} />
                 </button>
-              </>
+              </b>
+            )}
+            {drill === 'listen' && (
+              <button className="vd-say" onClick={() => item && speak(item.t)} aria-label="再听一次">
+                <Icon name="volume" size={26} />
+                <span>再听一次</span>
+              </button>
             )}
             {fixing && <span className="vd-fix">这个还没对，把它敲对为止</span>}
           </div>
@@ -190,7 +212,7 @@ export default function VocabDrill({
                   check();
                 }
               }}
-              placeholder="在这里敲英文，回车检查"
+              placeholder={drill === 'zh' ? '在这里写中文意思，回车检查' : '在这里敲英文，回车检查'}
               spellCheck={false}
               autoComplete="off"
               autoCapitalize="off"
@@ -201,12 +223,22 @@ export default function VocabDrill({
 
           {phase === 'bad' && item && (
             <div className="vd-feedback" data-testid="vd-bad">
-              <span>正确写法：<b className="vd-right">{item.t}</b></span>
-              <span>再敲一遍：把这个词重新打对，它会过几个词之后再来一次。</span>
+              {drill === 'zh' ? (
+                <span>正确意思：<b className="vd-right">{item.g}</b></span>
+              ) : (
+                <span>正确写法：<b className="vd-right">{item.t}</b></span>
+              )}
+              <span>
+                {drill === 'zh'
+                  ? '再写一遍：把这个词的意思重新写对，它会过几个词之后再来一次。'
+                  : '再敲一遍：把这个词重新打对，它会过几个词之后再来一次。'}
+              </span>
             </div>
           )}
           {phase === 'ok' && (
-            <div className="vd-feedback ok"><span>对了，下一个。</span></div>
+            <div className="vd-feedback ok">
+              <span>对了{item ? `：${item.t} · ${item.g}` : ''}，下一个。</span>
+            </div>
           )}
         </>
       )}
