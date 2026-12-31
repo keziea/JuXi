@@ -425,26 +425,83 @@ ipcMain.handle('ocr:clear', () => {
   }
 });
 
+/* ----------------------------- 状态持久化：写入应用数据目录（v1.5.0） -----------------------------
+ * 大书（如整本扫描版新概念 144 单元 1697 句）整份 JSON 可能超过 localStorage 的 5–10MB 配额，
+ * 以前写 localStorage 静默失败会导致重启后书库为空、进度丢失。改由主进程写到 userData/juxi-state.json。
+ */
+const stateFile = () => path.join(app.getPath('userData'), 'juxi-state.json');
+function writeStateFileSync(json) {
+  const f = stateFile();
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  const tmp = `${f}.tmp`;
+  fs.writeFileSync(tmp, json, 'utf8');
+  try {
+    fs.renameSync(tmp, f);
+  } catch {
+    fs.writeFileSync(f, json, 'utf8');
+    try { fs.unlinkSync(tmp); } catch {}
+  }
+}
+ipcMain.on('state:load', (e) => {
+  try {
+    const f = stateFile();
+    e.returnValue = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+  } catch {
+    e.returnValue = null;
+  }
+});
+let stateSaveChain = Promise.resolve();
+ipcMain.handle('state:save', (_e, json) => {
+  const text = String(json || '');
+  if (!text) return { ok: false, error: '空数据' };
+  stateSaveChain = stateSaveChain.then(async () => {
+    await fs.promises.mkdir(path.dirname(stateFile()), { recursive: true });
+    const tmp = `${stateFile()}.tmp`;
+    await fs.promises.writeFile(tmp, text, 'utf8');
+    try {
+      await fs.promises.rename(tmp, stateFile());
+    } catch {
+      await fs.promises.writeFile(stateFile(), text, 'utf8');
+      try { await fs.promises.unlink(tmp); } catch {}
+    }
+  }).catch(() => {});
+  return stateSaveChain.then(() => ({ ok: true, bytes: Buffer.byteLength(text, 'utf8'), path: stateFile() })).catch((err) => ({ ok: false, error: String(err && err.message ? err.message : err) }));
+});
+ipcMain.on('state:saveSync', (e, json) => {
+  try {
+    const text = String(json || '');
+    if (text) writeStateFileSync(text);
+    e.returnValue = true;
+  } catch {
+    e.returnValue = false;
+  }
+});
+
 /* ----------------------------- 数据备份：导出 / 导入（系统文件对话框） -----------------------------
- * 渲染层把整份学习数据（设置 + 书库 + 单元 + 进度 + 统计 + 生词本）序列化成 JSON 交过来，
- * 主进程弹系统「另存为」让用户选位置；导入同理弹「打开文件」并回传文件内容。
+ * v1.5.0 起导出的是 .zip 全量压缩包（state.json + 学习报告 + 书库/语法/生词/学习记录），
+ * 渲染层把 zip 字节以 base64 交过来；主进程弹系统「另存为」写文件。
+ * 导入弹「打开文件」，zip 回传 base64，旧版 .json 仍回传文本，兼容老备份。
  * 不弹浏览器下载条，也不强制落到“下载”文件夹。
  */
 ipcMain.handle('data:export', async (_e, payload) => {
   try {
-    const json = String(payload?.json || '');
-    if (!json) return { ok: false, error: '没有可导出的数据' };
-    const safeName = String(payload?.defaultName || 'JuXi-Backup.json').replace(/[\\/:*?"<>|]/g, '_');
+    const base64 = typeof payload?.base64 === 'string' ? payload.base64 : '';
+    const json = typeof payload?.json === 'string' ? payload.json : '';
+    if (!base64 && !json) return { ok: false, error: '没有可导出的数据' };
+    const isZip = !!base64;
+    const safeName = String(payload?.defaultName || (isZip ? 'JuXi-Backup.zip' : 'JuXi-Backup.json')).replace(/[\\/:*?"<>|]/g, '_');
     const baseDir = app.getPath('documents') || app.getPath('userData');
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
-      title: '导出句析数据备份',
+      title: isZip ? '导出句析全量备份（压缩包）' : '导出句析数据备份',
       defaultPath: path.join(baseDir, safeName),
-      filters: [{ name: '句析备份文件 (JSON)', extensions: ['json'] }]
+      filters: isZip ? [{ name: '句析全量备份压缩包 (ZIP)', extensions: ['zip'] }] : [{ name: '句析备份文件 (JSON)', extensions: ['json'] }]
     });
     if (canceled || !filePath) return { ok: false, canceled: true };
-    const target = /\.json$/i.test(filePath) ? filePath : `${filePath}.json`;
-    await fs.promises.writeFile(target, json, 'utf8');
-    return { ok: true, path: target, name: path.basename(target), bytes: Buffer.byteLength(json, 'utf8') };
+    const ext = isZip ? 'zip' : 'json';
+    const target = new RegExp(`\\.${ext}$`, 'i').test(filePath) ? filePath : `${filePath}.${ext}`;
+    const buf = isZip ? Buffer.from(base64, 'base64') : Buffer.from(json, 'utf8');
+    await fs.promises.writeFile(target, buf);
+    return { ok: true, path: target, name: path.basename(target), bytes: buf.length };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
@@ -453,16 +510,22 @@ ipcMain.handle('data:export', async (_e, payload) => {
 ipcMain.handle('data:import', async () => {
   try {
     const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-      title: '选择句析备份文件',
+      title: '选择句析备份（.zip 压缩包，或旧版 .json）',
       properties: ['openFile'],
-      filters: [{ name: '句析备份文件 (JSON)', extensions: ['json'] }]
+      filters: [
+        { name: '句析备份（ZIP 压缩包 / 旧版 JSON）', extensions: ['zip', 'json'] },
+        { name: 'ZIP 压缩包', extensions: ['zip'] },
+        { name: '旧版 JSON 备份', extensions: ['json'] }
+      ]
     });
     if (canceled || !filePaths || !filePaths.length) return { ok: false, canceled: true };
     const fp = filePaths[0];
     const st = await fs.promises.stat(fp);
     if (st.size > 200 * 1024 * 1024) return { ok: false, error: '备份文件超过 200MB，无法导入' };
-    const content = await fs.promises.readFile(fp, 'utf8');
-    return { ok: true, path: fp, name: path.basename(fp), bytes: st.size, content };
+    const buf = await fs.promises.readFile(fp);
+    const isZip = buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4b && (buf[2] === 0x03 || buf[2] === 0x05 || buf[2] === 0x07);
+    if (isZip) return { ok: true, kind: 'zip', path: fp, name: path.basename(fp), bytes: st.size, base64: buf.toString('base64') };
+    return { ok: true, kind: 'json', path: fp, name: path.basename(fp), bytes: st.size, content: buf.toString('utf8') };
   } catch (err) {
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
