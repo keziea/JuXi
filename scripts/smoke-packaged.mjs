@@ -1,5 +1,5 @@
 /**
- * 打包产物冒烟：直接启动 release/win-unpacked/拾语.exe，验证能进首页并进入第 1 讲作答一步。
+ * 打包产物冒烟：直接启动 release/win-unpacked/鹿鸣.exe，验证标题、六阶课程、本课页与第一题作答界面。
  * 用法：node scripts/smoke-packaged.mjs
  */
 import { _electron as electron } from 'playwright-core';
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
-const exe = path.join(root, 'release', 'win-unpacked', '拾语.exe');
+const exe = process.env.LUMING_EXE || path.join(root, 'release', 'win-unpacked', '鹿鸣.exe');
 const outDir = path.join(root, 'test-out');
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -22,25 +22,35 @@ page.on('pageerror', (e) => errors.push(e.message));
 await page.waitForTimeout(2200);
 const title = await page.title();
 const heroText = await page.locator('.hero h1').innerText().catch(() => '');
+const theme = await page.evaluate(() => document.documentElement.dataset.theme);
 await page.screenshot({ path: path.join(outDir, '20-packaged-dashboard.png') });
-console.log('title:', title, '| hero:', heroText);
+console.log('title:', title, '| hero:', heroText, '| theme:', theme);
+if (!title.startsWith('鹿鸣')) errors.push('打包版窗口标题不是鹿鸣：' + title);
 
-// v1.9.0：拾语课程 → 第一册 → 开始闯关 → 综合闯关 → 第 1 课，确认第一题出现
-await page.locator('.sidebar >> text=拾语课程').first().click();
-await page.waitForTimeout(700);
-await page.locator('.book-card button:has-text("打开书")').first().click();
-await page.waitForTimeout(700);
-await page.locator('.bh-start').click();
-await page.waitForTimeout(400);
-await page.locator('.book-choose .mode-extra-card:has-text("综合闯关")').click();
-await page.locator('.book-choose .mode-confirm button').click();
-await page.waitForTimeout(600);
-await page.locator('.book-unit').first().click();
+// v2.0.0：课程页（六阶 44 课）→ 第 1 课 → 本课页 → 跳过单词 → 语法训练选 综合闯关 → 第一题出现
+await page.locator('.sidebar >> text=课程').first().click();
+await page.waitForTimeout(800);
+const stages = await page.locator('.stage-card').count();
+const rows = await page.locator('.lesson-row').count();
+if (stages !== 6 || rows !== 44) errors.push(`打包版课程页应为 6 阶 44 课，实际 ${stages} 阶 ${rows} 课`);
+await page.screenshot({ path: path.join(outDir, '20-packaged-courses.png') });
+await page.locator('.lesson-row[data-lesson="sy1l1"]').click();
+await page.waitForTimeout(800);
+await page.locator('[data-testid="lesson-vocab-done"]').click();
+await page.waitForTimeout(450);
+await page.locator('[data-testid="lesson-grammar"] .mode-extra-card:has-text("综合闯关")').click();
+await page.locator('[data-testid="lesson-grammar"] .mode-confirm button').click();
 await page.waitForSelector('.type-chip', { timeout: 8000 });
 console.log('first step:', (await page.locator('.type-chip').innerText()).trim());
 await page.screenshot({ path: path.join(outDir, '21-packaged-learn.png') });
 
-// 退出时回首页，不写脏进度以外的数据（点了第一题才算进度，这里未作答）
+// 书库空态（纯导入）核验
+await page.locator('.sidebar >> text=书库').first().click();
+await page.waitForTimeout(600);
+const guide = await page.locator('.sci-guide').innerText().catch(() => '');
+if (!guide.includes('TXT') || !guide.includes('EPUB')) errors.push('打包版书库缺少科学书库导入指引');
+await page.screenshot({ path: path.join(outDir, '22-packaged-library.png') });
+
 console.log('page errors:', errors.length); errors.forEach((e) => console.log(' ', e));
 await app.close();
 process.exit(errors.length || !heroText ? 1 : 0);
