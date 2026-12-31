@@ -15,8 +15,8 @@ export default function TitleBar() {
     <div className="titlebar" onDoubleClick={() => window.juxi?.max()}>
       <div className="tb-brand">
         <LogoMark size={18} />
-        <span className="tb-name">句析</span>
-        <span className="tb-sub">英语语法 · 句练工作台</span>
+        <span className="tb-name">词句</span>
+        <span className="tb-sub">单词与语法 · 句练工作台</span>
       </div>
       <div className="tb-controls" onDoubleClick={(e) => e.stopPropagation()}>
         <button className="tb-btn" onClick={() => window.juxi?.min()} title="最小化" aria-label="最小化">
