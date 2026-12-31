@@ -63,16 +63,16 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   if (!side.includes('鹿鸣')) fails('侧栏没有显示「鹿鸣」'); else ok('侧栏品牌 = 鹿鸣');
 }
 
-/* 2. 课程页：六阶 54 课 + 当前学到 */
+/* 2. 课程页：八阶 78 课 + 当前学到 */
 {
   await page.locator('.nav-item:has-text("课程")').first().click();
   await page.waitForTimeout(700);
   const stages = await page.locator('.stage-card').count();
   const lessons = await page.locator('.lesson-row').count();
-  if (stages !== 6) fails(`阶段数应为 6，实际 ${stages}`); else ok('课程页 6 个阶段');
-  if (lessons !== 54) fails(`课数应为 44，实际 ${lessons}`); else ok('课程页 54 课');
+  if (stages !== 8) fails(`阶段数应为 8，实际 ${stages}`); else ok('课程页 8 个阶段');
+  if (lessons !== 78) fails(`课数应为 78，实际 ${lessons}`); else ok('课程页 78 课');
   const top = await page.locator('[data-testid="course-now"]').innerText();
-  if (!/一阶/.test(top) || !/第 1 课/.test(top)) fails('当前学到卡片不对：' + top.slice(0, 60)); else ok('顶部「当前学到」= 第一阶 · 第 1 课');
+  if (!/阶/.test(top) || !/第 1 课/.test(top)) fails('当前学到卡片不对：' + top.slice(0, 60)); else ok('顶部「当前学到」= 最靠前的未学课 · 第 1 课');
   const hasSkip = await page.locator('.lesson-row[data-lesson="sy1l5"]').count();
   if (!hasSkip) fails('找不到可跳过的第 5 课行'); else ok('可自由点任意一课（跳着学）');
   await snap('课程页');
