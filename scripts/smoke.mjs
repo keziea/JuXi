@@ -162,7 +162,12 @@ try {
   idx++;
   await page.locator('button:has-text("导入书库")').click();
   await page.waitForTimeout(900);
-  // v1.6.0：点书先选闯关类型（综合闯关）→ 确定 → 才显示单元列表
+  // v1.8.1：进书先只有「开始闯关」按钮 → 点了才展开闯关类型（综合闯关）→ 确定 → 才显示单元列表
+  await page.locator('.bh-start').waitFor({ timeout: 5000 });
+  if (await page.locator('.book-choose').count()) throw new Error('导入后进书不应直接展开类型选择');
+  await page.screenshot({ path: path.join(outDir, `${idx}-书页开始闯关.png`) });
+  idx++;
+  await page.locator('.bh-start').click();
   await page.locator('.book-choose .mode-chooser').waitFor({ timeout: 5000 });
   await page.screenshot({ path: path.join(outDir, `${idx}-选闯关类型.png`) });
   idx++;
@@ -181,6 +186,7 @@ try {
   await page.waitForTimeout(500);
   await page.locator('.book-card button:has-text("打开书")').first().click();
   await page.waitForTimeout(500);
+  await page.locator('.bh-start').click();
   await page.locator('.mode-extra-card:has-text("混合挑战")').click();
   await page.locator('.mode-confirm button').click();
   await page.waitForTimeout(500);
