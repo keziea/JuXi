@@ -35,8 +35,14 @@ export interface JuxiOcrBridge {
 }
 
 export interface JuxiDataBridge {
-  export(payload: { json: string; defaultName: string }): Promise<{ ok: boolean; canceled?: boolean; path?: string; name?: string; bytes?: number; error?: string }>;
-  import(): Promise<{ ok: boolean; canceled?: boolean; path?: string; name?: string; bytes?: number; content?: string; error?: string }>;
+  export(payload: { json?: string; base64?: string; defaultName: string }): Promise<{ ok: boolean; canceled?: boolean; path?: string; name?: string; bytes?: number; error?: string }>;
+  import(): Promise<{ ok: boolean; canceled?: boolean; kind?: 'zip' | 'json'; path?: string; name?: string; bytes?: number; content?: string; base64?: string; error?: string }>;
+}
+
+export interface JuxiStoreBridge {
+  load(): string | null;
+  save(json: string): Promise<{ ok: boolean; bytes?: number; error?: string }>;
+  saveSync(json: string): boolean;
 }
 
 export interface JuxiBridge {
@@ -50,6 +56,7 @@ export interface JuxiBridge {
   tts: JuxiTtsBridge;
   ocr?: JuxiOcrBridge;
   data?: JuxiDataBridge;
+  store?: JuxiStoreBridge;
 }
 
 declare global {
