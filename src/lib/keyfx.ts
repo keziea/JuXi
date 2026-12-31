@@ -1,19 +1,80 @@
 /**
- * 键盘敲击反馈（v2.0.0）
+ * 键盘敲击反馈（v2.1.0 重做）
  * ------------------------------------------------------------------
- * 在输入框 / 文本域里打字或按回车时：
- *   ① 播放一声很轻的「嗒」（Web Audio 合成，不占体积）；
- *   ② 给 html 加一下 kb-press 类，让输入框有一下轻微的下压回弹（CSS 在 styles.css）。
- * 设置里「键盘敲击反馈」关掉后只剩系统自己的按键，不再出声、不再动效。
+ * v2.0.0 的做法是「给 html 加类 + 强制重排 → 输入框整框下压回弹」，
+ * 用户反馈：一敲就看见后面那个框在晃，而且连着敲会卡壳。
+ *
+ * v2.1.0 改成「敲一下就亮一下」的玻璃光波：
+ *   ① 用 Web Audio 合成一声很轻的嗒（sfxKey），音高/音量随按键轻重变化；
+ *   ② 在按下的那个输入框上，用 position:fixed 的独立光波层做一次 160ms 的点亮，
+ *      光层挂在 body 上、pointer-events 全关，完全不碰输入框自身的布局、transform 和 box-shadow，
+ *      所以连着敲几十下也不会触发重排，手感和打字一样顺；
+ *   ③ 同时有一道细光从左向右扫过，制造「边敲边震」的轻微触感，但框体本身一动不动。
+ * 唯一的重排依赖是 element.animate()（走合成层），并发生效、互不阻塞。
+ * 设置里「键盘敲击反馈」关掉后不再出声、不再有光波。
  */
 import { sfxKey } from './sfx';
 
 let installed = false;
 let enabled = true;
-let timer = 0;
+/** 同一时刻最多留几个光层，超过就淘汰最旧的，避免手速快时堆出一堆节点 */
+const MAX_WAVES = 8;
+const live: HTMLElement[] = [];
+
+function dropWave(el: HTMLElement) {
+  const i = live.indexOf(el);
+  if (i >= 0) live.splice(i, 1);
+  el.remove();
+}
+
+function waveFor(host: HTMLElement) {
+  const r = host.getBoundingClientRect();
+  if (r.width < 8 || r.height < 8) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'kfx-wave';
+  wrap.style.left = `${r.left}px`;
+  wrap.style.top = `${r.top}px`;
+  wrap.style.width = `${r.width}px`;
+  wrap.style.height = `${r.height}px`;
+
+  const glow = document.createElement('span');
+  glow.className = 'kfx-glow';
+  const bar = document.createElement('span');
+  bar.className = 'kfx-bar';
+  wrap.append(glow, bar);
+  document.body.appendChild(wrap);
+  live.push(wrap);
+  while (live.length > MAX_WAVES) dropWave(live[0]);
+
+  if (typeof wrap.animate !== 'function') {
+    window.setTimeout(() => dropWave(wrap), 170);
+    return;
+  }
+  // 玻璃被点亮：只动 opacity / transform，全部走合成层
+  glow.animate(
+    [
+      { opacity: 0.95, transform: 'scale(0.994)' },
+      { opacity: 0, transform: 'scale(1)' }
+    ],
+    { duration: 170, easing: 'cubic-bezier(0.22, 0.9, 0.3, 1)' }
+  );
+  // 一道细光扫过：边敲边震的那点触感来自这里，框体本身不动
+  const sweep = bar.animate(
+    [
+      { transform: 'translateX(-30%)', opacity: 0.85 },
+      { transform: 'translateX(130%)', opacity: 0 }
+    ],
+    { duration: 200, easing: 'cubic-bezier(0.25, 0.8, 0.3, 1)' }
+  );
+  sweep.onfinish = () => dropWave(wrap);
+  window.setTimeout(() => dropWave(wrap), 320);
+}
 
 export function setKeyFx(on: boolean) {
   enabled = !!on;
+  if (!enabled) {
+    while (live.length) dropWave(live[0]);
+  }
 }
 
 export function installKeyFx() {
@@ -35,14 +96,12 @@ export function installKeyFx() {
       try {
         sfxKey(strength);
       } catch {}
-      const root = document.documentElement;
-      root.classList.remove('kb-press');
-      // 强制重排让动效可以连续触发
-      void root.offsetWidth;
-      root.classList.add('kb-press');
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => root.classList.remove('kb-press'), 95);
+      if (t) waveFor(t);
     },
     true
   );
+  // 切走输入框或窗口失焦时，把残留的光层清掉
+  window.addEventListener('blur', () => {
+    while (live.length) dropWave(live[0]);
+  });
 }
