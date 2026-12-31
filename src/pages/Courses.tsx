@@ -1,96 +1,155 @@
 import { PageProps } from '../nav';
-import { BUILTIN_BOOKS, BUILTIN_UNITS } from '../data/curriculum';
+import { STAGES } from '../data/curriculum';
+import { isDrillMode, MODE_META } from '../lib/modes';
 import { useStore } from '../state/store';
 import { Icon, PageHead } from '../components/ui';
+import { Unit } from '../types';
 
 /**
- * v1.9.0：旧的「16 讲语法课程」已删除，这里改为「拾语课程」——
- * 拾语自编的四册阶梯教材（第一册 A0 → 第四册 B1），一句一句教完整句子。
- * 四册同时也是「内置书」出现在书库最前面，点开书 → 开始闯关 → 选类型 → 按类型继续闯。
+ * v2.0.0：课程页——鹿鸣六阶阶梯课程（启蒙 A0 → 日常 A1 → 交流 A2 → 表达 B1 → 进阶 B2 → 高阶 C1）。
+ * 每阶 6–8 课，每课 6 句；点任意一课进「本课页」：先过本课单词（可跳过），再练本课句子的语法训练（可跳过）。
+ * 想跳过前面的课直接从第 2 课开始，直接点那一课就行；每课都记着学到哪、哪种模式、百分之多少。
  */
+function learnedOf(state: any, u: Unit): number {
+  return u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
+}
+
 export default function Courses({ nav }: PageProps) {
   const { state } = useStore();
-  const single = state.imported.filter((u) => !u.bookId);
-  const learnedOf = (unitId: string) => {
-    const u = BUILTIN_UNITS.find((x) => x.id === unitId);
-    if (!u) return 0;
-    return u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
-  };
+  const allUnits = STAGES.flatMap((s) => s.book.units);
+  const totalSentences = allUnits.reduce((n, u) => n + u.sentences.length, 0);
+  const learnedSentences = allUnits.reduce((n, u) => n + learnedOf(state, u), 0);
+  const totalPct = totalSentences ? Math.round((learnedSentences / totalSentences) * 100) : 0;
+
+  // 当前学到哪一课：优先取最近学过的课程课（course.at），没有就看 lastPos 是否落在课程单元上
+  let curStageIdx = 0;
+  let curUnit: Unit | undefined;
+  let curAt = 0;
+  for (const s of STAGES) {
+    for (const u of s.book.units) {
+      const at = state.course?.[u.id]?.at || 0;
+      if (at > curAt) {
+        curAt = at;
+        curUnit = u;
+        curStageIdx = s.idx - 1;
+      }
+    }
+  }
+  if (!curUnit && state.lastPos) {
+    const hit = allUnits.find((u) => u.id === state.lastPos!.unitId);
+    if (hit) {
+      curUnit = hit;
+      curStageIdx = STAGES.findIndex((s) => s.book.units.some((u) => u.id === hit.id));
+      if (curStageIdx < 0) curStageIdx = 0;
+    }
+  }
+  if (!curUnit) curUnit = STAGES[0].book.units[0];
+
+  const cur = curUnit;
+  const curStage = STAGES[curStageIdx];
+  const curOrd = cur.ord || curStage.book.units.findIndex((u) => u.id === cur.id) + 1;
+  const curCourse = state.course?.[cur.id];
+  const curLearned = learnedOf(state, cur);
+  const curPct = cur.sentences.length ? Math.round((curLearned / cur.sentences.length) * 100) : 0;
+  const curMode = isDrillMode(curCourse?.lastMode) ? curCourse!.lastMode! : '';
+  const curModeMeta = curMode ? MODE_META[curMode] : undefined;
+  const curModeProg = curMode ? state.modeProgress?.[curMode]?.[cur.id] : undefined;
+  const curModePct = curModeMeta && cur.sentences.length ? Math.min(100, Math.round((((curModeProg?.done || []).length) / cur.sentences.length) * 100)) : 0;
 
   return (
-    <div className="page">
+    <div className="page courses-page">
       <PageHead
-        title="拾语课程"
-        sub="拾语自编的四册阶梯教材：第一册 A0 开口句 → 第二册 A1 日常句 → 第三册 A2 交流句 → 第四册 B1 表达句。每册 8 课、每课 6 句，一句一句教完整句子，对话按一问一答排好。"
+        title="课程"
+        sub="鹿鸣自编六阶课程：从「Hello，我叫……」开始，一句一句教完整句子，一直走到复合句与长难句。每课两段——先过本课单词（可以打开看一眼，全会就跳过），再练本课句子的语法训练（同样可以跳过）。"
         action={<button className="btn soft" onClick={() => nav({ page: 'import' })}><Icon name="plus" size={17} /> 导入自己的书</button>}
       />
 
-      <div className="book-grid">
-        {BUILTIN_BOOKS.map((b, bi) => {
-          const sentences = b.units.reduce((n, u) => n + u.sentences.length, 0);
-          const learned = b.units.reduce((n, u) => n + u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length, 0);
-          const pct = sentences ? Math.round((learned / sentences) * 100) : 0;
+      <section className="course-top card" data-testid="course-now">
+        <div className="ct-main">
+          <div className="ct-kicker">当前学到</div>
+          <h2 className="ct-title">
+            {curStage.cn} · {curStage.book.title.split('·').slice(-1)[0]?.trim() || curStage.band} · 第 {curOrd} 课
+          </h2>
+          <p className="ct-sub">{cur.title} · {cur.subtitle}</p>
+          <div className="ct-tags">
+            <span className="tag ok">{curStage.band}</span>
+            {state.course?.[cur.id]?.vocabSkipped ? <span className="tag">单词已跳过</span> : <span className="tag">单词 {(cur.vocab || []).length} 个</span>}
+            {state.course?.[cur.id]?.grammarSkipped ? <span className="tag">语法已跳过</span> : <span className="tag">{cur.sentences.length} 句语法训练</span>}
+            {curModeMeta && <span className="tag warn">{curModeMeta.short} {curModePct}%</span>}
+          </div>
+          <div className="bk-progress ct-prog">
+            <div className="pb"><div className="pb-fill" style={{ width: `${curPct}%` }} /></div>
+            <span>本课已学 {curLearned} / {cur.sentences.length} 句 · {curPct}%</span>
+          </div>
+        </div>
+        <div className="ct-side">
+          <button className="btn primary xl" onClick={() => nav({ page: 'lesson', unitId: cur.id })}>
+            <Icon name="play" size={19} /> {curLearned > 0 || curCourse ? '继续这一课' : '进入第一课'} <Icon name="right" size={17} />
+          </button>
+          <div className="ct-total">
+            <span>六阶总进度</span>
+            <b>{totalPct}%</b>
+            <em>已学 {learnedSentences} / {totalSentences} 句 · {allUnits.length} 课</em>
+          </div>
+        </div>
+      </section>
+
+      <div className="stage-list">
+        {STAGES.map((s) => {
+          const units = s.book.units;
+          const total = units.reduce((n, u) => n + u.sentences.length, 0);
+          const learned = units.reduce((n, u) => n + learnedOf(state, u), 0);
+          const pct = total ? Math.round((learned / total) * 100) : 0;
+          const doneLessons = units.filter((u) => u.sentences.every((x) => state.progress[x.id] && state.progress[x.id].lv > 0)).length;
           return (
-            <div className="book-card card builtin" key={b.id}>
-              <button className="bk-cover" onClick={() => nav({ page: 'book', unitId: b.id })} aria-label={b.title}>
-                <span className="bk-cover-t">拾语自编</span>
-                <span className="bk-cover-n">第{['一', '二', '三', '四'][bi] || bi + 1}册</span>
-              </button>
-              <div className="bk-main">
-                <div className="bk-title-row">
-                  <b className="bk-title">{b.title}</b>
-                  <span className="tag ok">{b.level}</span>
-                  <span className="tag">{b.units.length} 课 · {sentences} 句</span>
+            <section className="stage-card card" key={s.id} data-stage={s.id}>
+              <div className="stage-head">
+                <div className="stage-badge">{s.cn}</div>
+                <div className="stage-info">
+                  <div className="stage-title-row">
+                    <h3>{s.cn} · {s.band}</h3>
+                    <span className="tag ok">{s.book.level}</span>
+                    <span className="tag">{units.length} 课 · {total} 句</span>
+                  </div>
+                  <p className="stage-sub">{s.book.subtitle}</p>
                 </div>
-                <div className="bk-subtitle">{b.subtitle}</div>
-                <div className="bk-progress">
+                <div className="stage-prog">
                   <div className="pb"><div className="pb-fill" style={{ width: `${pct}%` }} /></div>
-                  <span>已学 {learned} / {sentences} 句 · {pct}%</span>
-                </div>
-                <div className="bk-actions">
-                  <button className="btn primary sm" onClick={() => nav({ page: 'book', unitId: b.id })}>
-                    打开书 · 开始闯关 <Icon name="right" size={15} />
-                  </button>
+                  <span>{doneLessons}/{units.length} 课学完 · {pct}%</span>
                 </div>
               </div>
-            </div>
+              <div className="lesson-list">
+                {units.map((u, i) => {
+                  const lr = learnedOf(state, u);
+                  const lp = u.sentences.length ? Math.round((lr / u.sentences.length) * 100) : 0;
+                  const cp = state.course?.[u.id];
+                  const lm = isDrillMode(cp?.lastMode) ? cp!.lastMode! : '';
+                  const lmProg = lm ? state.modeProgress?.[lm]?.[u.id] : undefined;
+                  const lmPct = lm && u.sentences.length ? Math.min(100, Math.round((((lmProg?.done || []).length) / u.sentences.length) * 100)) : 0;
+                  const full = lr >= u.sentences.length;
+                  return (
+                    <button className={`lesson-row ${full ? 'done' : ''}`} key={u.id} data-lesson={u.id} onClick={() => nav({ page: 'lesson', unitId: u.id })}>
+                      <span className="lr-idx">{String(cp?.lastIdx != null && lr > 0 && !full ? cp.lastIdx + 1 : i + 1).padStart(2, '0')}</span>
+                      <span className="lr-main">
+                        <span className="lr-title">
+                          {u.title}
+                          {full && <span className="tag ok">已学完</span>}
+                          {!full && lr > 0 && <span className="tag">学到 {lr}/{u.sentences.length} 句</span>}
+                          {cp?.vocabSkipped && <span className="tag">单词跳过</span>}
+                          {cp?.grammarSkipped && <span className="tag">语法跳过</span>}
+                        </span>
+                        <span className="lr-sub">{u.subtitle}{lm ? ` · 最近练「${MODE_META[lm]?.short || lm}」${lmPct}%` : ''}</span>
+                        <span className="lr-bar"><span className="pb"><span className="pb-fill" style={{ width: `${lp}%` }} /></span><em>{lp}%</em></span>
+                      </span>
+                      <span className="lr-go"><Icon name="right" size={17} /></span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </div>
-
-      <section className="pack-block">
-        <div className="pack-title"><span>我的单讲导入</span><em>自己粘贴的零散句子；整本书导入会进「书库」，按同样的闯关方式练。</em></div>
-        {single.length === 0 ? (
-          <div className="empty card small">
-            <p>还没有单讲导入。每行一句「英文 ||| 中文」，粘贴即可生成练习。</p>
-            <div className="row gap">
-              <button className="btn primary" onClick={() => nav({ page: 'import' })}><Icon name="plus" size={17} /> 去导入</button>
-              <button className="btn soft" onClick={() => nav({ page: 'books' })}><Icon name="shelf" size={17} /> 打开书库</button>
-            </div>
-          </div>
-        ) : (
-          <div className="course-grid">
-            {single.map((u) => {
-              const learned = u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
-              return (
-                <button className="course-card card" key={u.id} onClick={() => nav({ page: 'unit', unitId: u.id })}>
-                  <div className="cc-left"><div className="cc-index">导</div><div className="cc-level">{u.level}</div></div>
-                  <div className="cc-body">
-                    <div className="cc-title-row"><h3>{u.title}</h3><span className="cc-status">{u.sentences.length} 句</span></div>
-                    <p className="cc-sub">{u.subtitle}</p>
-                    <code className="cc-pattern">自动拆解 · 仅作断句参考</code>
-                    <div className="cc-foot">
-                      <div className="uc-bar"><span style={{ width: `${Math.round((learned / u.sentences.length) * 100)}%` }} /></div>
-                      <span className="cc-count">{learned}/{u.sentences.length} 句</span>
-                    </div>
-                  </div>
-                  <div className="cc-go"><Icon name="right" size={18} /></div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
     </div>
   );
 }
