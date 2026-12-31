@@ -240,8 +240,8 @@ npm run dist:local
 | 版本 | 日期 | 主题 | 下载 |
 |---|---|---|---|
 | **v1.8.0**（最新） | 2026-12-31 | 改名「拾语 / Shiyu」+ 全尺寸新图标 + 侧栏书页 Logo；新增错题本重练、拼写答错必重抄、接着背（断点续接）、快捷键说明面板；词句 → 拾语全量替换（安装目录 / 主程序 / 备份包 / 文档）；迁移 ciju-study 旧数据 | [下载安装包](https://github.com/keziea/JuXi/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.1) |
-| v1.7.1 | 2026-12-31 | 背单词细节打磨：答错回炉重考、题型冻结（修答完换题型的 bug）、拼写逐字比对、生词本无释义词题型降级、词表「重新熟悉」、听音慢速、每日复习上限、退出确认、连续天数 | [下载安装包](https://github.com/keziea/JuXi/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.1) |
-| v1.7.0 | 2026-12-31 | 改名「词句 / CiJu」（v1.8.0 起再改为拾语 / Shiyu）；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [下载安装包](https://github.com/keziea/JuXi/releases/download/latest/Shiyu-Setup-1.8.0.exe) · [下载压缩包](https://github.com/keziea/JuXi/releases/download/latest/Shiyu-Source-1.8.0.zip) · [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.1) |
+| v1.7.1 | 2026-12-31 | 背单词细节打磨：答错回炉重考、题型冻结（修答完换题型的 bug）、拼写逐字比对、生词本无释义词题型降级、词表「重新熟悉」、听音慢速、每日复习上限、退出确认、连续天数 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.1) |
+| v1.7.0 | 2026-12-31 | 改名「词句 / CiJu」（v1.8.0 起再改为拾语 / Shiyu）；新增完整背单词（3 词库 167 词 + 生词本、间隔重复、新词自评、四题型、拼写、词表、记录/统计联动）；ZIP v5 含 `wordProgress`；旧版「句析」数据自动迁移 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.7.0) |
 | v1.6.0 | 2026-12-31 | 重做「开始闯关」：点书先选类型再列单元；四种主模式（听写·选英文原句 / 听写·选中文意思 / 默写 / 看英文写中文 / 看中文写英文）+ 听音写英文 / 综合闯关 / 混合挑战；每种类型独立记进度（`modeProgress`） | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.6.0) |
 | v1.5.0 | 2026-12-31 | 修复导入书在书库不出现/重启丢失（状态改存 `juxi-state.json`）；新增「学习记录」页与各页“上次学到第几课第几句”标注；数据导出/导入改为 ZIP 全量压缩包（兼容旧 JSON，整份覆盖 / 合并补入） | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.5.0) |
 | v1.4.2 | 2026-12-31 | README 下载按钮放大到 400px；扫描版 PDF 多核并行 OCR 提速约 3 倍 + 缓存预检二次导入几秒出结果；数据导出 / 导入改走系统文件对话框并支持整份覆盖 / 合并补入；下载文件名带版本号 | [版本页](https://github.com/keziea/JuXi/releases/tag/v1.4.2) |
