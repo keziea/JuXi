@@ -1,117 +1,111 @@
 import { BuiltinBook, RawLesson, buildBook } from './course-kit';
 
 /**
- * 第六阶 · 高阶（C1 长难句）
- * 非谓语动词、让步与对比、被动与客观表达、虚拟语气与愿望、强调与倒装，
- * 最后用一段课堂讨论的小对话收口。每课 6 句，全部是完整句。
+ * 第六册 · 学术与正式表达（C1）
+ * 正式衔接、复杂长句、观点论证、让步与反驳、数据与趋势、摘要与总结。
+ * 每课 11~15 句：核心结构配 3~4 个同型变体，练到能连续输出书面句。
  */
 const LESSONS: RawLesson[] = [
   {
     id: 'sy6l1',
-    title: '第 1 课 · 非谓语动词',
-    subtitle: 'doing 作主语 / to do 表目的 / 分词作定语与状语',
-    pattern: 'Doing sth. helps ... ／ To do sth., 主句 ／ 名词 + doing ...',
+    title: '第 1 课 · 此外、然而、就……而言',
+    subtitle: '书面衔接词与正式表达',
+    pattern: 'Furthermore, ... ／ Nevertheless, ... ／ In terms of ...',
     guide: [
-      { h: '动名词作主语，谓语用单数', b: 'Reading every day helps you... 动名词短语作主语看作一件事，谓语动词用单数。' },
-      { h: '分词看主语：主动 doing，被动 done', b: 'The boy sitting by the window... 男孩是主动坐，用 sitting；Encouraged by his parents... 他是被鼓励，用过去分词。' }
+      { h: '递进与转折各有专词', b: 'Furthermore 表递进，Nevertheless 表转折，都要放在句首并加逗号。' },
+      { h: 'in terms of 限定角度', b: 'In terms of cost, the two plans are similar. 先点角度再说判断。' }
     ],
     sents: [
-      'Reading every day helps you remember new words. ||| 每天阅读帮助你记住新单词。 ||| 动名词 Reading 作主语时，谓语用单数 helps。 ||| Reading|subj=阅读 · every day|adv=每天 · helps|verb=帮助 · you|obj=你 · remember|verb=记住 · new words.|obj=新单词',
-      'To improve your English, you should read more books. ||| 为了提高英语水平，你应该多读书。 ||| 不定式 To improve 放在句首表示目的。 ||| To improve|adv=为了提高 · your English,|obj=你的英语， · you|subj=你 · should read|verb=应该读 · more books.|obj=更多的书',
-      'Having finished his homework, he went out to play. ||| 做完作业后，他出去玩了。 ||| 完成式分句表示动作先于主句发生，主语必须和主句一致。 ||| Having finished|adv=做完……之后 · his homework,|obj=他的作业， · he|subj=他 · went out|verb=出去 · to play.|adv=玩',
-      'The teacher asked us to hand in the report on time. ||| 老师要求我们按时交报告。 ||| ask sb. to do sth. = 要求某人做某事。 ||| The teacher|subj=老师 · asked|verb=要求 · us|obj=我们 · to hand in|comp=交上 · the report|obj=报告 · on time.|adv=按时',
-      'The boy sitting by the window is my cousin. ||| 坐在窗边的那个男孩是我的表弟。 ||| 现在分词短语 sitting... 作后置定语，相当于 who is sitting。 ||| The boy|subj=那个男孩 · sitting by the window|attr=坐在窗边 · is|verb=是 · my cousin.|pred=我的表弟',
-      'Encouraged by his parents, he tried again. ||| 在父母的鼓励下，他又试了一次。 ||| 过去分词 Encouraged 表被动，作状语。 ||| Encouraged|adv=被鼓励 · by his parents,|adv=被他的父母， · he|subj=他 · tried|verb=尝试 · again.|adv=又'
+      "Furthermore, the {1} has improved a lot. ||| 此外，{1}已有很大改善。 ||| Furthermore 是书面衔接词，表递进。 ||| Furthermore,|adv=此外 · the {1}|subj={1} · has|verb=已经 · improved|verb=改善 · a lot.|adv=很多 ||| @service~服务,efficiency~效率,quality~质量",
+      "Nevertheless, the result was {1}. ||| 然而，结果是{1}的。 ||| Nevertheless 表转折，比 but 正式。 ||| Nevertheless,|adv=然而 · the result|subj=结果 · was|verb=是 · {1}.|pred={1} ||| @surprising~令人意外,satisfactory~令人满意,disappointing~令人失望",
+      "In terms of {1}, the two plans are similar. ||| 在{1}方面，两个方案相似。 ||| in terms of + 名词 = 在……方面。 ||| In terms of|adv=在……方面 · {1},|obj={1} · the two plans|subj=两个方案 · are|verb=是 · similar.|pred=相似 ||| @cost~成本,quality~质量,time~时间",
+      "This approach is more practical than the previous one. ||| 这种方法比之前的更实用。 ||| approach 表方法，previous 表先前的。 ||| This approach|subj=这种方法 · is|verb=是 · more practical|pred=更实用 · than the previous one.|adv=比之前的",
+      "It is worth noting that the data are consistent. ||| 值得注意的是，数据是一致的。 ||| It is worth noting that ... 是学术常用句式。 ||| It|subj=这 · is|verb=是 · worth|pred=值得 · noting|verb=注意 · that|conn=（连接） · the data|subj=数据 · are|verb=是 · consistent.|pred=一致"
     ]
   },
   {
     id: 'sy6l2',
-    title: '第 2 课 · 让步与对比',
-    subtitle: 'although / while / even if / not as ... as / the more ..., the better ...',
-    pattern: 'Although + 从句, 主句 ／ The + 比较级 ..., the + 比较级 ...',
+    title: '第 2 课 · 从句套从句',
+    subtitle: '复杂长句：although + that / 插入定语从句 / Given that',
+    pattern: 'Although ..., some scholars argue that ... ／ the report, which ..., shows that ...',
     guide: [
-      { h: 'although 和 but 不同时出现', b: 'Although he is young, he knows a lot. 中文可以说「虽然……但是……」，英文只能留一个连接词。' },
-      { h: '越……越……的固定语序', b: 'The more you practice, the better you will speak. 两个分句都用 the + 比较级开头。' }
+      { h: '先让步再立论', b: 'Although the theory is accepted, some scholars argue that ... 一句话里两层意思。' },
+      { h: '插入从句用逗号', b: 'The report, which was published last month, shows that ... 两个逗号夹住补充信息。' }
     ],
     sents: [
-      'Although he is young, he knows a lot about science. ||| 虽然他年纪小，但他懂很多科学知识。 ||| although 引导让步状语从句，主句里不能再加 but。 ||| Although|conn=虽然 · he|subj=他 · is|verb=是 · young,|pred=年幼 · he|subj=他 · knows|verb=知道 · a lot|obj=很多 · about science.|adv=关于科学',
-      'While I understand your point, I still disagree with you. ||| 虽然我理解你的观点，但我仍然不同意你。 ||| while 放在句首也可以表示「虽然」，语气比 although 轻。 ||| While|conn=虽然 · I|subj=我 · understand|verb=理解 · your point,|obj=你的观点， · I|subj=我 · still|adv=仍然 · disagree|verb=不同意 · with you.|adv=你',
-      'He is not as careful as his sister. ||| 他不如他姐姐细心。 ||| 同级比较的否定式：not as + 形容词 + as。 ||| He|subj=他 · is|verb=是 · not|adv=不 · as careful|pred=一样细心 · as his sister.|adv=像他姐姐',
-      'The more you practice, the better you will speak. ||| 你练得越多，说得就越好。 ||| the + 比较级, the + 比较级 = 越……越…… ||| The more|adv=越…… · you|subj=你 · practice,|verb=练习， · the better|adv=越好 · you|subj=你 · will speak.|verb=会说',
-      'Unlike his brother, Tom enjoys quiet evenings at home. ||| 和他哥哥不同，汤姆喜欢在家安静地度过夜晚。 ||| unlike = 不像……，是介词，放在句首作对比。 ||| Unlike|adv=不像 · his brother,|obj=他的哥哥， · Tom|subj=汤姆 · enjoys|verb=喜欢 · quiet evenings|obj=安静的夜晚 · at home.|adv=在家',
-      'Even if it takes a long time, the work is worth doing. ||| 即使要花很长时间，这份工作也值得做。 ||| even if = 即使；be worth doing = 值得做。 ||| Even if|conn=即使 · it|subj=它 · takes|verb=花费 · a long time,|obj=很长时间， · the work|subj=这份工作 · is|verb=是 · worth doing.|pred=值得做的'
+      "Although the theory is widely accepted, some scholars argue that it needs {1}. ||| 尽管这个理论被广泛接受，一些学者认为它需要{1}。 ||| 从句套从句：although + 主句 + that 宾语从句。 ||| Although|conn=尽管 · the theory|subj=这个理论 · is|verb=被 · widely|adv=广泛 · accepted,|verb=接受 · some scholars|subj=一些学者 · argue|verb=认为 · that|conn=（连接） · it|subj=它 · needs|verb=需要 · {1}.|obj={1} ||| @further research~进一步研究,more evidence~更多证据,careful testing~更仔细的检验",
+      "The report, which was published last month, shows that {1}. ||| 上个月发布的那份报告显示，{1}。 ||| 插入式定语从句用逗号隔开。 ||| The report,|subj=那份报告 · which|conn=（指物） · was|verb=被 · published|verb=发布 · last month,|adv=上个月 · shows|verb=显示 · that|conn=（连接） · {1}.|obj={1} ||| @the market is growing~市场在增长,demand has risen~需求已上升,costs are falling~成本在下降",
+      "What makes the study convincing is that {1}. ||| 让这项研究有说服力的是{1}。 ||| What 主语从句 + that 表语从句。 ||| What|subj=……的东西 · makes|verb=使 · the study|obj=这项研究 · convincing|pred=有说服力 · is|verb=是 · that|conn=（连接） · {1}.|pred={1} ||| @it uses real data~它用了真实数据,it lasted ten years~它持续了十年,it involved many people~它有很多人参与",
+      "Given that time is limited, we should focus on the main issue. ||| 鉴于时间有限，我们应聚焦主要问题。 ||| Given that ... 是正式的「考虑到」。 ||| Given that|conn=鉴于 · time|subj=时间 · is|verb=是 · limited,|pred=有限 · we|subj=我们 · should|verb=应当 · focus|verb=聚焦 · on the main issue.|adv=主要问题",
+      "The more we practise, the more confident we become. ||| 我们练得越多，就越自信。 ||| the more ... the more ... 表「越……越……」。 ||| The more|adv=越多 · we|subj=我们 · practise,|verb=练习 · the more|adv=越 · confident|pred=自信 · we|subj=我们 · become.|verb=变得"
     ]
   },
   {
     id: 'sy6l3',
-    title: '第 3 课 · 被动与客观表达',
-    subtitle: 'is spoken / was built / is being cleaned / has been solved / It is said that ...',
-    pattern: 'be + 过去分词 (+ by ...) ／ It is said that + 从句',
+    title: '第 3 课 · 有人主张、证据表明',
+    subtitle: '观点论证与结论句式',
+    pattern: 'argue that ／ the evidence suggests that ／ Therefore, it is reasonable to conclude that ...',
     guide: [
-      { h: '时态跟着 be 变，过去分词不变', b: 'is spoken（现在）、was built（过去）、is being cleaned（进行）、has been solved（完成）——变的是 be，实义动词始终是过去分词。' },
-      { h: 'It is said that ... 是客观说法', b: '据说、据报道、人们认为：It is said / reported / believed that + 从句，避免直接说是谁说的。' }
+      { h: '论点句三件套', b: 'Some people argue that ...、The evidence suggests that ...、Therefore, it is reasonable to conclude that ...。' },
+      { h: 'be explained by', b: 'This can be explained by market demand. 被动句式让论证更客观。' }
     ],
     sents: [
-      'English is spoken all over the world. ||| 全世界都在说英语。 ||| 一般现在时被动语态：is + 过去分词。 ||| English|subj=英语 · is spoken|verb=被说 · all over the world.|adv=全世界',
-      'This bridge was built more than a hundred years ago. ||| 这座桥是一百多年前建的。 ||| 一般过去时被动：was / were + 过去分词。 ||| This bridge|subj=这座桥 · was built|verb=被建造 · more than a hundred years ago.|adv=一百多年前',
-      'The classroom is being cleaned by the students. ||| 教室正在被学生们打扫。 ||| 现在进行时被动：is / are being + 过去分词。 ||| The classroom|subj=教室 · is being cleaned|verb=正在被打扫 · by the students.|adv=被学生们',
-      'The problem has already been solved. ||| 这个问题已经被解决了。 ||| 现在完成时被动：has / have been + 过去分词。 ||| The problem|subj=这个问题 · has|verb=（助动词） · already|adv=已经 · been solved.|verb=被解决',
-      'It is said that the old tree is over five hundred years old. ||| 据说这棵古树有五百多年的历史。 ||| It is said that... = 据说……，是常见的客观表达。 ||| It|subj=（形式主语） · is said|verb=据说 · that|conn=（引导词） · the old tree|subj=这棵古树 · is|verb=是 · over five hundred years old.|pred=五百多岁',
-      'The meeting will be held in the school hall next Friday. ||| 会议将于下周五在学校礼堂举行。 ||| 一般将来时被动：will be + 过去分词。 ||| The meeting|subj=会议 · will be held|verb=将被举行 · in the school hall|adv=在学校礼堂 · next Friday.|adv=下周五'
+      "Some people argue that {1}. ||| 有人主张{1}。 ||| argue that + 句子，表提出论点。 ||| Some people|subj=有些人 · argue|verb=主张 · that|conn=（连接） · {1}.|obj={1} ||| @technology saves time~技术节省时间,education should be free~教育应当免费,cities are getting safer~城市越来越安全",
+      "The evidence suggests that {1}. ||| 证据表明{1}。 ||| evidence suggests that ... 学术常用论证句。 ||| The evidence|subj=证据 · suggests|verb=表明 · that|conn=（连接） · {1}.|obj={1} ||| @the plan works~这个方案有效,the trend will continue~趋势会持续,people care about health~人们关心健康",
+      "In my view, the main reason is {1}. ||| 在我看来，主要原因是{1}。 ||| In my view 比 I think 更书面。 ||| In my view,|adv=在我看来 · the main reason|subj=主要原因 · is|verb=是 · {1}.|pred={1} ||| @the lack of time~缺少时间,the high cost~成本高,poor planning~规划不足",
+      "This can be explained by {1}. ||| 这可以用{1}来解释。 ||| be explained by + 名词，被动句式论证。 ||| This|subj=这 · can|verb=可以 · be|verb=被 · explained|verb=解释 · by {1}.|adv=用{1} ||| @climate change~气候变化,market demand~市场需求,human behaviour~人的行为",
+      "Therefore, it is reasonable to conclude that {1}. ||| 因此，可以合理得出结论：{1}。 ||| Therefore 引出结论。 ||| Therefore,|adv=因此 · it|subj=这 · is|verb=是 · reasonable|pred=合理的 · to conclude|verb=得出结论 · that|conn=（连接） · {1}.|obj={1} ||| @the policy helps~这项政策有帮助,more study is needed~需要更多研究,the change is positive~变化是积极的"
     ]
   },
   {
     id: 'sy6l4',
-    title: '第 4 课 · 虚拟语气与愿望',
-    subtitle: 'If I were you / I wish I could / If ... had done, would have done / would rather do than do',
-    pattern: 'If + 过去时, 主语 + would do ／ If + had done, 主语 + would have done ／ wish + 过去时',
+    title: '第 4 课 · 诚然如此，但是……',
+    subtitle: '让步与反驳',
+    pattern: 'Admittedly, ... ／ While it is true that ..., ／ On the contrary, ...',
     guide: [
-      { h: '与现在相反用过去时，与过去相反用过去完成时', b: 'If I were you, I would... 说的是现在；If she had left earlier, she would not have missed the train. 说的是过去。' },
-      { h: 'suggest / important 后的 should 可省', b: 'He suggested that we (should) start early. 表示建议、要求、重要性的从句里，动词用 (should) + 动词原形。' }
+      { h: '先承认再反驳', b: 'While it is true that costs are high, the benefits outweigh the risks. 先让一步再说服人。' },
+      { h: 'the fact that 同位语', b: 'We should not ignore the fact that errors happen. that 后面解释这个事实。' }
     ],
     sents: [
-      'If I were you, I would accept the offer. ||| 如果我是你，我会接受这个提议。 ||| 与现在事实相反，be 动词一律用 were。 ||| If|conn=如果 · I|subj=我 · were|verb=是 · you,|pred=你， · I|subj=我 · would accept|verb=会接受 · the offer.|obj=这个提议',
-      'I wish I could speak English as well as you. ||| 我希望我能像你一样说一口好英语。 ||| wish 后的从句用过去式，表示与现在相反的愿望。 ||| I|subj=我 · wish|verb=希望 · I|subj=我 · could speak|verb=能说 · English|obj=英语 · as well as|adv=和……一样好 · you.|obj=你',
-      'If she had left earlier, she would not have missed the train. ||| 如果她早点出发，就不会错过火车了。 ||| 与过去事实相反：从句用 had done，主句用 would have done。 ||| If|conn=如果 · she|subj=她 · had left|verb=已经出发 · earlier,|adv=更早， · she|subj=她 · would not have missed|verb=就不会错过 · the train.|obj=火车',
-      'It is important that everyone should follow the rules. ||| 每个人都遵守规则是很重要的。 ||| It is important that ... (should) do 表示「该做某事」。 ||| It|subj=（形式主语） · is|verb=是 · important|pred=重要的 · that|conn=（引导词） · everyone|subj=每个人 · should follow|verb=应该遵守 · the rules.|obj=规则',
-      'I would rather stay at home than go out in such weather. ||| 这种天气我宁愿待在家里也不愿出去。 ||| would rather do A than do B = 宁愿做 A 也不愿做 B。 ||| I|subj=我 · would rather stay|verb=宁愿待 · at home|adv=在家 · than|conn=而不愿 · go out|verb=出去 · in such weather.|adv=在这样的天气里',
-      'He suggested that we should start the meeting early. ||| 他建议我们早点开始会议。 ||| suggest 后的从句常用 should + 动词原形，should 可以省掉。 ||| He|subj=他 · suggested|verb=建议 · that|conn=（引导词） · we|subj=我们 · should start|verb=应该开始 · the meeting|obj=会议 · early.|adv=提前'
+      "Admittedly, the plan has some weaknesses. ||| 诚然，这个方案有些弱点。 ||| Admittedly 先承认对方部分有理。 ||| Admittedly,|adv=诚然 · the plan|subj=方案 · has|verb=有 · some weaknesses.|obj=一些弱点",
+      "On the contrary, the situation is {1}. ||| 恰恰相反，情况是{1}的。 ||| On the contrary 表完全相反。 ||| On the contrary,|adv=恰恰相反 · the situation|subj=情况 · is|verb=是 · {1}.|pred={1} ||| @improving~在改善,much worse~糟糕得多,quite stable~相当稳定",
+      "While it is true that {1}, the benefits outweigh the risks. ||| 虽然{1}是真的，但好处大于风险。 ||| While it is true that ... 先让步再转折。 ||| While|conn=虽然 · it|subj=这 · is|verb=是 · true|pred=真的 · that|conn=（连接） · {1},|obj={1} · the benefits|subj=好处 · outweigh|verb=大于 · the risks.|obj=风险 ||| @costs are high~成本高,change is hard~改变很难,time is short~时间短",
+      "That argument is not convincing enough. ||| 那个论点还不够有说服力。 ||| convincing enough = 足够有说服力。 ||| That argument|subj=那个论点 · is|verb=是 · not|adv=不 · convincing|pred=有说服力 · enough.|adv=足够",
+      "We should not ignore the fact that {1}. ||| 我们不应忽视{1}这一事实。 ||| the fact that ... 是同位语从句。 ||| We|subj=我们 · should|verb=应当 · not|adv=不 · ignore|verb=忽视 · the fact|obj=事实 · that|conn=（连接） · {1}.|attr={1} ||| @errors happen~会出错,resources are limited~资源有限,people differ~人各不同"
     ]
   },
   {
     id: 'sy6l5',
-    title: '第 5 课 · 强调与倒装',
-    subtitle: 'It is ... that ... / Never have I ... / Only in this way can we ... / Not only does ...',
-    pattern: 'It is / was + 被强调部分 + that / who + 其余 ／ 否定词或 Only 放句首 → 部分倒装',
+    title: '第 5 课 · 上涨、下降、占比',
+    subtitle: '数据与趋势表达',
+    pattern: 'increase by / decline sharply / account for / rise from A to B',
     guide: [
-      { h: '强调句去掉 It is ... that 后仍是完整句', b: 'It was Tom who broke the window yesterday. 去掉 It was ... who 剩下 Tom broke the window yesterday，说明强调句成立。' },
-      { h: '否定词、Only + 状语放句首要倒装', b: 'Never have I seen...；Only in this way can we solve... 把助动词或情态动词提到主语前面。' }
+      { h: 'by 表幅度，to 表终点', b: 'increased by ten percent（涨了十个百分点），rose to twenty（涨到二十）。' },
+      { h: 'account for 表占比', b: 'This group accounts for a third of the total. 占三分之一的说法。' }
     ],
     sents: [
-      'It was Tom who broke the window yesterday. ||| 昨天打破窗户的正是汤姆。 ||| 强调句型：It is / was + 被强调部分 + that / who + 其余部分。 ||| It|subj=（强调句型） · was|verb=是 · Tom|pred=汤姆 · who|conn=（强调句连接词） · broke|verb=打破了 · the window|obj=窗户 · yesterday.|adv=昨天',
-      "It is the teacher's encouragement that makes me confident. ||| 正是老师的鼓励让我变得自信。 ||| 强调主语时，后面的动词与强调的部分保持一致。 ||| It|subj=（强调句型） · is|verb=是 · the teacher's encouragement|pred=老师的鼓励 · that|conn=（强调句连接词） · makes|verb=让 · me|obj=我 · confident.|comp=自信",
-      'Never have I seen such a beautiful sunset. ||| 我从未见过如此美丽的日落。 ||| 否定词 Never 放句首，句子用部分倒装：have I seen。 ||| Never|adv=从不 · have|verb=（助动词） · I|subj=我 · seen|verb=见过 · such a beautiful sunset.|obj=如此美丽的日落',
-      'There are many reasons why people choose to live in cities. ||| 人们选择住在城市有很多原因。 ||| There be 句型里 be 的单复数由后面的名词决定。 ||| There|excl=（引导词） · are|verb=有 · many reasons|subj=很多原因 · why|conn=（关系副词） · people|subj=人们 · choose|verb=选择 · to live|verb=住 · in cities.|adv=在城市',
-      'Only in this way can we solve the problem on time. ||| 只有这样我们才能按时解决问题。 ||| Only + 状语放句首，主句用部分倒装：can we solve。 ||| Only|adv=只有 · in this way|adv=这样 · can|verb=（情态动词） · we|subj=我们 · solve|verb=解决 · the problem|obj=问题 · on time.|adv=按时',
-      'Not only does reading widen our minds, but it also improves our writing. ||| 阅读不仅开阔我们的视野，还提高我们的写作能力。 ||| Not only 放句首时，前一个分句倒装：does reading widen... ||| Not only|conn=不仅 · does|verb=（助动词） · reading|subj=阅读 · widen|verb=开阔 · our minds,|obj=我们的视野， · but|conn=而且 · it|subj=它 · also|adv=也 · improves|verb=提高 · our writing.|obj=我们的写作'
+      "The number of users increased by {1} last year. ||| 用户数量去年增长了{1}。 ||| increase by + 幅度 表增长多少。 ||| The number of users|subj=用户数量 · increased|verb=增长 · by {1}|adv=了{1} · last year.|adv=去年 ||| @ten percent~百分之十,five hundred~五百,twice~一倍",
+      "Sales declined sharply in {1}. ||| {1}销量急剧下降。 ||| decline 表下降，sharply 表急剧。 ||| Sales|subj=销量 · declined|verb=下降 · sharply|adv=急剧 · in {1}.|adv=在{1} ||| @the first quarter~第一季度,winter~冬季,2025~2025年",
+      "This group accounts for {1} of the total. ||| 这一群体占总数的{1}。 ||| account for + 比例 表占比。 ||| This group|subj=这一群体 · accounts|verb=占 · for {1}|adv={1} · of the total.|adv=总数 ||| @half~一半,thirty percent~百分之三十,a third~三分之一",
+      "The figure rose from ten to {1} in two years. ||| 这个数字两年内从十上升到{1}。 ||| rise from A to B 表从……升到…… ||| The figure|subj=这个数字 · rose|verb=上升 · from ten|adv=从十 · to {1}|adv=到{1} · in two years.|adv=两年内 ||| @twenty~二十,fifty~五十,a hundred~一百",
+      "Overall, the trend remains stable. ||| 总体来看，趋势保持稳定。 ||| overall 用于总结整体趋势。 ||| Overall,|adv=总体来看 · the trend|subj=趋势 · remains|verb=保持 · stable.|pred=稳定"
     ]
   },
   {
     id: 'sy6l6',
-    title: '第 6 课 · 小对话：一次课堂讨论',
-    subtitle: '把强调、倒装、形式宾语与非谓语放进一段真实的课堂对话',
-    pattern: 'What do you think of ...? ／ I found it so ... that ... ／ Which part do you like best?',
+    title: '第 6 课 · 总之、本文讨论',
+    subtitle: '摘要、总结与论文用语',
+    pattern: 'In conclusion / To sum up / The key point is that ... / This paper mainly discusses ...',
     guide: [
-      { h: 'find + it + 形容词 + that 从句', b: 'I found it so inspiring that I read it twice. it 是形式宾语，真正的宾语是后面的 that 从句。' },
-      { h: '给建议：ask sb. to do sth.', b: 'Our teacher asked us to write a book report. 老师要求我们写一篇读书报告。' }
+      { h: '总结三件套', b: 'In conclusion 总之、To sum up 概括来说、The key point is that 关键在于。' },
+      { h: '论文开头那句', b: 'This paper mainly discusses language learning. 用 mainly 点出重点。' }
     ],
     sents: [
-      'What do you think of the book we read last week? ||| 你觉得我们上周读的那本书怎么样？ ||| What do you think of... = 你觉得……怎么样？ ||| What|obj=什么 · do|verb=（助动词） · you|subj=你 · think of|verb=觉得 · the book|obj=那本书 · we|subj=我们 · read|verb=读了 · last week?|adv=上周',
-      'I found it so inspiring that I read it twice. ||| 我觉得它太鼓舞人心了，我读了两遍。 ||| find + it + 形容词 + that 从句，it 是形式宾语。 ||| I|subj=我 · found|verb=觉得 · it|obj=它 · so inspiring|comp=如此鼓舞人心 · that|conn=以至于 · I|subj=我 · read|verb=读了 · it|obj=它 · twice.|adv=两遍',
-      'Which part do you like best? ||| 你最喜欢哪一部分？ ||| which part 提问「哪一部分」，best 表示最喜欢。 ||| Which part|obj=哪一部分 · do|verb=（助动词） · you|subj=你 · like|verb=喜欢 · best?|adv=最',
-      'I like the ending best, because it gives readers hope. ||| 我最喜欢结尾，因为它给读者希望。 ||| because 引导原因；give sb. sth. = 给某人某物。 ||| I|subj=我 · like|verb=喜欢 · the ending|obj=结尾 · best,|adv=最， · because|conn=因为 · it|subj=它 · gives|verb=给 · readers|obj=读者 · hope.|obj=希望',
-      'Our teacher asked us to write a book report. ||| 老师让我们写一篇读书报告。 ||| ask sb. to do sth.：让某人做某事。 ||| Our teacher|subj=我们的老师 · asked|verb=让 · us|obj=我们 · to write|comp=写 · a book report.|obj=一篇读书报告',
-      'I am going to finish it before Friday. ||| 我打算在周五之前写完。 ||| be going to 表计划；before 后面接时间，主句常用将来时。 ||| I|subj=我 · am|verb=（助动词） · going to finish|verb=打算写完 · it|obj=它 · before Friday.|adv=在周五之前'
+      "In conclusion, {1}. ||| 总之，{1}。 ||| In conclusion 用于最后总结。 ||| In conclusion,|adv=总之 · {1}.|subj={1} ||| @the plan is worth trying~这个方案值得一试,more practice leads to progress~多练就会进步,education matters most~教育最重要",
+      "To sum up, the study {1}. ||| 概括来说，这项研究{1}。 ||| To sum up 表概括收尾。 ||| To sum up,|adv=概括来说 · the study|subj=这项研究 · {1}.|verb={1} ||| @has three limits~有三点局限,offers new evidence~提供了新证据,needs more time~需要更多时间",
+      "The key point is that {1}. ||| 关键在于{1}。 ||| The key point is that ... 点出核心。 ||| The key point|subj=关键点 · is|verb=是 · that|conn=（连接） · {1}.|pred={1} ||| @practice matters~练习很重要,time is limited~时间有限,we must act now~我们必须现在行动",
+      "This paper mainly discusses {1}. ||| 本文主要讨论{1}。 ||| mainly 表「主要」。 ||| This paper|subj=本文 · mainly|adv=主要 · discusses|verb=讨论 · {1}.|obj={1} ||| @language learning~语言学习,reading habits~阅读习惯,study methods~学习方法",
+      "Further research is needed to confirm the result. ||| 还需要进一步研究来确认结果。 ||| be needed to do 表「需要做」。 ||| Further research|subj=进一步研究 · is|verb=被 · needed|verb=需要 · to confirm|verb=确认 · the result.|obj=结果"
     ]
   }
 ];
@@ -119,11 +113,11 @@ const LESSONS: RawLesson[] = [
 export const COURSE_6: BuiltinBook = buildBook(
   {
     id: 'sy-b6',
-    title: '鹿鸣课程 · 第六阶 · 高阶 · 长难句',
+    title: '鹿鸣课程 · 第六阶 · 学术 · 长难句',
     short: '鹿鸣 · 第六阶',
     level: 'C1',
-    subtitle: '非谓语、让步、被动、虚拟、强调与倒装',
-    desc: 'C1 高阶：从会写复合句到会写长难句——非谓语动词、让步与对比、被动与客观表达、虚拟语气、强调句与倒装，最后一课在一段课堂讨论里把它们用起来。'
+    subtitle: '正式衔接、复杂长句、观点论证、让步反驳、数据趋势、摘要总结',
+    desc: 'C1 学术表达：Furthermore / Nevertheless / in terms of、从句嵌套、argue that 论证、让步反驳、数据趋势描述与论文式总结。'
   },
   LESSONS
 );
