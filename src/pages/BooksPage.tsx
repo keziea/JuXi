@@ -40,6 +40,9 @@ export default function BooksPage({ nav }: PageProps) {
             const sentences = b.units.reduce((n, u) => n + u.sentences.length, 0);
             const learned = b.units.reduce((n, u) => n + u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length, 0);
             const pct = sentences ? Math.round((learned / sentences) * 100) : 0;
+            const lp = state.lastPos && state.lastPos.bookId === b.id ? state.lastPos : undefined;
+            const lastRec = lp || (state.records || []).find((r) => r.bookId === b.id);
+            const lastUnit = lastRec ? b.units.find((u) => u.id === lastRec.unitId) : undefined;
             return (
               <div className="book-card card" key={b.id}>
                 <button className="bk-cover" onClick={() => nav({ page: 'book', unitId: b.id })} aria-label={b.title}>
@@ -55,6 +58,26 @@ export default function BooksPage({ nav }: PageProps) {
                     <div className="pb"><div className="pb-fill" style={{ width: `${pct}%` }} /></div>
                     <span>已学 {learned} / {sentences} 句 · {pct}%</span>
                   </div>
+                  {lastRec && (
+                    <div className="bk-last">
+                      <Icon name="check" size={14} /> 上次学到{lastUnit ? `「${lastUnit.title}」` : ''}第 {lastRec.sentenceIndex} / {lastRec.sentenceTotal} 句
+                      <button
+                        className="btn soft sm"
+                        onClick={() =>
+                          lastUnit &&
+                          nav({
+                            page: 'learn',
+                            unitId: lastUnit.id,
+                            mode: (lp?.mode || 'mix') as any,
+                            offset: lp?.offset || 0,
+                            nonce: Date.now()
+                          })
+                        }
+                      >
+                        <Icon name="play" size={14} /> 继续学
+                      </button>
+                    </div>
+                  )}
                   <div className="bk-actions">
                     <button className="btn primary sm" onClick={() => nav({ page: 'book', unitId: b.id })}>
                       打开书 <Icon name="right" size={15} />
