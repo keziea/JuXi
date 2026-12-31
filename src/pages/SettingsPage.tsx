@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PageProps } from '../nav';
 import { Settings } from '../types';
-import { defaultState, exportState, importState, listSnapshots, readSnapshot, SnapInfo, snapshotToday, useStore } from '../state/store';
+import { defaultState, exportState, importState, listSnapshots, mergeState, readSnapshot, SnapInfo, snapshotToday, summaryOfState, useStore } from '../state/store';
 import { todayKey } from '../lib/check';
 import { cacheStats, clearCache, listVoiceProfiles, packCount, speak, speechSupported, SpeakSource, VoiceProfile } from '../lib/tts';
 import { SOURCE_NAME } from '../lib/useSay';
@@ -38,9 +38,9 @@ const mb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)
 export default function SettingsPage({}: PageProps) {
   const { state, update } = useStore();
   const s = state.settings;
-  const [version, setVersion] = useState('1.4.1');
+  const [version, setVersion] = useState('1.4.2');
   const [armed, setArmed] = useState(false);
-  const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean } | null>(null);
+  const [pending, setPending] = useState<{ data: any; name: string; slim?: boolean; summary: ReturnType<typeof summaryOfState> } | null>(null);
   const [msg, setMsg] = useState('');
   const [cache, setCache] = useState<{ count: number; bytes: number; dir: string } | null>(null);
   const [srcNow, setSrcNow] = useState<SpeakSource | null>(null);
@@ -48,6 +48,7 @@ export default function SettingsPage({}: PageProps) {
   const [profiles, setProfiles] = useState<VoiceProfile[]>([]);
   const [sample, setSample] = useState('There is a small garden behind our house.');
   const fileRef = useRef<HTMLInputElement>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pack = packCount();
 
@@ -73,8 +74,12 @@ export default function SettingsPage({}: PageProps) {
   const patch = (p: Partial<Settings>) => update((d) => Object.assign(d.settings, p));
   const flash = (t: string) => {
     setMsg(t);
-    setTimeout(() => setMsg(''), 2400);
+    // 连续操作时清掉上一条提示的定时器，避免旧定时器把新提示提前清空
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setMsg(''), 2800);
   };
+
+  useEffect(() => () => { if (flashTimer.current) clearTimeout(flashTimer.current); }, []);
 
   const previewVoice = (voiceId: string, text = sample || 'There is a small garden behind our house.') => {
     setSrcNow(null);
@@ -90,12 +95,24 @@ export default function SettingsPage({}: PageProps) {
     flash(ok ? '已清空本机发音缓存' : '清理失败，请重试');
   };
 
-  const doExport = () => {
-    const blob = new Blob([exportState(state)], { type: 'application/json' });
+  const doExport = async () => {
+    const json = exportState(state, version);
+    const defaultName = `JuXi-Backup-v${version}-${todayKey()}.json`;
+    const api = window.juxi?.data;
+    if (api?.export) {
+      // 桌面端：弹系统「另存为」，导到哪里由自己选
+      const r = await api.export({ json, defaultName });
+      if (r?.canceled) return;
+      if (r?.ok) flash(`已导出备份：${r.path}`);
+      else flash(`导出失败：${r.error || '未知错误'}`);
+      return;
+    }
+    // 浏览器降级：直接下载到默认下载目录
+    const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `juxi-backup-${todayKey()}.json`;
+    a.download = defaultName;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -103,35 +120,72 @@ export default function SettingsPage({}: PageProps) {
     flash('已导出备份文件到“下载”文件夹');
   };
 
+  const acceptBackupText = (raw: string, name: string) => {
+    const st = importState(raw);
+    if (!st) {
+      flash('这个文件不是有效的句析备份');
+      return;
+    }
+    setPending({ data: st, name, summary: summaryOfState(st) });
+  };
+
+  const pickBackup = async () => {
+    const api = window.juxi?.data;
+    if (api?.import) {
+      // 桌面端：弹系统「打开文件」选备份 JSON
+      const r = await api.import();
+      if (!r || r.canceled) return;
+      if (!r.ok || typeof r.content !== 'string') {
+        flash(`读取备份失败：${r?.error || '未知错误'}`);
+        return;
+      }
+      acceptBackupText(r.content, r.name || '备份文件');
+      return;
+    }
+    fileRef.current?.click();
+  };
+
   const onFile = (f: File | null) => {
     if (!f) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      const st = importState(String(reader.result || ''));
-      if (!st) {
-        flash('这个文件不是有效的句析备份');
-        return;
-      }
-      setPending({ data: st, name: f.name });
-    };
+    reader.onload = () => acceptBackupText(String(reader.result || ''), f.name);
     reader.readAsText(f, 'utf-8');
   };
 
-  const confirmImport = () => {
+  /** replace = 整份覆盖恢复；merge = 只补进备份里新增的书、单元与进度 */
+  const applyImport = (mode: 'replace' | 'merge') => {
     if (!pending) return;
     const data = pending.data;
+    const slim = pending.slim;
+    let added = { addedBooks: 0, addedUnits: 0, addedProgress: 0 };
+    if (mode === 'merge') {
+      // 先在当前状态的副本上算一遍“会新增多少”，用于导出后立即提示（update 回调本身是异步调度的）
+      try {
+        added = mergeState(structuredClone(state), data);
+      } catch {
+        added = { addedBooks: 0, addedUnits: 0, addedProgress: 0 };
+      }
+    }
     update((d) => {
+      if (mode === 'merge') {
+        mergeState(d, data);
+        return;
+      }
       const keepImported = d.imported;
       const keepBooks = d.books;
       Object.assign(d, data);
       // 瘦快照不含书籍正文，回滚时保留当前书库，避免书被“回滚没了”
-      if (pending.slim) {
+      if (slim) {
         d.imported = keepImported;
         d.books = keepBooks;
       }
     });
     setPending(null);
-    flash('备份已恢复');
+    if (mode === 'merge') {
+      flash(`已合并：新增 ${added.addedBooks} 本书、${added.addedUnits} 个单元、${added.addedProgress} 条进度`);
+    } else {
+      flash('备份已恢复（整份覆盖）');
+    }
   };
 
   const restoreSnap = (snap: SnapInfo) => {
@@ -140,7 +194,7 @@ export default function SettingsPage({}: PageProps) {
       flash('这个快照读不出来，可能已损坏');
       return;
     }
-    setPending({ data: st, name: `每日快照 ${snap.date}`, slim: snap.slim });
+    setPending({ data: st, name: `每日快照 ${snap.date}`, slim: snap.slim, summary: summaryOfState(st) });
   };
 
   const doSnapshotNow = () => {
@@ -323,8 +377,12 @@ export default function SettingsPage({}: PageProps) {
         <section className="card set-card">
           <h2><Icon name="info" size={19} /> 数据与备份</h2>
           <div className="set-row wrap">
-            <button className="btn soft sm" onClick={doExport}><Icon name="down" size={16} /> 导出备份（JSON）</button>
-            <button className="btn soft sm" onClick={() => fileRef.current?.click()}><Icon name="up" size={16} /> 从备份恢复</button>
+            <button className="btn primary" onClick={doExport} title="把设置、书库、单元、学习进度、统计与生词本整份导出为一个 JSON 备份文件">
+              <Icon name="down" size={17} /> 导出全部数据（JSON）
+            </button>
+            <button className="btn soft" onClick={pickBackup} title="选择一个句析备份文件，可整份覆盖恢复，也可合并进当前数据">
+              <Icon name="up" size={17} /> 导入数据
+            </button>
             <input
               ref={fileRef}
               type="file"
@@ -340,6 +398,10 @@ export default function SettingsPage({}: PageProps) {
               <Icon name="trash" size={16} /> {armed ? '再点一次确认清空' : '重置全部数据'}
             </button>
           </div>
+          <p className="set-note">
+            导出内容：外观与发音设置、导入的书与单讲课程（含全部单元和句子）、学习进度、统计、生词本与笔记，整份打包成一个 JSON 文件；
+            导出时弹出系统「另存为」自己选位置（默认文件名 <code>JuXi-Backup-v{version}-日期.json</code>）。导入时可选<b>整份覆盖</b>或<b>合并补入</b>（只补进备份里新增的书、单元与进度，保留当前设置与统计）。
+          </p>
 
           <div className="snap-box">
             <div className="snap-head">
@@ -363,12 +425,17 @@ export default function SettingsPage({}: PageProps) {
 
           {pending && (
             <div className="confirm-bar">
-              <span>要用「{pending.name}」覆盖当前全部学习数据吗？</span>
-              <button className="btn primary sm" onClick={confirmImport}>确认导入</button>
+              <span>
+                「{pending.name}」：{pending.summary.books} 本书 · {pending.summary.units} 个单元 · {pending.summary.sentences} 句 · {pending.summary.progress} 条进度。要覆盖当前数据，还是合并进来？
+              </span>
+              <button className="btn primary sm" onClick={() => applyImport('replace')} title="用备份整份覆盖当前全部学习数据">整份覆盖</button>
+              {!pending.slim && (
+                <button className="btn soft sm" onClick={() => applyImport('merge')} title="保留当前数据，只把备份里新增的书、单元与进度补进来">合并补入</button>
+              )}
               <button className="btn ghost sm" onClick={() => setPending(null)}>取消</button>
             </div>
           )}
-          <p className="set-note">学习记录保存在本机应用数据目录。换电脑前导出一份 JSON，在新电脑上恢复即可。</p>
+          <p className="set-note">学习记录保存在本机应用数据目录。换电脑前导出备份，在新电脑上导入即可；每天还会自动留一份本机快照。</p>
         </section>
 
         <section className="card set-card about-card">
