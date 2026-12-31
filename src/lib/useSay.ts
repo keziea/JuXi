@@ -33,6 +33,6 @@ export function useAudioPrefs() {
 export const SOURCE_NAME: Record<SpeakSource, string> = {
   pack: '内置离线包',
   cache: '本机缓存',
-  online: '在线真人音',
+  online: '在线音源（有道/百度）',
   system: '系统语音'
 };
