@@ -1,10 +1,10 @@
 {
-  "name": "juxi-grammar",
-  "version": "1.6.0",
+  "name": "ciju-study",
+  "version": "1.7.0",
   "private": true,
-  "description": "句析 · 英语语法句练工作台（Windows 桌面版）",
+  "description": "词句 · 单词与英语语法句练工作台（Windows 桌面版）",
   "main": "electron/main.cjs",
-  "author": "JuXi",
+  "author": "CiJu",
   "license": "MIT",
   "scripts": {
     "dev": "concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on tcp:127.0.0.1:5173 && electron . --dev\"",
@@ -40,8 +40,8 @@
     "wait-on": "^8.0.4"
   },
   "build": {
-    "appId": "com.juxi.grammar",
-    "productName": "句析",
+    "appId": "com.ciju.study",
+    "productName": "词句",
     "asar": false,
     "compression": "maximum",
     "electronLanguages": [
@@ -70,14 +70,14 @@
         }
       ],
       "icon": "build/icon.ico",
-      "artifactName": "JuXi-Setup-${version}.${ext}"
+      "artifactName": "CiJu-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "句析",
+      "shortcutName": "词句",
       "unicode": true,
       "include": "build/installer.nsh"
     }
