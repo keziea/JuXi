@@ -134,9 +134,14 @@ for (const label of items) {
 try {
   await page.locator('.sidebar >> text=书库').first().click();
   await page.waitForTimeout(500);
+  // v1.9.0：书库最前面固定有拾语自编四册（内置、不可删除），空库时只提示「还没有导入自己的书」
+  const builtinCount = await page.locator('.book-card.builtin').count();
+  if (builtinCount !== 4) throw new Error(`新装书库应内置拾语自编 4 册，实际 ${builtinCount} 册`);
+  const builtinTitles = (await page.locator('.book-card.builtin .bk-title').allInnerTexts()).join(' | ');
+  for (const need of ['第一册', '第二册', '第三册', '第四册']) if (!builtinTitles.includes(need)) throw new Error('书库内置缺册：' + builtinTitles);
   const emptyText = await page.locator('.empty').innerText();
-  if (!emptyText.includes('书库还是空的')) throw new Error('新装书库不是空的');
-  console.log('fresh library empty ok');
+  if (!emptyText.includes('还没有导入自己的书')) throw new Error('新装书库空态提示不对：' + emptyText.slice(0, 40));
+  console.log('fresh library ok: builtin 4 + empty tip, titles =', builtinTitles);
 
   await page.locator('.sidebar >> text=导入').first().click();
   await page.waitForTimeout(600);
