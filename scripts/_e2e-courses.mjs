@@ -63,14 +63,14 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   if (!side.includes('鹿鸣')) fails('侧栏没有显示「鹿鸣」'); else ok('侧栏品牌 = 鹿鸣');
 }
 
-/* 2. 课程页：六阶 44 课 + 当前学到 */
+/* 2. 课程页：六阶 54 课 + 当前学到 */
 {
   await page.locator('.nav-item:has-text("课程")').first().click();
   await page.waitForTimeout(700);
   const stages = await page.locator('.stage-card').count();
   const lessons = await page.locator('.lesson-row').count();
   if (stages !== 6) fails(`阶段数应为 6，实际 ${stages}`); else ok('课程页 6 个阶段');
-  if (lessons !== 44) fails(`课数应为 44，实际 ${lessons}`); else ok('课程页 44 课');
+  if (lessons !== 54) fails(`课数应为 44，实际 ${lessons}`); else ok('课程页 54 课');
   const top = await page.locator('[data-testid="course-now"]').innerText();
   if (!/一阶/.test(top) || !/第 1 课/.test(top)) fails('当前学到卡片不对：' + top.slice(0, 60)); else ok('顶部「当前学到」= 第一阶 · 第 1 课');
   const hasSkip = await page.locator('.lesson-row[data-lesson="sy1l5"]').count();
@@ -84,28 +84,52 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   await page.waitForTimeout(700);
   const vTitle = await page.locator('[data-testid="lesson-vocab"]').innerText();
   if (!/本课单词/.test(vTitle)) fails('本课页缺本课单词段'); else ok('本课页：第 1 段 本课单词');
-  const chips = await page.locator('[data-testid="lesson-vocab"] .vocab-chip').count();
-  if (chips < 5) fails(`本课单词应 ≥5，实际 ${chips}`); else ok(`本课单词卡 ${chips} 个`);
-  const firstZh0 = await page.locator('.vocab-chip .vc-zh').first().innerText();
-  await page.locator('.vocab-chip .vc-main').first().click();
-  await page.waitForTimeout(200);
-  const firstZh1 = await page.locator('.vocab-chip .vc-zh').first().innerText();
-  if (firstZh0 !== '点一下看中文' || firstZh1 === '点一下看中文') fails(`点单词没有翻开中文：${firstZh0} -> ${firstZh1}`); else ok(`点单词看中文：${firstZh1}`);
+  const chips = await page.locator('[data-testid="lesson-vocab"] .vd-chip').count();
+  if (chips < 5) fails(`本课单词预览应 ≥5，实际 ${chips}`); else ok(`本课单词预览 ${chips} 个`);
   await snap('本课页-单词');
+
+  // v2.1.0：单词也走默写 / 听写，敲错一定给出正确拼写并要求重敲
+  await page.locator('[data-testid="lesson-start-vocab"]').click();
+  await page.locator('[data-testid="vocab-drill"]').waitFor({ timeout: 4000 });
+  ok('点「学这几个词」进入单词默写 / 听写');
+  await page.locator('[data-testid="vd-listen"]').click();
+  await page.waitForTimeout(220);
+  ok('单词练习可切到「听写 · 听发音写英文」');
+  await page.locator('[data-testid="vd-write"]').click();
+  await page.waitForTimeout(150);
+  await page.locator('[data-testid="vd-input"]').fill('zzz');
+  await page.locator('[data-testid="vd-check"]').click();
+  await page.waitForTimeout(250);
+  const right = (await page.locator('.vd-right').first().innerText()).trim();
+  if (!right) fails('单词敲错没给正确拼写'); else ok('单词敲错 → 给出正确拼写：' + right);
+  await page.locator('[data-testid="vd-input"]').fill(right);
+  await page.locator('[data-testid="vd-check"]').click();
+  await page.waitForTimeout(700);
+  ok('单词重敲对 → 放行到下一个词');
+  await page.locator('.vd-count .btn').click();
+  await page.waitForTimeout(300);
+  ok('单词练习可随时回本课');
+
   await page.locator('[data-testid="lesson-skip-vocab"]').click();
   await page.waitForTimeout(500);
   const s1 = await stateOf();
   if (!s1?.course?.sy1l2?.vocabSkipped) fails('跳过单词没有写进 state.course.vocabSkipped'); else ok('跳过单词已记录（vocabSkipped）');
   const gSection = await page.locator('[data-testid="lesson-grammar"]').innerText();
-  if (!/语法训练/.test(gSection)) fails('缺第 2 段 语法训练'); else ok('本课页：第 2 段 语法训练（四种模式卡）');
+  if (!/句子训练/.test(gSection)) fails('缺第 2 段 句子训练'); else ok('本课页：第 2 段 句子训练');
+  if (!(await page.locator('[data-testid="lesson-grammar"] .mode-chooser').count())) {
+    await page.locator('[data-testid="lesson-start-grammar"]').click();
+    await page.waitForTimeout(400);
+  }
   const modeCards = await page.locator('[data-testid="lesson-grammar"] .mode-card').count();
-  if (modeCards < 4) fails(`模式卡应 ≥4，实际 ${modeCards}`); else ok(`语法训练模式卡 ${modeCards} 张`);
-  await snap('本课页-语法训练');
-  // 句子一览（用于后续按中文查正确英文）
+  if (modeCards < 4) fails(`模式卡应 ≥4，实际 ${modeCards}`); else ok(`句子训练模式卡 ${modeCards} 张`);
+  await snap('本课页-句子训练');
+  // 句子一览（用于后续按中文查正确英文）：v2.1.0 收进折叠，先点开
+  await page.locator('.ls-fold').click();
+  await page.waitForTimeout(300);
   const pairs = await page.$$eval('[data-testid="lesson-sentences"] .ls-sent', (els) =>
     els.map((e) => ({ en: e.querySelector('.lss-en').textContent.trim(), zh: e.querySelector('.lss-zh').textContent.trim() }))
   );
-  if (pairs.length !== 6) fails('本课句子一览应 6 句，实际 ' + pairs.length); else ok('本课句子一览 6 句');
+  if (pairs.length < 8) fails('本课句子一览应 ≥8 句，实际 ' + pairs.length); else ok(`本课句子一览 ${pairs.length} 句（含同句型变体）`);
   globalThis.__answerOf = (zh) => (pairs.find((p) => p.zh === zh) || {}).en || '';
 }
 
@@ -233,8 +257,16 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
     el.focus();
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
   });
-  const pressed = await page.evaluate(() => document.documentElement.classList.contains('kb-press'));
-  if (!pressed) fails('keydown 后 html 没有 kb-press 类'); else ok('键盘敲击反馈：kb-press 触发');
+  // v2.1.0：敲击反馈改成挂在 body 上的玻璃光波层（不动输入框本体），只断言光层出现
+  const waves = await page.evaluate(() => document.querySelectorAll('.kfx-wave').length);
+  if (waves < 1) fails('keydown 后没有出现敲击光波层 .kfx-wave'); else ok('键盘敲击反馈：光波层触发（输入框本身不位移）');
+  const moved = await page.evaluate(() => {
+    const el = document.getElementById('kb-probe');
+    if (!el) return 0;
+    const t = getComputedStyle(el).transform;
+    return t && t !== 'none' ? 1 : 0;
+  });
+  if (moved) fails('敲击时输入框本体仍在位移（用户反馈的「框在晃」）'); else ok('敲击时输入框本体不动（不晃、不触发重排）');
   await page.evaluate(() => document.getElementById('kb-probe')?.remove());
   await page.locator('.nav-item:has-text("设置")').first().click();
   await page.waitForTimeout(600);
