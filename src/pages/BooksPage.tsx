@@ -1,5 +1,6 @@
 import { PageProps } from '../nav';
 import { listBooks } from '../lib/books';
+import { isDrillMode, modeName } from '../lib/modes';
 import { removeBook, useStore } from '../state/store';
 import { Icon, PageHead } from '../components/ui';
 
@@ -16,7 +17,7 @@ export default function BooksPage({ nav }: PageProps) {
     <div className="page">
       <PageHead
         title="书库"
-        sub="从电脑里选一本电子书，按它自己的单元一课一课练：听写、中译英默写、英译中回译、混合挑战，你自己挑。"
+        sub="点开一本书先选闯关类型：听写（选英文 / 选中文）、默写、看英文写中文、看中文写英文；每种类型分开记进度，再在单元列表里挑一课开始。"
         action={
           <button className="btn primary" onClick={() => nav({ page: 'import' })}>
             <Icon name="plus" size={17} /> 导入书籍
@@ -40,8 +41,12 @@ export default function BooksPage({ nav }: PageProps) {
             const sentences = b.units.reduce((n, u) => n + u.sentences.length, 0);
             const learned = b.units.reduce((n, u) => n + u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length, 0);
             const pct = sentences ? Math.round((learned / sentences) * 100) : 0;
-            const lp = state.lastPos && state.lastPos.bookId === b.id ? state.lastPos : undefined;
-            const lastRec = lp || (state.records || []).find((r) => r.bookId === b.id);
+            const lp =
+              state.lastPos && (state.lastPos.bookId === b.id || b.units.some((u) => u.id === state.lastPos!.unitId))
+                ? state.lastPos
+                : undefined;
+            const lastRec =
+              lp || (state.records || []).find((r) => r.bookId === b.id || b.units.some((u) => u.id === r.unitId));
             const lastUnit = lastRec ? b.units.find((u) => u.id === lastRec.unitId) : undefined;
             return (
               <div className="book-card card" key={b.id}>
@@ -60,7 +65,7 @@ export default function BooksPage({ nav }: PageProps) {
                   </div>
                   {lastRec && (
                     <div className="bk-last">
-                      <Icon name="check" size={14} /> 上次学到{lastUnit ? `「${lastUnit.title}」` : ''}第 {lastRec.sentenceIndex} / {lastRec.sentenceTotal} 句
+                      <Icon name="check" size={14} /> 上次练「{modeName(lastRec.mode)}」{lastUnit ? ` · ${lastUnit.title}` : ''} 第 {lastRec.sentenceIndex} / {lastRec.sentenceTotal} 句
                       <button
                         className="btn soft sm"
                         onClick={() =>
@@ -69,18 +74,18 @@ export default function BooksPage({ nav }: PageProps) {
                             page: 'learn',
                             unitId: lastUnit.id,
                             mode: (lp?.mode || 'mix') as any,
-                            offset: lp?.offset || 0,
+                            ...(isDrillMode(lastRec.mode) ? {} : { offset: lp?.offset || 0 }),
                             nonce: Date.now()
                           })
                         }
                       >
-                        <Icon name="play" size={14} /> 继续学
+                        <Icon name="play" size={14} /> 继续上次
                       </button>
                     </div>
                   )}
                   <div className="bk-actions">
                     <button className="btn primary sm" onClick={() => nav({ page: 'book', unitId: b.id })}>
-                      打开书 <Icon name="right" size={15} />
+                      打开书 · 选类型闯关 <Icon name="right" size={15} />
                     </button>
                     <button className="btn ghost sm danger" onClick={() => del(b.id, b.title)}>
                       <Icon name="trash" size={15} /> 删除
