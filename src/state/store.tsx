@@ -22,6 +22,7 @@ export function defaultState(): State {
       dailyGoal: 6,
       autoSpeak: true,
       sfx: true,
+      voice: 'auto',
       audioVer: AUDIO_VER
     },
     progress: {},
@@ -43,6 +44,7 @@ function normalizeState(s: any): State {
     settings.audioVer = AUDIO_VER;
   }
   if (!['auto', 'pack', 'youdao', 'sys'].includes(settings.engine)) settings.engine = 'auto';
+  if (!settings.voice || typeof settings.voice !== 'string') settings.voice = 'auto';
   return {
     ...d,
     ...s,
@@ -195,8 +197,47 @@ export function removeBook(d: State, bookId: string) {
   d.books = (d.books || []).filter((b) => b.id !== bookId);
 }
 
-export function exportState(state: State): string {
-  return JSON.stringify({ app: 'juxi', version: 1, exportedAt: new Date().toISOString(), state }, null, 2);
+export interface BackupSummary {
+  books: number;
+  units: number;
+  sentences: number;
+  progress: number;
+  lessons: number;
+  words: number;
+  xp: number;
+  streak: number;
+}
+
+/** 统计一份学习数据里有多少内容（导出前 / 导入预览时展示） */
+export function summaryOfState(s: Partial<State> | null | undefined): BackupSummary {
+  const imported = Array.isArray(s?.imported) ? s!.imported : [];
+  const builtinUnits = imported.filter((u) => !u.bookId).length;
+  const sentences = imported.reduce((n, u) => n + (u.sentences ? u.sentences.length : 0), 0);
+  return {
+    books: Array.isArray(s?.books) ? s!.books.length : 0,
+    units: builtinUnits + imported.filter((u) => !!u.bookId).length,
+    sentences,
+    progress: Object.keys(s?.progress || {}).length,
+    lessons: Object.keys(s?.lessons || {}).length,
+    words: Object.keys(s?.words || {}).length,
+    xp: Number(s?.stats?.xp || 0),
+    streak: Number(s?.stats?.streak || 0)
+  };
+}
+
+export function exportState(state: State, appVersion = '1.4.2'): string {
+  return JSON.stringify(
+    {
+      app: 'juxi',
+      version: 2,
+      appVersion,
+      exportedAt: new Date().toISOString(),
+      summary: summaryOfState(state),
+      state
+    },
+    null,
+    2
+  );
 }
 
 export function importState(raw: string): State | null {
@@ -208,6 +249,48 @@ export function importState(raw: string): State | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * 合并导入：保留当前设置、统计与复习记录；把备份里当前没有的书、单元、句子进度、
+ * 单元记录、生词与笔记补进来（按 id 去重，不覆盖已有项）。
+ */
+export function mergeState(target: State, incoming: State): { addedBooks: number; addedUnits: number; addedProgress: number } {
+  let addedBooks = 0;
+  let addedUnits = 0;
+  let addedProgress = 0;
+  const bookIds = new Set((target.books || []).map((b) => b.id));
+  for (const b of incoming.books || []) {
+    if (!bookIds.has(b.id)) {
+      target.books = [...(target.books || []), b];
+      bookIds.add(b.id);
+      addedBooks++;
+    }
+  }
+  const unitIds = new Set((target.imported || []).map((u) => u.id));
+  for (const u of incoming.imported || []) {
+    if (!unitIds.has(u.id)) {
+      target.imported = [...(target.imported || []), u];
+      unitIds.add(u.id);
+      addedUnits++;
+    }
+  }
+  for (const [k, v] of Object.entries(incoming.progress || {})) {
+    if (!target.progress[k]) {
+      target.progress[k] = v;
+      addedProgress++;
+    }
+  }
+  for (const [k, v] of Object.entries(incoming.lessons || {})) {
+    if (!target.lessons[k]) target.lessons[k] = v;
+  }
+  for (const [k, v] of Object.entries(incoming.words || {})) {
+    if (!target.words[k]) target.words[k] = v;
+  }
+  for (const [k, v] of Object.entries(incoming.notes || {})) {
+    if (!target.notes[k]) target.notes[k] = v;
+  }
+  return { addedBooks, addedUnits, addedProgress };
 }
 
 /* ------------------------------ 断点续学 ------------------------------ */
