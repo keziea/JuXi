@@ -22,6 +22,11 @@ contextBridge.exposeInMainWorld('juxi', {
     export: (payload) => ipcRenderer.invoke('data:export', payload),
     import: () => ipcRenderer.invoke('data:import')
   },
+  store: {
+    load: () => ipcRenderer.sendSync('state:load'),
+    save: (json) => ipcRenderer.invoke('state:save', json),
+    saveSync: (json) => ipcRenderer.sendSync('state:saveSync', json)
+  },
   onWinState: (cb) => {
     const handler = (_e, s) => cb(s);
     ipcRenderer.on('win:state', handler);
