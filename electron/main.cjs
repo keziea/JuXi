@@ -34,8 +34,15 @@ function createWindow() {
     frame: false,
     show: false,
     backgroundColor: '#F6F4EF',
-    title: '词句',
-    icon: path.join(__dirname, '..', 'build', 'icon.ico'),
+    title: '鹿鸣',
+    icon: (() => {
+      const cands = [
+        path.join(__dirname, '..', 'dist', 'icon.png'),
+        path.join(__dirname, '..', 'public', 'icon.png'),
+        path.join(__dirname, '..', 'build', 'icon.png')
+      ];
+      return cands.find((p) => fs.existsSync(p)) || cands[0];
+    })(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -432,7 +439,8 @@ ipcMain.handle('ocr:clear', () => {
 const stateFile = () => path.join(app.getPath('userData'), 'juxi-state.json');
 
 /**
- * v1.7.0 品牌升级为「词句」后 userData 目录改为 %APPDATA%\ciju-study（旧版为 %APPDATA%\juxi-grammar，也兼容 %APPDATA%\句析 等中文目录）。
+ * v2.0.0 品牌升级为「鹿鸣 / Luming」后 userData 目录改为 %APPDATA%\luming-study。
+ * 旧目录依次为 %APPDATA%\shiyu-study / 拾语（v1.8–1.9）、ciju-study / 词句（v1.7.x）、juxi-grammar / 句析 / JuXi（v1.0–1.6）。
  * 首次启动时把旧版状态、发音缓存与 OCR 缓存复制过来，避免老用户升级后丢书、丢进度。
  * 带 --user-data-dir 的测试/多开场景跳过，避免把真实旧数据混进干净配置目录。
  */
@@ -443,7 +451,7 @@ function migrateLegacyUserData() {
     const targetState = path.join(targetDir, 'juxi-state.json');
     if (fs.existsSync(targetState)) return;
     const appData = app.getPath('appData');
-    const candidates = ['句析', 'juxi-grammar', 'JuXi'];
+    const candidates = ['shiyu-study', '拾语', 'ciju-study', '词句', 'juxi-grammar', '句析', 'JuXi'];
     for (const name of candidates) {
       const oldDir = path.join(appData, name);
       const oldState = path.join(oldDir, 'juxi-state.json');
@@ -520,12 +528,12 @@ ipcMain.handle('data:export', async (_e, payload) => {
     const json = typeof payload?.json === 'string' ? payload.json : '';
     if (!base64 && !json) return { ok: false, error: '没有可导出的数据' };
     const isZip = !!base64;
-    const safeName = String(payload?.defaultName || (isZip ? 'CiJu-Backup.zip' : 'CiJu-Backup.json')).replace(/[\\/:*?"<>|]/g, '_');
+    const safeName = String(payload?.defaultName || (isZip ? 'Luming-Backup.zip' : 'Luming-Backup.json')).replace(/[\\/:*?"<>|]/g, '_');
     const baseDir = app.getPath('documents') || app.getPath('userData');
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
-      title: isZip ? '导出词句全量备份（压缩包）' : '导出词句数据备份',
+      title: isZip ? '导出鹿鸣全量备份（压缩包）' : '导出鹿鸣数据备份',
       defaultPath: path.join(baseDir, safeName),
-      filters: isZip ? [{ name: '词句全量备份压缩包 (ZIP)', extensions: ['zip'] }] : [{ name: '词句备份文件 (JSON)', extensions: ['json'] }]
+      filters: isZip ? [{ name: '鹿鸣全量备份压缩包 (ZIP)', extensions: ['zip'] }] : [{ name: '鹿鸣备份文件 (JSON)', extensions: ['json'] }]
     });
     if (canceled || !filePath) return { ok: false, canceled: true };
     const ext = isZip ? 'zip' : 'json';
@@ -541,10 +549,10 @@ ipcMain.handle('data:export', async (_e, payload) => {
 ipcMain.handle('data:import', async () => {
   try {
     const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-      title: '选择词句备份（.zip 压缩包，或旧版 .json）',
+      title: '选择鹿鸣备份（.zip 压缩包，或旧版 .json）',
       properties: ['openFile'],
       filters: [
-        { name: '词句备份（ZIP 压缩包 / 旧版 JSON）', extensions: ['zip', 'json'] },
+        { name: '鹿鸣备份（ZIP 压缩包 / 旧版 JSON）', extensions: ['zip', 'json'] },
         { name: 'ZIP 压缩包', extensions: ['zip'] },
         { name: '旧版 JSON 备份', extensions: ['json'] }
       ]
@@ -579,6 +587,10 @@ app.whenReady().then(() => {
   // 让 Chromium 跟随显示器刷新率（60/120/144/165Hz 均由 rAF 对齐），并启用 GPU 光栅化
   app.commandLine.appendSwitch('enable-gpu-rasterization');
   app.commandLine.appendSwitch('enable-zero-copy');
+  // v2.0.0：显式设置 AppUserModelId（与 NSIS 快捷方式一致），任务栏/开始菜单才能正确显示鹿鸣图标而不是系统默认缺省图标
+  if (process.platform === 'win32') {
+    try { app.setAppUserModelId('com.luming.study'); } catch {}
+  }
   migrateLegacyUserData();
   createWindow();
 
