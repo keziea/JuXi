@@ -2,6 +2,8 @@ import { PageProps } from '../nav';
 import { BUILTIN_UNITS } from '../data/curriculum';
 import { dateKeyOffset, fmtMin } from '../lib/check';
 import { LEVEL_NAME } from '../lib/srs';
+import { newWordsLearnedToday, totalDueCount } from '../lib/vocab';
+import { WordProg } from '../types';
 import { useStore } from '../state/store';
 import { Icon, PageHead, RankBadge } from '../components/ui';
 
@@ -38,6 +40,15 @@ export default function StatsPage({ nav }: PageProps) {
 
   const units = [...BUILTIN_UNITS, ...state.imported];
 
+  const wp = Object.values(state.wordProgress || {}) as WordProg[];
+  const wLearned = wp.length;
+  const wMastered = wp.filter((p) => (p.stage || 0) >= 5).length;
+  const wCorrect = wp.reduce((n, p) => n + (p.correct || 0), 0);
+  const wWrong = wp.reduce((n, p) => n + (p.wrong || 0), 0);
+  const wAcc = wCorrect + wWrong ? Math.round((wCorrect / (wCorrect + wWrong)) * 100) : 0;
+  const wTodayNew = newWordsLearnedToday(state);
+  const wDue = totalDueCount(state);
+
   return (
     <div className="page">
       <PageHead title="学习统计" sub="所有数据只保存在这台电脑上。看到进步，才更容易坚持。" />
@@ -47,6 +58,21 @@ export default function StatsPage({ nav }: PageProps) {
         <div className="stat card"><div className="stat-ico t2"><Icon name="target" size={20} /></div><div className="stat-body"><b>{total ? `${acc}%` : '—'}</b><span>累计正确率</span></div></div>
         <div className="stat card"><div className="stat-ico t3"><Icon name="clock" size={20} /></div><div className="stat-body"><b>{fmtMin(Math.round(ms / 1000))}</b><span>投入时间</span></div></div>
         <div className="stat card"><div className="stat-ico t4"><Icon name="flame" size={20} /></div><div className="stat-body"><b>{state.stats.streak || 0} 天</b><span>连续打卡</span></div></div>
+      </section>
+
+      <section className="card stats-vocab">
+        <div className="sv-head">
+          <h3>背单词累计</h3>
+          <button className="btn soft sm" onClick={() => nav({ page: 'vocab' })}>去背单词</button>
+        </div>
+        <div className="sv-grid">
+          <div><b>{wLearned}</b><span>学过单词</span></div>
+          <div><b>{wMastered}</b><span>已掌握</span></div>
+          <div><b>{wTodayNew}</b><span>今日新学</span></div>
+          <div><b>{wDue}</b><span>待复习</span></div>
+          <div><b>{wCorrect + wWrong ? `${wAcc}%` : '—'}</b><span>单词正确率</span></div>
+          <div><b>{wCorrect + wWrong}</b><span>累计作答</span></div>
+        </div>
       </section>
 
       <section className="stats-grid">
