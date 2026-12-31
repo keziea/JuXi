@@ -1864,6 +1864,21 @@ html[data-theme="frost"] input[type="text"] {
   filter: blur(1px);
   opacity: 0;
 }
+/* v2.2.0：打字位置那颗瞬间光点 + 回车的整行闪 */
+.kfx-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98), rgba(130, 142, 255, 0.55) 60%, transparent 72%);
+  box-shadow: 0 0 10px rgba(140, 150, 255, 0.75);
+  pointer-events: none;
+}
+.kfx-bar-enter {
+  width: 60%;
+  background: linear-gradient(90deg, transparent, rgba(150, 200, 255, 0.85), transparent);
+  filter: blur(2px);
+}
 
 .kbd-row .kbd-tip { transition: color 0.12s; }
 
@@ -1882,6 +1897,30 @@ html[data-theme="frost"] input[type="text"] {
 .ct-total em { display: block; font-style: normal; font-size: 12px; color: var(--ink-3); }
 
 .stage-list { display: flex; flex-direction: column; gap: 16px; }
+
+/* 阶跳转胶囊（v2.2.0 八阶后一屏放不下，先给一排直达） */
+.stage-jump {
+  display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 16px;
+  padding: 9px 10px; border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+.sj-pill {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid transparent; background: color-mix(in srgb, var(--card) 80%, transparent);
+  color: var(--ink-2); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+  transition: transform 0.14s cubic-bezier(0.22, 0.9, 0.28, 1), border-color 0.14s, color 0.14s, box-shadow 0.14s;
+}
+.sj-pill em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-3); }
+.sj-pill:hover {
+  color: var(--brand-ink); border-color: color-mix(in srgb, var(--brand-2) 55%, transparent);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.sj-pill:active { transform: translateY(0) scale(0.99); }
+.stage-card { scroll-margin-top: 76px; }
 .stage-card { padding: 18px 20px; }
 .stage-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .stage-badge {
@@ -2121,6 +2160,8 @@ html[data-theme="frost"] input[type="text"] {
   transition: transform 0.12s var(--ease);
 }
 .vd-say:hover { transform: translateY(-1px); }
+.vd-en-word { display: inline-flex; align-items: center; gap: 10px; justify-content: center; font-family: var(--mono); letter-spacing: 0.02em; }
+.vd-say.inline { padding: 0; width: 30px; height: 30px; justify-content: center; border-radius: 50%; }
 .vd-fix { font-size: 12px; color: var(--danger); font-weight: 600; }
 .vd-feedback {
   display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px;
