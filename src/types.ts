@@ -23,6 +23,16 @@ export interface GuideCard {
   b: string;
 }
 
+/** 本课单词卡（v2.0.0）：从语块里抽出的本课核心词块 */
+export interface VocabItem {
+  /** 词 / 词块 */
+  t: string;
+  /** 中文释义 */
+  g: string;
+  /** 在句中充当的成分 */
+  r: Role;
+}
+
 export interface Unit {
   id: string;
   pack: string;
@@ -32,6 +42,8 @@ export interface Unit {
   pattern: string;
   guide: GuideCard[];
   sentences: Sentence[];
+  /** 本课单词（v2.0.0，课程自带；导入的书课时可为空） */
+  vocab?: VocabItem[];
   /** 用户导入的课程会带 auto 标记 */
   auto?: boolean;
   /** 所属书籍 id（书籍导入时写入） */
@@ -50,7 +62,12 @@ export interface BookMeta {
 export type AudioEngine = 'auto' | 'pack' | 'youdao' | 'sys';
 
 export interface Settings {
-  theme: 'mist' | 'ink' | 'parchment';
+  /** 界面主题（v2.0.0 新增 frost 亚克力玻璃，默认） */
+  theme: 'frost' | 'mist' | 'ink' | 'parchment';
+  /** 键盘敲击反馈（v2.0.0）：敲字时的轻微机械键盘声与回弹动效，默认开 */
+  keyFx?: boolean;
+  /** 界面版本号，用于迁移旧默认值 */
+  uiVer?: number;
   fontSize: number;
   rate: number;
   engine: AudioEngine;
@@ -174,6 +191,8 @@ export interface ModeUnitProg {
   best?: string;
   /** 该模式下这一课是否全部学完（通关） */
   passed?: boolean;
+  /** 答错后等待重考的句子 id（v2.0.0：重抄完隔 3 题再考一次，没考完就退出时留着下次补） */
+  recheck?: string[];
   lastAt: number;
 }
 
@@ -201,6 +220,24 @@ export interface State {
   modeProgress?: Record<string, Record<string, ModeUnitProg>>;
   /** 单词记忆进度：小写单词 -> 进度（v1.7.0） */
   wordProgress?: Record<string, WordProg>;
+  /** 课程进度（v2.0.0）：unitId -> 这一课学到哪 */
+  course?: Record<string, CourseLessonProg>;
+}
+
+/** 一课课程的进度（v2.0.0）：单词过没过、语法开没开、最近在练哪种模式 */
+export interface CourseLessonProg {
+  /** 已看过 / 标记会的词（小写） */
+  known?: string[];
+  /** 单词环节跳过 */
+  vocabSkipped?: boolean;
+  /** 语法环节跳过 */
+  grammarSkipped?: boolean;
+  /** 最近练的模式 */
+  lastMode?: string;
+  /** 最近练到第几句（0 起） */
+  lastIdx?: number;
+  /** 最近一次进入的时间 */
+  at: number;
 }
 
 export type SessionMode =
@@ -225,7 +262,7 @@ export interface LastSession {
 }
 
 export interface Route {
-  page: 'dashboard' | 'vocab' | 'records' | 'courses' | 'books' | 'book' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
+  page: 'dashboard' | 'vocab' | 'records' | 'courses' | 'lesson' | 'books' | 'book' | 'read' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
   unitId?: string;
   /** book 详情页用：书 id 也放在 unitId 里 */
   mode?: SessionMode;
