@@ -4,7 +4,7 @@ import { Route, SessionMode, Step, Unit } from '../types';
 import { BUILTIN_UNITS, findUnit } from '../data/curriculum';
 import { buildReviewSteps, buildSession, indexSentences, PlayMode } from '../lib/exercises';
 import { eligibleSentences, isDrillMode, modeName } from '../lib/modes';
-import { rankOf, RANK_DESC } from '../lib/check';
+import { diffWords, DiffTok, judge, normalize, rankOf, RANK_DESC } from '../lib/check';
 import { clearSession, completeSentence, markLesson, notePos, noteSession, recordStep, useStore } from '../state/store';
 import { useAudioPrefs, useSay, SOURCE_NAME } from '../lib/useSay';
 import { setRateOverride, SpeakSource } from '../lib/tts';
@@ -28,6 +28,89 @@ import TransExercise from '../components/TransExercise';
 
 /** 书籍 / 导入的长单元：每次最多练 10 句，学完自动接下一段 */
 const SLICE_SIZE = 10;
+
+/** v2.0.0：答错重抄 + 隔几题重考（默写 / 看中文写英文 / 听音写英文 三类） */
+const REWRITE_TYPES: Step['type'][] = ['recall', 'zh2en', 'dictation'];
+/** 抄对以后隔 3 题再把同一句端上来重考一次 */
+const GAP = 3;
+
+/** 答错后的「照着抄一遍」阶段：抄对一次才放行；之后这句话会插进队列隔 3 题重考 */
+function RewriteStage({ sentence, sayIt, onPass }: { sentence: { en: string; zh: string }; sayIt: (t: string) => void; onPass: (hints: number) => void }) {
+  const [val, setVal] = useState('');
+  const [diff, setDiff] = useState<{ diffs: DiffTok[]; extra: string[] } | null>(null);
+  const [tries, setTries] = useState(0);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const t = setTimeout(() => ref.current?.focus(), 80);
+    return () => clearTimeout(t);
+  }, []);
+  const submit = () => {
+    if (!normalize(val)) return;
+    if (judge(val, sentence.en)) {
+      sfxOk();
+      onPass(tries);
+      return;
+    }
+    sfxBad();
+    setDiff(diffWords(val, sentence.en));
+    setTries((t) => t + 1);
+  };
+  return (
+    <div className="stage-card card rewrite-card fade-up" data-testid="rewrite-stage">
+      <div className="rewrite-head">
+        <span className="fb bad"><Icon name="eye" size={18} /> 这句写错了：先照着正确句子抄对一遍</span>
+        <button className="btn soft sm" onClick={() => sayIt(sentence.en)}>
+          <Icon name="volume" size={16} /> 朗读整句
+        </button>
+      </div>
+      <div className="rewrite-answer">
+        <b className="rw-en">{sentence.en}</b>
+        {sentence.zh && <span className="rw-zh">{sentence.zh}</span>}
+      </div>
+      <textarea
+        ref={ref}
+        className="type-area"
+        rows={2}
+        value={val}
+        placeholder="照着上面的句子抄一遍（大小写、标点写错会提示，抄到全对为止）…"
+        spellCheck={false}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        data-testid="rewrite-input"
+        onChange={(e) => {
+          setVal(e.target.value);
+          if (diff) setDiff(null);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+      />
+      {diff && (
+        <div className="diff-line">
+          <div className="diff-title">对照正确句子（绿色 = 写对，红色 = 写错 / 漏写）</div>
+          <div className="diff-words">
+            {diff.diffs.map((d, i) => (
+              <span key={i} className={`dw ${d.s}`}>{d.t}</span>
+            ))}
+            {diff.extra.length > 0 && <span className="dw-extra">多写：{diff.extra.join(' ')}</span>}
+          </div>
+        </div>
+      )}
+      <div className="ex-tools">
+        <button className="btn primary sm" onClick={submit} data-testid="rewrite-check">
+          <Icon name="check" size={16} /> 检查（Enter）
+        </button>
+        <span className="ex-sub">
+          抄对一次就通过{tries > 0 ? ` · 已抄 ${tries} 次` : ''}；通过后隔 3 题还会再考你一次这一句
+        </span>
+      </div>
+    </div>
+  );
+}
 
 interface SessionPlan {
   steps: Step[];
@@ -85,13 +168,30 @@ export default function Learn({ route, nav, back }: PageProps) {
   const modeKey: SessionMode = route.mode || sessionMode;
 
   const [plan] = useState<SessionPlan>(() => makePlan(units, route, state));
-  const steps = plan.steps;
+  // v2.0.0：上次答错、抄对后还没来得及重考的句子，进这一轮时接在队尾再考一遍
+  const pendingIds0 = useMemo(() => {
+    if (route.mode === 'review') return [] as string[];
+    const fu = findUnit(units, route.unitId);
+    const md = playModeOf(route.mode);
+    const list = (fu && state.modeProgress?.[md]?.[fu.id]?.recheck) || [];
+    return list.filter((id) => plan.steps.some((s) => s.sentenceId === id && REWRITE_TYPES.includes(s.type)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [steps, setSteps] = useState<Step[]>(() => {
+    const base = [...plan.steps];
+    pendingIds0.forEach((id) => {
+      const st = base.find((s) => s.sentenceId === id && REWRITE_TYPES.includes(s.type));
+      if (st) base.push({ ...st, key: st.key + '-pend-' + id, data: { ...st.data, recheck: true, rn: 0 } });
+    });
+    return base;
+  });
+  const pendingRef = useRef<Set<string>>(new Set(pendingIds0));
   const sessionOffset = plan.startIdx;
   const eligibleIds = plan.eligibleIds;
   const map = useMemo(() => indexSentences(units), [units]);
 
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<'work' | 'done'>('work');
+  const [phase, setPhase] = useState<'work' | 'rewrite' | 'done'>('work');
   const [lastInfo, setLastInfo] = useState<DoneInfo>({ success: true, hints: 0 });
   const [rankNow, setRankNow] = useState<string | undefined>(undefined);
   const [finished, setFinished] = useState(false);
@@ -121,6 +221,19 @@ export default function Learn({ route, nav, back }: PageProps) {
   const sentence = found?.sentence;
   const unit = found?.unit;
 
+  /* ---------------------- 待重考清单（抄对后隔 3 题再考的句子） ---------------------- */
+  const persistRecheck = useCallback(() => {
+    const fu = findUnit(units, route.unitId);
+    if (!fu || route.mode === 'review') return;
+    update((d) => {
+      const all = (d.modeProgress ||= {});
+      const byUnit = (all[modeKey] ||= {});
+      const cur = byUnit[fu.id] || { done: [], lastIndex: 0, lastAt: 0 };
+      cur.recheck = Array.from(pendingRef.current);
+      byUnit[fu.id] = cur;
+    });
+  }, [units, route, modeKey, update]);
+
   /* ------------------------------- 完成一步 ------------------------------- */
   const handleDone = useCallback(
     (info: DoneInfo) => {
@@ -138,6 +251,24 @@ export default function Learn({ route, nav, back }: PageProps) {
       const xp = info.success ? Math.max(2, 10 - Math.min(6, (info.hints || 0) * 3)) : 2;
       update((d) => recordStep(d, info.success, ms, xp));
       setXpGained((g) => g + xp);
+
+      // v2.0.0：默写 / 看中写英 / 听音写英文 答错 → 进入「照着抄一遍」阶段；
+      // 抄对后这句话会插到 3 题后再考一次，重考通过才算学会，抄不对或重考又错就一直循环。
+      if (!info.success && REWRITE_TYPES.includes(step.type)) {
+        pendingRef.current.add(sentence.id);
+        persistRecheck();
+        setLastInfo({ success: false, hints: info.hints || 0 });
+        sfxBad();
+        setPhase('rewrite');
+        return;
+      }
+
+      const isRecheck = !!step.data?.recheck;
+      if (isRecheck && info.success) {
+        pendingRef.current.delete(sentence.id);
+        persistRecheck();
+        rec.fail = false; // 重考通过：这一句算学会
+      }
 
       const isLastOfSentence = idx === steps.length - 1 || steps[idx + 1].sentenceId !== step.sentenceId;
       if (isLastOfSentence) {
@@ -174,8 +305,25 @@ export default function Learn({ route, nav, back }: PageProps) {
       else sfxBad();
       setPhase('done');
     },
-    [phase, sentence, unit, idx, steps, step, update, route, modeKey, sessionOffset, eligibleIds]
+    [phase, sentence, unit, idx, steps, step, update, route, modeKey, sessionOffset, eligibleIds, persistRecheck]
   );
+
+  /** 重抄通过：把这一句的「重考副本」插到 3 题后；原题先揭晓答案，让用户看清再继续 */
+  const passRewrite = (hintsN: number) => {
+    const rn = (step?.data?.rn || 0) + 1;
+    if (step) {
+      const clone: Step = { ...step, key: `${step.key}-r${rn}-${Date.now()}`, data: { ...step.data, recheck: true, rn } };
+      setSteps((prev) => {
+        const arr = [...prev];
+        const at = Math.min(arr.length, idx + 1 + GAP);
+        arr.splice(at, 0, clone);
+        return arr;
+      });
+    }
+    setRankNow(undefined);
+    setLastInfo({ success: false, hints: (lastInfo.hints || 0) + hintsN });
+    setPhase('done');
+  };
 
   /* ------------------------------- 下一步 ------------------------------- */
   const next = () => {
@@ -509,8 +657,12 @@ export default function Learn({ route, nav, back }: PageProps) {
             {step.type === 'guess' && <GuessExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'chunk' && <ChunkExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'cloze' && <ClozeExercise sentence={sentence} step={step} onDone={handleDone} />}
-            {(step.type === 'recall' || step.type === 'zh2en') && <RecallExercise sentence={sentence} step={step} onDone={handleDone} />}
-            {step.type === 'dictation' && <DictationExercise sentence={sentence} step={step} onDone={handleDone} />}
+            {(step.type === 'recall' || step.type === 'zh2en') && (
+              <RecallExercise sentence={sentence} step={step} onDone={handleDone} failFast={REWRITE_TYPES.includes(step.type)} />
+            )}
+            {step.type === 'dictation' && (
+              <DictationExercise sentence={sentence} step={step} onDone={handleDone} failFast={REWRITE_TYPES.includes(step.type)} />
+            )}
             {step.type === 'en2zh' && <TransExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'listen' && <ListenExercise sentence={sentence} step={step} onDone={handleDone} />}
           </div>
@@ -521,6 +673,15 @@ export default function Learn({ route, nav, back }: PageProps) {
               {(step.type === 'guess' || step.type === 'listen') ? '数字键 1–4 选择 · ' : ''}空格 重播这一句 · 右上角可切美音 / 英音 / 慢速
             </span>
           </div>
+        )}
+
+        {phase === 'rewrite' && (
+          <>
+            <RewriteStage sentence={sentence} sayIt={sayIt} onPass={passRewrite} />
+            <div className="kbd-row">
+              <span className="kbd-tip">照着正确句子抄一遍 · 按 Enter 检查 · 抄对后隔 3 题会再考你一次这一句</span>
+            </div>
+          </>
         )}
 
         {phase === 'done' && (
