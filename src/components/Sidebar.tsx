@@ -8,6 +8,7 @@ import { LogoMark } from './Logo';
 
 const NAV: { page: Route['page']; label: string; icon: IconName; group: string }[] = [
   { page: 'dashboard', label: '今日学习', icon: 'home', group: '学习' },
+  { page: 'records', label: '学习记录', icon: 'check', group: '学习' },
   { page: 'courses', label: '语法课程', icon: 'book', group: '学习' },
   { page: 'books', label: '书库', icon: 'shelf', group: '学习' },
   { page: 'review', label: '间隔复习', icon: 'review', group: '学习' },
@@ -24,7 +25,7 @@ const GROUPS = ['学习', '查阅', '工具'];
 
 export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) => void }) {
   const { state } = useStore();
-  const [version, setVersion] = useState('1.3.0');
+  const [version, setVersion] = useState('1.6.0');
   useEffect(() => {
     window.juxi?.version().then(setVersion).catch(() => {});
   }, []);
