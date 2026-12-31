@@ -20,18 +20,22 @@ export const TYPE_LABEL: Record<Step['type'], string> = {
   guess: '猜一猜 · 句子成分',
   chunk: '拼块成句',
   cloze: '挖空填空',
-  recall: '中译英默写',
-  dictation: '听写',
-  en2zh: '英译中回译'
+  recall: '默写',
+  zh2en: '看中文写英文',
+  dictation: '听音写英文',
+  en2zh: '看英文写中文',
+  listen: '听写 · 四选一'
 };
 
 export const TYPE_TIP: Record<Step['type'], string> = {
   guess: '先认一认：这个语块在句子里担什么角色？',
   chunk: '把打散的语块按顺序拼回完整句子。',
   cloze: '看中文，把挖掉的语块补全（按 Enter 检查）。',
-  recall: '看中文，凭记忆写出完整英文句子（按 Enter 检查）。',
+  recall: '看中文，敲出完整英文句子（按 Enter 或点「检查」）。',
+  zh2en: '看中文，敲出完整英文句子（按 Enter 或点「检查」）。',
   dictation: '听发音，把听到的句子写下来（按 Enter 检查）。',
-  en2zh: '看英文，用自己的话写出中文意思（意思对即可，按 Enter 检查）。'
+  en2zh: '看英文，写出中文意思（意思对即可，按 Enter 检查）。',
+  listen: '听发音，从四个选项里选出正确的一项（数字键 1–4 也可以选）。'
 };
 
 /* ---------------------------------- 猜一猜 ---------------------------------- */
