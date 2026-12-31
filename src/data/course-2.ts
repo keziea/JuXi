@@ -154,8 +154,8 @@ const LESSONS: RawLesson[] = [
 export const COURSE_2: BuiltinBook = buildBook(
   {
     id: 'sy-b2',
-    title: '拾语句课 · 第二册 · 日常句',
-    short: '拾语 · 第二册',
+    title: '鹿鸣课程 · 第二阶 · 日常 · 日常句',
+    short: '鹿鸣 · 第二阶',
     level: 'A1',
     subtitle: '我的一天、我喜欢的东西、现在做什么、天气、问路、买东西',
     desc: 'A1 基础：一般现在时与现在进行时、天气、There be 与方位、购物、问路，最后一课在餐馆点餐。'
