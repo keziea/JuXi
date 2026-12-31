@@ -4,17 +4,22 @@ import { todayKey, dateKeyOffset } from '../lib/check';
 import { schedule } from '../lib/srs';
 import { scheduleWord } from '../lib/vocab';
 import { setSfxMuted } from '../lib/sfx';
+import { isBuiltinUnitId } from '../data/curriculum';
 
 const KEY = 'juxi.state.v1';
 const SNAP_PREFIX = 'juxi.snap.';
 const SNAP_KEEP = 7;
 /** 发音设置版本：1 = 内置离线发音包成为默认（v1.3.0 起） */
 const AUDIO_VER = 1;
+/** 界面版本：2 = 亚克力玻璃主题 frost 成为默认（v2.0.0 起） */
+const UI_VER = 2;
 
 export function defaultState(): State {
   return {
     settings: {
-      theme: 'mist',
+      theme: 'frost',
+      keyFx: true,
+      uiVer: UI_VER,
       fontSize: 17,
       rate: 1.0,
       engine: 'auto',
@@ -37,7 +42,8 @@ export function defaultState(): State {
     notes: {},
     records: [],
     modeProgress: {},
-    wordProgress: {}
+    wordProgress: {},
+    course: {}
   };
 }
 
@@ -53,6 +59,13 @@ function normalizeState(s: any): State {
   if (!settings.voice || typeof settings.voice !== 'string') settings.voice = 'auto';
   settings.wordDailyNew = Math.min(100, Math.max(1, Math.round(Number(settings.wordDailyNew) || 10)));
   settings.wordDailyReview = Math.min(200, Math.max(5, Math.round(Number(settings.wordDailyReview) || 40)));
+  // v2.0.0：亚克力玻璃主题 frost 成为默认；旧版本的默认 mist 自动迁到 frost，手选的 ink / parchment 保留
+  if (settings.uiVer !== UI_VER) {
+    if (!settings.theme || settings.theme === 'mist') settings.theme = 'frost';
+    settings.uiVer = UI_VER;
+  }
+  if (!['frost', 'mist', 'ink', 'parchment'].includes(settings.theme)) settings.theme = 'frost';
+  if (typeof settings.keyFx !== 'boolean') settings.keyFx = true;
   return {
     ...d,
     ...s,
@@ -64,7 +77,8 @@ function normalizeState(s: any): State {
     notes: s.notes && typeof s.notes === 'object' ? s.notes : {},
     records: Array.isArray(s.records) ? s.records : [],
     modeProgress: s.modeProgress && typeof s.modeProgress === 'object' ? s.modeProgress : {},
-    wordProgress: s.wordProgress && typeof s.wordProgress === 'object' ? s.wordProgress : {}
+    wordProgress: s.wordProgress && typeof s.wordProgress === 'object' ? s.wordProgress : {},
+    course: s.course && typeof s.course === 'object' ? s.course : {}
   };
 }
 
@@ -279,6 +293,18 @@ export function completeSentence(d: State, sentenceId: string, ok: boolean, rank
       else if (meta.sentenceTotal > 0) cur.passed = cur.done.length >= meta.sentenceTotal;
       cur.lastAt = at;
       byUnit[meta.unitId] = cur;
+      // v2.0.0：课程课记下「最近在练哪种模式、练到第几句」，课程页与本课页据此显示进度
+      if (isBuiltinUnitId(meta.unitId)) {
+        const c = (d.course ||= {});
+        const cc = c[meta.unitId] || { known: [], at: 0 };
+        c[meta.unitId] = {
+          ...cc,
+          lastMode: meta.mode,
+          lastIdx: Math.max(0, (meta.sentenceIndex || 1) - 1),
+          grammarSkipped: false,
+          at
+        };
+      }
     }
   }
 }
@@ -376,11 +402,11 @@ export function summaryOfState(s: Partial<State> | null | undefined): BackupSumm
   };
 }
 
-export function exportState(state: State, appVersion = '1.9.0'): string {
+export function exportState(state: State, appVersion = '2.0.0'): string {
   return JSON.stringify(
     {
-      app: 'juxi',
-      version: 5,
+      app: 'luming',
+      version: 6,
       appVersion,
       exportedAt: new Date().toISOString(),
       summary: summaryOfState(state),
@@ -470,6 +496,27 @@ export function mergeState(target: State, incoming: State): { addedBooks: number
   }
   if (!target.lastPos && incoming.lastPos) target.lastPos = incoming.lastPos;
   if (!target.lastSession && incoming.lastSession) target.lastSession = incoming.lastSession;
+  // v2.0.0：课程进度（单词过了几个、跳过没有、最近练到哪种模式）按「谁更新用谁」的原则合并
+  if (incoming.course && typeof incoming.course === 'object') {
+    const tCourse = (target.course ||= {});
+    for (const [uid, p] of Object.entries(incoming.course)) {
+      if (!p || typeof p !== 'object') continue;
+      const cur = tCourse[uid];
+      if (!cur) {
+        tCourse[uid] = { ...p, known: Array.isArray(p.known) ? [...p.known] : [] };
+        continue;
+      }
+      const latest = (p.at || 0) >= (cur.at || 0) ? p : cur;
+      tCourse[uid] = {
+        known: Array.from(new Set([...(cur.known || []), ...(p.known || [])])),
+        vocabSkipped: !!(cur.vocabSkipped || p.vocabSkipped),
+        grammarSkipped: !!(cur.grammarSkipped || p.grammarSkipped),
+        lastMode: latest.lastMode || cur.lastMode,
+        lastIdx: latest.lastIdx ?? cur.lastIdx,
+        at: Math.max(cur.at || 0, p.at || 0)
+      };
+    }
+  }
   if (incoming.modeProgress && typeof incoming.modeProgress === 'object') {
     const tAll = (target.modeProgress ||= {});
     for (const [mode, units] of Object.entries(incoming.modeProgress)) {
