@@ -68,6 +68,8 @@ export interface Settings {
   wordDailyNew?: number;
   /** 背单词（v1.7.0）：每日到期复习上限，默认 40 */
   wordDailyReview?: number;
+  /** 背单词（v1.8.0）：拼写答错后必须照着正确拼写抄一遍才能进下一词，默认开 */
+  wordSpellRewrite?: boolean;
 }
 
 export interface SenProg {
