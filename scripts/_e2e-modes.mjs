@@ -49,7 +49,7 @@ async function progOf(mode) {
 }
 
 // 1) 导入三句小书
-await page.locator('.sidebar >> text=导入书籍').first().click();
+await page.locator('[data-testid="nav-more"]').click(); await page.waitForTimeout(300); await page.locator('.sidebar >> text=导入书籍').first().click();
 await page.waitForTimeout(500);
 await page.locator('.seg-btn:has-text("粘贴单讲课程")').click();
 await page.waitForTimeout(300);
