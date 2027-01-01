@@ -647,8 +647,7 @@ export default function VocabPage({ nav }: PageProps) {
         action={
           <div className="vocab-head-actions">
             <button className="btn soft sm" onClick={() => setView('browse')} disabled={!deckWordsList.length}><Icon name="eye" size={16} /> 看词表</button>
-            <button className="btn soft sm" onClick={() => nav({ page: 'words' })}><Icon name="star" size={16} /> 生词本</button>
-            <button className="btn ghost sm" onClick={() => setHelpOpen(true)} title="快捷键说明（按 ? 也能打开）" data-testid="vocab-help"><Icon name="info" size={16} /> 快捷键</button>
+            <button className="icon-btn" onClick={() => setHelpOpen(true)} title="快捷键说明（按 ? 也能打开）" data-testid="vocab-help"><Icon name="info" size={16} /></button>
           </div>
         }
       />
