@@ -46,7 +46,7 @@ function RewriteStage({ sentence, sayIt, onPass }: { sentence: { en: string; zh:
     return () => clearTimeout(t);
   }, []);
   const submit = () => {
-    if (!normalize(val)) return;
+    // v2.5.0：空着按 Enter 也照样检测（显示整句红字对照，接着抄）
     if (judge(val, sentence.en)) {
       sfxOk();
       onPass(tries);
