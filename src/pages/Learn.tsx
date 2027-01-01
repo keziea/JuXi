@@ -17,6 +17,7 @@ import { Icon, RankBadge, Ring } from '../components/ui';
 import {
   ChunkExercise,
   ClozeExercise,
+  CopyExercise,
   DictationExercise,
   DoneInfo,
   GuessExercise,
@@ -121,8 +122,15 @@ interface SessionPlan {
 }
 
 function playModeOf(m?: string): PlayMode {
-  if (m === 'listen-en' || m === 'listen-zh' || m === 'recall' || m === 'zh2en' || m === 'en2zh' || m === 'dictation' || m === 'all') return m;
+  if (m === 'listen-en' || m === 'listen-zh' || m === 'recall' || m === 'zh2en' || m === 'en2zh' || m === 'dictation' || m === 'copy' || m === 'all') return m;
   return 'mix';
+}
+
+/** 从含 {1} 的模板句里提取这一变体填进去的词（用于「同句型换词试读」小片标签） */
+function slotLabelOf(template: string, en: string): string {
+  const esc = template.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\\{1\\}', '(.+?)');
+  const m = en.match(new RegExp('^' + esc + '$'));
+  return m ? m[1] : en;
 }
 
 /** 按「模式 + 这一课已经完成的句子」算出本次从哪一句开始、练哪几句 */
@@ -382,11 +390,15 @@ export default function Learn({ route, nav, back }: PageProps) {
   };
 
   /* --------------------------- 自动朗读 + 快捷键 --------------------------- */
+  const variantPeers = sentence?.variant && unit
+    ? unit.sentences.filter((x) => x.variant === sentence.variant && x.id !== sentence.id)
+    : [];
+
   useEffect(() => {
     if (finished || !sentence) return;
     if (phase === 'done') {
       if (state.settings.autoSpeak) sayIt(sentence.en);
-    } else if ((step.type === 'chunk' || step.type === 'en2zh') && state.settings.autoSpeak) {
+    } else if ((step.type === 'chunk' || step.type === 'en2zh' || step.type === 'copy') && state.settings.autoSpeak) {
       sayIt(sentence.en);
     }
   }, [idx, phase, finished]);
@@ -645,7 +657,18 @@ export default function Learn({ route, nav, back }: PageProps) {
           <div className="stage-card card fade-up">
             <div className="stage-meta">
               <span className="type-chip">
-                <Icon name={step.type === 'dictation' ? 'volume' : step.type === 'guess' ? 'target' : step.type === 'chunk' ? 'magic' : 'book'} size={15} />
+                <Icon
+                  name={
+                    step.type === 'dictation' ? 'headphone'
+                      : step.type === 'copy' ? 'pen'
+                      : step.type === 'guess' ? 'target'
+                      : step.type === 'chunk' ? 'magic'
+                      : step.type === 'en2zh' ? 'translate'
+                      : step.type === 'recall' || step.type === 'zh2en' ? 'pen'
+                      : 'volume'
+                  }
+                  size={15}
+                />
                 {TYPE_LABEL[step.type]}
               </span>
               <span className="stage-tip">{TYPE_TIP[step.type]}</span>
@@ -666,13 +689,29 @@ export default function Learn({ route, nav, back }: PageProps) {
               )}
               {step.type === 'cloze' && <p className="prompt-zh">{sentence.zh || '把空格里的英文补全'}</p>}
               {(step.type === 'recall' || step.type === 'zh2en') && <p className="prompt-zh">{sentence.zh || '（本句没有中文）'}</p>}
+              {step.type === 'copy' && (
+                <>
+                  <p className="prompt-en">{sentence.en}</p>
+                  {sentence.zh && <p className="copy-sub-zh">{sentence.zh}</p>}
+                </>
+              )}
               {step.type === 'en2zh' && (
                 <>
                   <p className="prompt-en">{sentence.en}</p>
-                  <p className="prompt-zh small">看英文，把这句话的中文意思写出来（按 Enter 或点「检查」）。</p>
+                  <p className="prompt-zh small">把这句话的中文意思写在下面（意思对即可）。</p>
                 </>
               )}
-              {step.type === 'dictation' && <p className="prompt-zh small">听发音，写出你听到的完整句子（中文在核对后显示）。</p>}
+              {step.type === 'dictation' && <p className="prompt-zh small">仔细听发音，把你听到的完整英文句子敲在下面（核对后会显示中文）。</p>}
+              {variantPeers.length > 0 && (
+                <div className="variant-strip">
+                  <span className="vs-label">同句型换词试读（点一下听整句，不用敲）：</span>
+                  {variantPeers.map((p) => (
+                    <button key={p.id} type="button" className="vs-chip" title={`${p.en} — ${p.zh}`} onClick={() => sayIt(p.en)}>
+                      <Icon name="volume" size={12} /> {sentence.variant ? slotLabelOf(sentence.variant, p.en) : p.zh}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             )}
 
@@ -685,6 +724,7 @@ export default function Learn({ route, nav, back }: PageProps) {
             {step.type === 'dictation' && (
               <DictationExercise sentence={sentence} step={step} onDone={handleDone} failFast={REWRITE_TYPES.includes(step.type)} />
             )}
+            {step.type === 'copy' && <CopyExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'en2zh' && <TransExercise sentence={sentence} step={step} onDone={handleDone} />}
             {step.type === 'listen' && <ListenExercise sentence={sentence} step={step} onDone={handleDone} />}
           </div>
