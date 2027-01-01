@@ -7,27 +7,32 @@ import { useStore } from '../state/store';
 import { Icon, IconName } from './ui';
 import { LogoMark } from './Logo';
 
-const NAV: { page: Route['page']; label: string; icon: IconName; group: string }[] = [
-  { page: 'dashboard', label: '今日学习', icon: 'home', group: '学习' },
-  { page: 'vocab', label: '背单词', icon: 'word', group: '学习' },
-  { page: 'records', label: '学习记录', icon: 'check', group: '学习' },
-  { page: 'courses', label: '课程', icon: 'book', group: '学习' },
-  { page: 'books', label: '书库', icon: 'shelf', group: '学习' },
-  { page: 'review', label: '间隔复习', icon: 'review', group: '学习' },
-  { page: 'library', label: '语法库', icon: 'library', group: '查阅' },
-  { page: 'phonetics', label: '音标教室', icon: 'sound', group: '查阅' },
-  { page: 'words', label: '生词本', icon: 'word', group: '查阅' },
-  { page: 'resources', label: '权威资源', icon: 'link', group: '查阅' },
-  { page: 'import', label: '导入书籍', icon: 'plus', group: '工具' },
-  { page: 'stats', label: '学习统计', icon: 'chart', group: '工具' },
-  { page: 'settings', label: '设置', icon: 'gear', group: '工具' }
+/**
+ * 侧栏（v2.3.0 减负）
+ * ------------------------------------------------------------------
+ * 以前一屏 13 个入口，三组并排，新用户根本不知道该点哪个。
+ * 现在只露 5 个每天要用的（今日学习 / 课程 / 背单词 / 书库 / 学习记录），
+ * 其余（间隔复习、语法库、音标教室、生词本、权威资源、导入书籍、学习统计）
+ * 收进「更多」里，设置固定在最下面——天天用的留在眼前，偶尔用的点一下再出来。
+ */
+const NAV: { page: Route['page']; label: string; icon: IconName; group: 'main' | 'more'; badge?: 'review' | 'vocab' }[] = [
+  { page: 'dashboard', label: '今日学习', icon: 'home', group: 'main' },
+  { page: 'courses', label: '课程', icon: 'book', group: 'main' },
+  { page: 'vocab', label: '背单词', icon: 'word', group: 'main', badge: 'vocab' },
+  { page: 'books', label: '书库', icon: 'shelf', group: 'main' },
+  { page: 'records', label: '学习记录', icon: 'check', group: 'main' },
+  { page: 'review', label: '间隔复习', icon: 'review', group: 'more', badge: 'review' },
+  { page: 'words', label: '生词本', icon: 'word', group: 'more' },
+  { page: 'library', label: '语法库', icon: 'library', group: 'more' },
+  { page: 'phonetics', label: '音标教室', icon: 'sound', group: 'more' },
+  { page: 'resources', label: '权威资源', icon: 'link', group: 'more' },
+  { page: 'import', label: '导入书籍', icon: 'plus', group: 'more' },
+  { page: 'stats', label: '学习统计', icon: 'chart', group: 'more' }
 ];
-
-const GROUPS = ['学习', '查阅', '工具'];
 
 export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) => void }) {
   const { state } = useStore();
-  const [version, setVersion] = useState('2.0.0');
+  const [version, setVersion] = useState('2.2.0');
   useEffect(() => {
     window.juxi?.version().then(setVersion).catch(() => {});
   }, []);
@@ -48,6 +53,28 @@ export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) 
               : 'courses'
           : route.page;
 
+  // 「更多」默认收起；当前页属于更多组时自动展开，用户收起来后按他自己的来
+  const activeInMore = NAV.some((n) => n.group === 'more' && n.page === activePage);
+  const [moreOpen, setMoreOpen] = useState(activeInMore);
+  useEffect(() => {
+    if (activeInMore) setMoreOpen(true);
+  }, [activeInMore]);
+
+  const item = (n: (typeof NAV)[number]) => (
+    <button
+      key={n.page}
+      className={`nav-item ${activePage === n.page ? 'active' : ''}`}
+      onClick={() => nav({ page: n.page })}
+    >
+      <Icon name={n.icon} size={19} />
+      <span className="nav-label">{n.label}</span>
+      {n.badge === 'review' && due > 0 && <span className="nav-badge">{due}</span>}
+      {n.badge === 'vocab' && wordDue > 0 && <span className="nav-badge">{wordDue}</span>}
+    </button>
+  );
+
+  const moreBadge = due > 0 && !activeInMore ? due : 0;
+
   return (
     <aside className="sidebar">
       <div className="side-logo">
@@ -59,23 +86,24 @@ export default function Sidebar({ route, nav }: { route: Route; nav: (r: Route) 
       </div>
 
       <nav className="side-nav">
-        {GROUPS.map((g) => (
-          <div className="nav-group" key={g}>
-            <div className="nav-group-title">{g}</div>
-            {NAV.filter((n) => n.group === g).map((n) => (
-              <button
-                key={n.page}
-                className={`nav-item ${activePage === n.page ? 'active' : ''}`}
-                onClick={() => nav({ page: n.page })}
-              >
-                <Icon name={n.icon} size={19} />
-                <span className="nav-label">{n.label}</span>
-                {n.page === 'review' && due > 0 && <span className="nav-badge">{due}</span>}
-                {n.page === 'vocab' && wordDue > 0 && <span className="nav-badge">{wordDue}</span>}
-              </button>
-            ))}
-          </div>
-        ))}
+        <div className="nav-group">
+          <div className="nav-group-title">学习</div>
+          {NAV.filter((n) => n.group === 'main').map(item)}
+        </div>
+
+        <div className={`nav-group nav-more ${moreOpen ? 'open' : ''}`}>
+          <button className="nav-more-toggle" onClick={() => setMoreOpen((o) => !o)} data-testid="nav-more">
+            <Icon name="plus" size={16} />
+            <span>更多</span>
+            {moreBadge > 0 && <span className="nav-badge">{moreBadge}</span>}
+            <Icon name="down" size={14} />
+          </button>
+          {moreOpen && <div className="nav-more-list">{NAV.filter((n) => n.group === 'more').map(item)}</div>}
+        </div>
+
+        <div className="nav-group">
+          {item({ page: 'settings', label: '设置', icon: 'gear', group: 'more' })}
+        </div>
       </nav>
 
       <div className="side-foot">
