@@ -220,7 +220,7 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   const sg = await page.locator('.sci-guide').innerText();
   if (!/TXT/.test(sg) || !/EPUB/.test(sg) || !/PDF/.test(sg)) fails('科学书库说明缺格式'); else ok('科学书库：写明可导格式');
   await snap('科学书库');
-  await page.locator('.nav-item:has-text("导入")').first().click();
+  await page.locator('[data-testid="nav-more"]').click(); await page.waitForTimeout(300); await page.locator('.nav-item:has-text("导入")').first().click();
   await page.waitForTimeout(600);
   await page.locator('.book-drop input[type=file]').setInputFiles(path.join(fixDir, 'read-sample.txt'));
   await page.locator('.import-preview b').first().waitFor({ timeout: 8000 });
