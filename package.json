@@ -1,6 +1,6 @@
 {
   "name": "luming-study",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "description": "鹿鸣 · 英语学习台（Windows 桌面版）",
   "main": "electron/main.cjs",
