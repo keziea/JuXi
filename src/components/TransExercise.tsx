@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { judgeZh } from '../lib/check';
 import { useSay } from '../lib/useSay';
 import { Icon } from './ui';
+import TypeArea from './TypeArea';
 import type { ExProps } from './Exercises';
 
 /** 英译中回译：看英文，用自己的话写出中文意思（意思对即可，按字符相似度判定） */
@@ -54,12 +55,11 @@ export default function TransExercise({ sentence, onDone }: ExProps) {
         </button>
         <span className="ex-sub">共 {zhLen} 字 · 译出大意即可，意译也算对</span>
       </div>
-      <textarea
+      <TypeArea
         ref={ref}
-        className="type-area"
         rows={2}
         value={val}
-        placeholder="在这里写出这句话的中文意思…"
+        hint="在这里写出这句话的中文意思…"
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
