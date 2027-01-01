@@ -300,11 +300,11 @@ export default function SettingsPage({}: PageProps) {
             <span className="set-note inline">答对、答错、练完时的轻提示音（现场合成，不占体积）</span>
           </div>
           <div className="set-row" data-testid="keyfx-row">
-            <span className="set-label">键盘敲击反馈</span>
-            <Toggle on={s.keyFx !== false} onChange={(v) => patch({ keyFx: v })} />
-            <span className="set-note inline">在输入框里打字、按回车时的一声轻「嗒」+ 输入框轻微下压回弹（需界面音效开着才有声）</span>
+            <span className="set-label">打字按键音</span>
+            <Toggle on={s.keyFx === true} onChange={(v) => patch({ keyFx: v })} />
+            <span className="set-note inline">开启后打字只有一声很轻很柔和的按键声；全程没有任何光波、闪烁或震动，输入框纹丝不动（需同时开启「界面音效」）</span>
           </div>
-          <p className="set-note">所有动画只使用 GPU 合成的 transform / opacity，适配 60–165Hz 高刷屏幕；觉得晃眼可调成“轻量”或“关闭”。</p>
+          <p className="set-note">打字界面采用「居中安静打字」设计：句子和输入框都居中对齐，从中间起笔向两边舒展，不晃眼、不分心。</p>
         </section>
 
         <section className="card set-card audio-card">
