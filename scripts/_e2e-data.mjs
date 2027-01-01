@@ -32,7 +32,7 @@ const readState = () => page.evaluate(() => JSON.parse(window.juxi.store.load() 
 const importedCount = async () => (await readState()).imported?.length || 0;
 
 // 1) 先导入一讲课程（两句带中文），形成可备份数据
-await page.locator('.sidebar >> text=导入书籍').first().click();
+await page.locator('[data-testid="nav-more"]').click(); await page.waitForTimeout(300); await page.locator('.sidebar >> text=导入书籍').first().click();
 await page.waitForTimeout(500);
 await page.locator('.seg-btn:has-text("粘贴单讲课程")').click();
 await page.waitForTimeout(300);
@@ -125,7 +125,7 @@ if (!Array.isArray(stateWrap.state.records) || stateWrap.state.records.length < 
 if (!stateWrap.state.lastPos || stateWrap.state.lastPos.sentenceIndex !== 1) throw new Error('ZIP state.json 未包含上次学到第几句');
 if (!stateWrap.state.modeProgress || !stateWrap.state.modeProgress.recall) throw new Error('ZIP state.json 未包含按闯关类型分开的 modeProgress');
 if (!studyMd.includes('按闯关类型进度')) throw new Error('ZIP report/学习报告.md 缺少按闯关类型进度章节');
-if (!studyMd.includes('含鹿鸣自编 6 册')) throw new Error('ZIP report/学习报告.md 未写鹿鸣自编六阶');
+if (!studyMd.includes('含鹿鸣自编 8 册')) throw new Error('ZIP report/学习报告.md 未写鹿鸣自编八册');
 // v2.2.0：书库只放用户导入的书（1 本 1 课 2 句）；鹿鸣八阶 78 课 1004 句在 grammar-lessons.json
 if (booksJson.books?.length !== 1) throw new Error(`ZIP data/books.json 应只有我的导入 1 本，实际 ${booksJson.books?.length}`);
 const impBook = booksJson.books[0];
@@ -135,7 +135,7 @@ const impUnit = (stateWrap.state.imported || [])[0];
 if (!impUnit || impUnit.sentences?.length !== 2) throw new Error('ZIP state.json 未包含导入课程的全部句子');
 if (!grammarJson.lessons || grammarJson.lessons.length !== 78) throw new Error('ZIP data/grammar-lessons.json 未包含鹿鸣自编 78 课');
 if (grammarJson.lessons.reduce((n, u) => n + u.sentences.length, 0) !== 1004) throw new Error('ZIP data/grammar-lessons.json 自编课程总句数不是 1004');
-if (!grammarJson.packs || grammarJson.packs.length !== 6) throw new Error('ZIP data/grammar-lessons.json 缺六阶分组 packs');
+if (!grammarJson.packs || grammarJson.packs.length !== 8) throw new Error('ZIP data/grammar-lessons.json 缺六阶分组 packs');
 if (!recordsCsv.includes('There is a book on the desk.')) throw new Error('ZIP data/records.csv 未包含学习记录内容');
 if (!wordsCsv.includes('单词')) throw new Error('ZIP data/words.csv 缺少表头');
 if (!grammarMd.includes('鹿鸣 · 自编课程进度') || !grammarMd.includes('一阶') || !grammarMd.includes('六阶')) throw new Error('ZIP report/鹿鸣课程进度.md 内容不对');
