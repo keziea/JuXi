@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { PageProps } from '../nav';
 import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
 import { listBooks } from '../lib/books';
@@ -52,6 +52,13 @@ export default function RecordsPage({ nav }: PageProps) {
   const resumeMode = sess?.mode || lp?.mode || 'mix';
   const resumeOffset = isDrillMode(resumeMode) ? undefined : (sess?.offset ?? lp?.offset ?? 0);
   const driftModes = SESSION_MODES.filter((m) => m !== 'review');
+  // v2.3.1：8 张模式卡在零进度时全是一模一样的「0/1004 句 · 还没练过」，整屏噪音。
+  // 做法：默认只展示「已练过的模式」；一个都没练过时只给 3 张入门推荐，其余收进「展开全部 8 种模式」。
+  const [showAllModes, setShowAllModes] = useState(false);
+  const modeStats = driftModes.map((m) => ({ m, st: modeBookStats(state, units, m) }));
+  const modesWithProgress = modeStats.filter((x) => x.st.done > 0);
+  const modesShown = showAllModes ? modeStats : modesWithProgress.length ? modesWithProgress : modeStats.slice(0, 3);
+  const modesHiddenCount = modeStats.length - modesShown.length;
 
   // 每本书最后学到哪
   const bookLast = (bookId: string) => {
@@ -181,18 +188,13 @@ export default function RecordsPage({ nav }: PageProps) {
           <div className="stat-ico t1"><Icon name="star" size={20} /></div>
           <div className="stat-body"><b>{state.stats.xp || 0}</b><span>累计 XP</span></div>
         </div>
-        <div className="stat card">
-          <div className="stat-ico t2"><Icon name="review" size={20} /></div>
-          <div className="stat-body"><b>{records.length}</b><span>记录条数</span></div>
-        </div>
       </section>
 
       {/* 按闯关类型分开记的进度（v1.6.0） */}
       <section className="rec-section">
         <h2 className="sec-title">按闯关类型进度 <span className="sec-hint">听写、默写、看英写中、看中写英…每种类型各记各的，互不覆盖</span></h2>
         <div className="rec-modes">
-          {driftModes.map((m) => {
-            const st = modeBookStats(state, units, m);
+          {modesShown.map(({ m, st }) => {
             const lastU = st.lastUnitId ? findUnit(units, st.lastUnitId) : undefined;
             const prog = st.total ? Math.round((st.done / st.total) * 100) : 0;
             return (
@@ -219,6 +221,16 @@ export default function RecordsPage({ nav }: PageProps) {
             );
           })}
         </div>
+        {modesHiddenCount > 0 && (
+          <button className="va-link" data-testid="rec-modes-toggle" onClick={() => setShowAllModes(true)}>
+            展开全部 {modeStats.length} 种模式（还有 {modesHiddenCount} 种没练过）
+          </button>
+        )}
+        {showAllModes && (
+          <button className="va-link" onClick={() => setShowAllModes(false)}>
+            收起，只看练过的
+          </button>
+        )}
       </section>
 
       {/* 背单词进度（v1.7.0） */}
