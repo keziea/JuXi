@@ -29,29 +29,35 @@ export const MODE_META: Record<string, ModeMeta> = {
   recall: {
     label: '默写',
     short: '默写',
-    desc: '显示中文，敲出英文句子；按回车或点「检查」立刻判断对错',
-    icon: 'book',
+    desc: '看中间的中文，敲出完整英文句子；写错抄对后隔 3 题重考',
+    icon: 'pen',
     needsZh: true
   },
   en2zh: {
     label: '看英文写中文',
     short: '看英写中',
-    desc: '显示英文，写出中文意思；按回车或点「检查」判断对错',
-    icon: 'word',
+    desc: '看中间的英文，写出中文意思（大意对即可）',
+    icon: 'translate',
     needsZh: true
   },
   zh2en: {
     label: '看中文写英文',
     short: '看中写英',
     desc: '显示中文，写出英文句子；按回车或点「检查」判断对错',
-    icon: 'magic',
+    icon: 'pen',
     needsZh: true
   },
   dictation: {
-    label: '听音写英文',
-    short: '听音写英文',
-    desc: '播放发音，把听到的完整英文句子敲出来',
-    icon: 'sound'
+    label: '听音默写',
+    short: '听音默写',
+    desc: '只听发音（可反复听），把听到的完整英文句子敲出来',
+    icon: 'headphone'
+  },
+  copy: {
+    label: '居中抄写',
+    short: '抄写',
+    desc: '英文原句居中显示，照着敲一遍；写错原地改到对，抄对自动朗读',
+    icon: 'pen'
   },
   mix: {
     label: '综合闯关',
@@ -82,7 +88,7 @@ export function modeIcon(m?: string): IconName {
   return MODE_META[m || 'mix']?.icon || 'book';
 }
 
-export const SESSION_MODES: SessionMode[] = ['listen-en', 'listen-zh', 'recall', 'zh2en', 'en2zh', 'dictation', 'mix', 'all', 'review'];
+export const SESSION_MODES: SessionMode[] = ['listen-en', 'listen-zh', 'recall', 'zh2en', 'en2zh', 'dictation', 'copy', 'mix', 'all', 'review'];
 
 export function isSessionMode(m: any): m is SessionMode {
   return typeof m === 'string' && (SESSION_MODES as string[]).includes(m);
@@ -125,19 +131,19 @@ export const CORE_MODE_CARDS: ModeCard[] = [
     id: 'recall',
     label: '默写',
     desc: '显示中文，敲出英文句子；按回车或点「检查」判断对错',
-    icon: 'book'
+    icon: 'pen'
   },
   {
     id: 'en2zh',
     label: '看英文写中文',
     desc: '显示英文，敲出中文意思；按回车或点「检查」判断对错',
-    icon: 'word'
+    icon: 'translate'
   },
   {
     id: 'zh2en',
     label: '看中文写英文',
     desc: '显示中文，敲出英文句子；按回车或点「检查」判断对错',
-    icon: 'magic'
+    icon: 'pen'
   }
 ];
 
