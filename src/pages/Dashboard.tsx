@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PageProps } from '../nav';
 import { Unit } from '../types';
 import { BUILTIN_UNITS, STAGES, findUnit } from '../data/curriculum';
@@ -31,6 +32,8 @@ function dateText(): string {
 
 export default function Dashboard({ nav }: PageProps) {
   const { state } = useStore();
+  // v2.3.1：四步法说明卡默认折成一行（老用户不需要天天看四格说明），点一下才摊开
+  const [showMethod, setShowMethod] = useState(false);
   const units = [...BUILTIN_UNITS, ...state.imported];
   const day = state.stats.daily[todayKey()] || { xp: 0, sentences: 0, steps: 0, correct: 0, total: 0, ms: 0 };
   const goal = state.settings.dailyGoal;
@@ -173,14 +176,21 @@ export default function Dashboard({ nav }: PageProps) {
           </div>
         </div>
 
-        <div className="card method-card">
-          <h3>鹿鸣四步法</h3>
-          <div className="method-grid">
-            <div className="method"><i>1</i><b>看</b><span>听读整句，认识语块</span></div>
-            <div className="method"><i>2</i><b>猜</b><span>判断语块是什么成分</span></div>
-            <div className="method"><i>3</i><b>拼 / 填</b><span>拼回句子，补全空缺</span></div>
-            <div className="method"><i>4</i><b>写 / 听 / 闯关</b><span>默写、听写、看英写中、看中写英，按类型各记进度</span></div>
-          </div>
+        <div className={`card method-card${showMethod ? ' open' : ''}`}>
+          <button className="method-toggle" onClick={() => setShowMethod((o) => !o)} aria-expanded={showMethod} data-testid="method-toggle">
+            <h3>鹿鸣四步法</h3>
+            <span className="method-chain">看 → 猜 → 拼 / 填 → 写 · 听 · 闯关</span>
+            <span className="method-more">{showMethod ? '收起' : '看看每一步做什么'}</span>
+            <Icon name="right" size={15} />
+          </button>
+          {showMethod && (
+            <div className="method-grid">
+              <div className="method"><i>1</i><b>看</b><span>听读整句，认识语块</span></div>
+              <div className="method"><i>2</i><b>猜</b><span>判断语块是什么成分</span></div>
+              <div className="method"><i>3</i><b>拼 / 填</b><span>拼回句子，补全空缺</span></div>
+              <div className="method"><i>4</i><b>写 / 听 / 闯关</b><span>默写、听写、看英写中、看中写英，按类型各记进度</span></div>
+            </div>
+          )}
         </div>
       </section>
 
