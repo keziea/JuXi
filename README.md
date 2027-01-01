@@ -9,16 +9,16 @@
 **呦呦鹿鸣，食野之苹。一句一句，把英语学会。**
 
 <p>
-  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Setup-2.2.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.2.0.exe" />
+  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Setup-2.3.0.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.3.0.exe" />
   </a>
   &nbsp;
-  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Source-2.2.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.2.0.zip" />
+  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Source-2.3.0.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.3.0.zip" />
   </a>
 </p>
 
-<p><sub><strong>v2.2.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.2.0.exe</code> / <code>Luming-Source-2.2.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v2.3.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.3.0.exe</code> / <code>Luming-Source-2.3.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -41,9 +41,19 @@
 
 ---
 
+## 🆕 v2.3.0：界面减负 —— 侧栏收进「更多」、首页不再铺 78 张课卡
+
+一句话：把「看着就复杂」的地方全砍掉，天天要用的留在眼前，偶尔用的点一下再出来。
+
+- 🧭 **侧栏只留 5 个常用入口**：今日学习 / 课程 / 背单词 / 书库 / 学习记录；间隔复习、生词本、语法库、音标教室、权威资源、导入书籍、学习统计统一收进「更多」，设置单独钉在最下面。折起来时若有到期复习，会在「更多」右侧显示数字，不会漏。
+- 🏠 **首页改成「八阶一行一阶」**：以前首页把 78 课全铺成卡片墙（和课程页重复），现在每阶一行——阶名、band、下一课标题、已学 n / 总课数、进度条，点一行直接进该阶第一节没学完的课；hero 区按钮从 4 个减到最多 2 个。
+- 🧹 **文案去旧**：学习报告与设置页里残留的「六阶 44 课 264 句 / A0 → C1」全部改成「八阶 78 课 1004 句 / 〇阶 A0- → 七阶 B1+」。
+- 🧪 **回归**：`check:data` 0 错；`smoke-packaged` page errors 0；课程 / 数据 / 闯关模式 / 背单词四套 e2e 全绿。
+
+---
 ## 🆕 v2.2.0：改名「鹿鸣 / Luming」· 亚克力玻璃界面 · 八阶 78 课 · 科学书库翻开阅读
 
-- 🏷 **改名与换标**：拾语 → **鹿鸣 / Luming**（「英语学习台 · 背单词 · 练句子 · 学语法」）。新图标是鹿头 + 声波玻璃块（靛蓝 → 青绿），重出 16–1024 九档 PNG；安装目录 `%LOCALAPPDATA%\Programs\Luming`、主程序 `鹿鸣.exe`、快捷方式「鹿鸣」、安装包 `Luming-Setup-2.2.0.exe`、源码包 `Luming-Source-2.2.0.zip`、备份包 `Luming-Backup-v2.2.0-日期.zip`。**修掉 Windows 图标显示成 4 个方格的问题**：打包后的 `鹿鸣.exe` 与安装包内嵌的都是新鹿头图标。
+- 🏷 **改名与换标**：拾语 → **鹿鸣 / Luming**（「英语学习台 · 背单词 · 练句子 · 学语法」）。新图标是鹿头 + 声波玻璃块（靛蓝 → 青绿），重出 16–1024 九档 PNG；安装目录 `%LOCALAPPDATA%\Programs\Luming`、主程序 `鹿鸣.exe`、快捷方式「鹿鸣」、安装包 `Luming-Setup-2.3.0.exe`、源码包 `Luming-Source-2.3.0.zip`、备份包 `Luming-Backup-v2.3.0-日期.zip`。**修掉 Windows 图标显示成 4 个方格的问题**：打包后的 `鹿鸣.exe` 与安装包内嵌的都是新鹿头图标。
 - 🔗 **仓库改名**：GitHub → `keziea/Luming`，Gitee → `azs_A/luming`；两份 README 与下载链接全部换成新仓库名和新文件名。
 - 🧳 **老数据自动搬家**：首次启动把 `%APPDATA%\shiyu-study`（v1.8–1.9）及更早 `ciju-study` / `juxi-grammar` / `句析` 里的状态、发音缓存、OCR 缓存搬到 `%APPDATA%\luming-study`；旧版 ZIP 备份照样能导入。
 - 🪟 **霜璃（亚克力玻璃）主题**：默认主题换成浅色磨砂玻璃，侧栏/卡片半透明、细高光描边、柔和投影，背景靛蓝—青—淡紫渐变；主题共 4 个（霜璃 / 薄荷 / 墨黑 / 羊皮纸），旧默认「薄荷」自动切霜璃，手选的墨黑 / 羊皮纸保留。
@@ -53,7 +63,7 @@
 - ✍️ **答错重抄 + 隔 3 题重考**：默写 / 看中文写英文 / 听音写英文答错（或看答案）→ 进入「照着抄一遍」，抄错红绿逐词对照、抄到全对才放行；抄对后同一句隔 3 题以重考身份回来，答对才记入该模式通关进度，再错再抄再考；没考完的记在待重考清单里，下次接着练先考。
 - 📖 **书库 = 纯导入「科学书库」+ 翻开阅读**：不再内置自编书；页头与空库有可导格式（TXT / MD / EPUB / DOCX / PDF 文字版与扫描版 OCR / HTML / FB2 / ODT / RTF）与四步流程指引；每本书卡有「翻开阅读」与「开始闯关」。翻阅页：上一章 / 下一章、朗读本课、显示全部中文、逐句点喇叭读整句并展开中文、点任意单词弹层看音标 / 中文释义（本地词库 → 上下文提示 → 在线中文词典）/ 英文释义并发音。
 - 🧪 **测试**：`check:data`（8 阶 78 课 1004 句 0 错）、`smoke.mjs`、新增 `e2e:courses`（36 项断言：课程页 / 本课页 / 跳过 / 重抄 / 隔 3 题重考 / 待重考清单 / 翻开阅读点词点句 / 霜璃主题 / 键盘反馈）、`e2e.mjs`（综合闯关 24 步到结算）、`_e2e-modes.mjs`、`_e2e-data.mjs`（luming-full-backup v6 全量 ZIP 导出→重置→覆盖→刷新→合并）、`_e2e-vocab.mjs`、`_e2e-persist.mjs`、`_test-migrate.mjs`、`smoke-packaged.mjs` 全部通过。
-- **发布物**：`Luming-Setup-2.2.0.exe`（固定名 `Luming-Setup.exe`）、`Luming-Source-2.2.0.zip`（固定名 `Luming-Source.zip`）。
+- **发布物**：`Luming-Setup-2.3.0.exe`（固定名 `Luming-Setup.exe`）、`Luming-Source-2.3.0.zip`（固定名 `Luming-Source.zip`）。
 - **兼容**：备份 manifest 升为 `luming-full-backup` v6，旧版 `juxi-full-backup` v5 及更早的 ZIP / JSON 仍可直接导入；旧版 1004 句进度与导入书库保留在状态里不删。
 
 <details>
@@ -79,13 +89,13 @@
 
 ## 📥 下载与安装
 
-1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.2.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.2.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.3.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.3.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\Luming`，安装后桌面与开始菜单快捷方式自动指向 `Luming\鹿鸣.exe`。
 3. **覆盖升级**：直接运行新版安装程序、安装到上次同一个目录即可；首次启动会把旧 `%APPDATA%\shiyu-study` 的书库、单词与闯关进度迁到 `%APPDATA%\luming-study`，一条不丢。
 
-> **Gitee 镜像**：[azs_A/luming](https://gitee.com/azs_A/luming)，安装包与源码包同样挂在 Releases 里（`releases/download/latest/Luming-Setup-2.2.0.exe`、`Luming-Source-2.2.0.zip` 等）。
+> **Gitee 镜像**：[azs_A/luming](https://gitee.com/azs_A/luming)，安装包与源码包同样挂在 Releases 里（`releases/download/latest/Luming-Setup-2.3.0.exe`、`Luming-Source-2.3.0.zip` 等）。
 >
-> **压缩包怎么用**：`Luming-Source-2.2.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`Luming-Source-2.3.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 ---
 
@@ -120,7 +130,7 @@
 | 04 | [功能规格文档](docs/04_功能规格文档.md) | 每个功能的行为规则、边界与验收口径 |
 | 05 | [课程与资源文档](docs/05_课程与资源文档.md) | 鹿鸣八阶 78 课 1004 句课程清单、背单词词库（167 词）、数据字段规范、导入格式 |
 | 06 | [测试验收文档](docs/06_测试验收文档.md) | 测试脚本清单、v2.2.0 实测记录与截图 |
-| 07 | [更新日志](docs/07_更新日志.md) | v1.0 → v2.2.0 全部版本记录 |
+| 07 | [更新日志](docs/07_更新日志.md) | v1.0 → v2.3.0 全部版本记录 |
 
 ---
 
