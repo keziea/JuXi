@@ -29,7 +29,7 @@ page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
 page.on('pageerror', (e) => errors.push(e.message));
 await page.waitForTimeout(1500);
 
-await page.locator('.sidebar >> text=导入书籍').first().click();
+await page.locator('[data-testid="nav-more"]').click(); await page.waitForTimeout(300); await page.locator('.sidebar >> text=导入书籍').first().click();
 await page.waitForTimeout(600);
 await page.screenshot({ path: path.join(outDir, '30-import-page.png') });
 
