@@ -234,6 +234,20 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: inline-grid; place-items: center;
   font-size: 11.5px; font-weight: 800; background: var(--gold); color: #fff;
 }
+/* v2.3.0 侧栏减负：更多（折叠） */
+.nav-more { margin-top: 6px; }
+.nav-more-toggle {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
+  color: var(--ink-3); font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
+  transition: background 0.18s, color 0.18s;
+}
+.nav-more-toggle:hover { background: var(--line-2); color: var(--ink); }
+.nav-more-toggle span:first-of-type { flex: 1; text-align: left; }
+.nav-more.open .nav-more-toggle .icon:last-child { transform: rotate(180deg); }
+.nav-more-toggle .icon:last-child { transition: transform 0.2s var(--ease); }
+.nav-more-list { padding-left: 6px; border-left: 1px solid var(--line-2); margin: 4px 0 0 14px; }
+.nav-more-list .nav-item { font-size: 13.8px; padding: 7px 10px; }
+
 .side-foot { padding: 12px 8px 2px; border-top: 1px solid var(--line-2); margin-top: 10px; }
 .side-quote { font-size: 12.5px; color: var(--ink-2); line-height: 1.7; }
 .side-ver { font-size: 11.5px; color: var(--ink-3); margin-top: 8px; }
@@ -1881,6 +1895,34 @@ html[data-theme="frost"] input[type="text"] {
 }
 
 .kbd-row .kbd-tip { transition: color 0.12s; }
+
+/* v2.3.0 首页八阶条：一行一阶，不再摊开 78 张课卡 */
+.stage-strip { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.stage-line {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(12px) saturate(1.1);
+  transition: transform 0.14s var(--ease), border-color 0.14s, box-shadow 0.14s;
+}
+.stage-line:hover {
+  transform: translateY(-1px); border-color: color-mix(in srgb, var(--brand-2) 45%, transparent);
+  box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--brand) 80%, transparent);
+}
+.stage-line:active { transform: translateY(0) scale(0.997); }
+.sl-badge {
+  width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center;
+  font-size: 13px; font-weight: 900; color: #fff;
+  background: linear-gradient(140deg, var(--brand-2), var(--brand));
+}
+.stage-line.done .sl-badge { background: linear-gradient(140deg, var(--ok), #3f9e6f); }
+.sl-main { flex: 1; min-width: 0; }
+.sl-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.sl-title em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.06em; }
+.sl-sub { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-prog { flex: none; width: 180px; text-align: right; }
+.sl-prog .pb { height: 6px; }
+.sl-prog em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); margin-top: 5px; font-variant-numeric: tabular-nums; }
 
 /* ------------------------------- 课程页（v2.0.0） ------------------------------- */
 .course-top { display: flex; gap: 22px; align-items: stretch; justify-content: space-between; padding: 22px 24px; margin-bottom: 18px; }
