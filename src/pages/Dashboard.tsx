@@ -1,6 +1,6 @@
 import { PageProps } from '../nav';
 import { Unit } from '../types';
-import { BUILTIN_UNITS, findUnit, PACKS } from '../data/curriculum';
+import { BUILTIN_UNITS, STAGES, findUnit } from '../data/curriculum';
 import { findBook } from '../lib/books';
 import { countDue } from '../lib/exercises';
 import { isDrillMode, modeName } from '../lib/modes';
@@ -108,9 +108,6 @@ export default function Dashboard({ nav }: PageProps) {
                 <Icon name="review" size={18} /> 今日复习 {due}
               </button>
             )}
-            <button className="btn glass lg" onClick={() => nav({ page: 'records' })}>
-              <Icon name="check" size={18} /> 学习记录
-            </button>
           </div>
         </div>
         <div className="hero-ring">
@@ -187,45 +184,44 @@ export default function Dashboard({ nav }: PageProps) {
         </div>
       </section>
 
+      {/* v2.3.0：首页不再摊开 78 张课卡（那是课程页的活），只给八阶一行一个入口 */}
       <section className="map-section">
         <PageHead
-          title="鹿鸣课程 · 六阶阶梯"
-          sub={`鹿鸣自编 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句 · A0 开口句 → A1 日常句 → A2 交流句 → B1 表达句 → B2 复合句 → C1 长难句 · 每课两段：先过本课单词（可跳过），再练本课句子的语法训练（可跳过）`}
-          action={<button className="btn ghost" onClick={() => nav({ page: 'courses' })}>查看全部课程 <Icon name="right" size={16} /></button>}
+          title="鹿鸣课程 · 八阶"
+          sub={`自编 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句 · 从〇阶「你好」一路到七阶打电话、点餐、问路、看病。点任意一阶直接进它下一节没学完的课。`}
+          action={<button className="btn soft" onClick={() => nav({ page: 'courses' })}>查看全部课程 <Icon name="right" size={16} /></button>}
         />
-        {PACKS.map((pack) => (
-          <div className="pack-block" key={pack.name}>
-            <div className="pack-title">
-              <span>{pack.name}</span>
-              <em>{pack.desc}</em>
-              <button className="btn soft sm" onClick={() => nav({ page: 'lesson', unitId: pack.ids[0] })}>
-                进入这一阶第一课 <Icon name="right" size={14} />
+        <div className="stage-strip">
+          {STAGES.map((s) => {
+            const ids = s.book.units.map((u) => u.id);
+            const doneN = ids.filter((id) => state.lessons[id]?.done).length;
+            const pct = ids.length ? Math.round((doneN / ids.length) * 100) : 0;
+            const nextId = ids.find((id) => !state.lessons[id]?.done) || ids[0];
+            const cur = s.book.units.find((u) => u.id === nextId);
+            return (
+              <button
+                key={s.id}
+                className={`stage-line ${doneN === ids.length ? 'done' : ''}`}
+                onClick={() => nav({ page: 'lesson', unitId: nextId })}
+              >
+                <span className="sl-badge">{s.cn}</span>
+                <span className="sl-main">
+                  <span className="sl-title">
+                    {s.book.title.replace(/^鹿鸣课程 · /, '')}
+                    <em>{s.band}</em>
+                    {doneN === ids.length && <span className="tag ok">已学完</span>}
+                  </span>
+                  <span className="sl-sub">{cur ? `下一课 · ${cur.title}` : `${ids.length} 课`}</span>
+                </span>
+                <span className="sl-prog">
+                  <span className="pb"><span className="pb-fill" style={{ width: `${pct}%` }} /></span>
+                  <em>{doneN} / {ids.length} 课</em>
+                </span>
+                <Icon name="right" size={16} />
               </button>
-            </div>
-            <div className="unit-grid">
-              {pack.ids.map((id, i) => {
-                const u = findUnit(units, id);
-                if (!u) return null;
-                const learned = learnedOf(u, state.progress);
-                const lp = state.lessons[u.id];
-                const pct = Math.round((learned / u.sentences.length) * 100);
-                return (
-                  <button className={`unit-card card ${lp?.done ? 'done' : ''}`} key={u.id} onClick={() => nav({ page: 'lesson', unitId: u.id })}>
-                    <div className="uc-top">
-                      <span className="uc-num">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="uc-level">{u.level}</span>
-                      {lp?.done && <RankBadge rank={lp.best} size="sm" />}
-                    </div>
-                    <div className="uc-title">{u.title}</div>
-                    <div className="uc-sub">{u.subtitle}</div>
-                    <div className="uc-bar"><span style={{ width: `${pct}%` }} /></div>
-                    <div className="uc-foot"><span>{learned}/{u.sentences.length} 句</span><span>{lp?.done ? '已通关' : learned ? '学习中' : '未开始'}</span></div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+            );
+          })}
+        </div>
       </section>
     </div>
   );
