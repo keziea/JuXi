@@ -18,7 +18,7 @@ export function defaultState(): State {
   return {
     settings: {
       theme: 'frost',
-      keyFx: true,
+      keyFx: false,
       uiVer: UI_VER,
       fontSize: 17,
       rate: 1.0,
@@ -65,7 +65,7 @@ function normalizeState(s: any): State {
     settings.uiVer = UI_VER;
   }
   if (!['frost', 'mist', 'ink', 'parchment'].includes(settings.theme)) settings.theme = 'frost';
-  if (typeof settings.keyFx !== 'boolean') settings.keyFx = true;
+  if (typeof settings.keyFx !== 'boolean') settings.keyFx = false;
   return {
     ...d,
     ...s,
