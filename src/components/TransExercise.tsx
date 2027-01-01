@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { judgeZh, normalizeZh } from '../lib/check';
+import { judgeZh } from '../lib/check';
 import { useSay } from '../lib/useSay';
 import { Icon } from './ui';
 import type { ExProps } from './Exercises';
@@ -22,7 +22,7 @@ export default function TransExercise({ sentence, onDone }: ExProps) {
 
   const submit = () => {
     if (doneRef.current) return;
-    if (!normalizeZh(val)) return;
+    // v2.5.0：哪怕一个字没写，按 Enter 也直接检测
     const r = judgeZh(val, zh);
     if (r.ok) {
       doneRef.current = true;
