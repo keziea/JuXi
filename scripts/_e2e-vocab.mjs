@@ -135,7 +135,7 @@ if (!hero.includes('今日新词额度已用完')) throw new Error('完成后 he
 if (!(await page.locator('[data-testid=vocab-more-new]').count())) throw new Error('额度用完时应提供「再加 5 个新词」按钮');
 
 // 6) 自由复习：第一题是看英文选中文（pen 阶段 1）→ 故意答错 → 反馈 + 进度重置
-await page.locator('.vocab-hero-actions button:has-text("自由复习")').click();
+await page.locator('button:has-text("自由复习")').click();
 await page.waitForTimeout(600);
 if (!(await page.locator('[data-testid=vocab-quiz-card]').count())) throw new Error('自由复习没有显示复习题卡');
 let quizText = norm(await page.locator('[data-testid=vocab-quiz-card]').innerText());
@@ -199,7 +199,7 @@ await page.waitForTimeout(300);
 hero = norm(await page.locator('.vocab-hero').innerText());
 if (!hero.includes('2 个到期复习')) throw new Error('刷新后到期复习未持久化：' + hero.slice(0, 120));
 // 只做「只复习到期」的两词小组，这样回炉词正好排在整组末尾
-await page.locator('.vocab-hero-actions button:has-text("只复习到期")').click();
+await page.locator('button:has-text("只复习到期")').click();
 await page.waitForTimeout(700);
 // 第一题：bird 阶段 4 → 拼写
 quizText = norm(await page.locator('[data-testid=vocab-quiz-card]').innerText());
