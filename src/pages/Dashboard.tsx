@@ -152,9 +152,17 @@ export default function Dashboard({ nav }: PageProps) {
               ? `${wordDue} 个单词到期复习 · 今日新词已学 ${Math.min(wordLearnedToday, wordDailyNew)} / ${wordDailyNew}`
               : `今日单词任务已完成 · 已掌握 ${wordMastered} 个词`}
           </p>
+          <div className="dv-bar">
+            <div className="pb">
+              <div
+                className="pb-fill"
+                style={{ width: `${Math.min(100, Math.round((Math.min(wordLearnedToday, wordDailyNew) / Math.max(1, wordDailyNew)) * 100))}%` }}
+              />
+            </div>
+          </div>
         </div>
         <div className="dv-stat"><b>{wordMastered}</b><span>已掌握</span></div>
-        <button className="btn primary" onClick={() => nav({ page: 'vocab' })}>
+        <button className="btn primary lg" onClick={() => nav({ page: 'vocab' })}>
           去背单词 <Icon name="right" size={17} />
         </button>
       </section>
