@@ -99,21 +99,30 @@ for (const u of units) {
       }
     }
   }
-  // 每课至少有一组连续 3 句以上的同型句（变体）
+  // v2.4.0：同一句型组的变体总量仍保留（≥3 句供「换词试读」），但相邻句子不许连着刷同一句架
+  // （避免 My name is Li Ming / Wang Fang / Tom 三连机械重敲）；变体在整课里交错出现，隔几题自然再遇。
   let run = 0;
   let maxRun = 0;
   let prev = null;
+  const groupSizes = new Map();
   for (const s of u.sentences) {
     const key = s.variant ? s.variant.toLowerCase() : null;
+    if (key) groupSizes.set(key, (groupSizes.get(key) || 0) + 1);
     if (key && key === prev) run += 1;
     else run = key ? 1 : 0;
     prev = key;
     if (run > maxRun) maxRun = run;
   }
+  let maxGroupSize = 0;
+  for (const n of groupSizes.values()) if (n > maxGroupSize) maxGroupSize = n;
   const variantCount = u.sentences.filter((s) => s.variant).length;
   variants += variantCount;
-  if (maxRun < 3) {
-    console.error(`[${u.id}] 同句型变体不足：最长连续同型 ${maxRun} 句（应 ≥ 3）`);
+  if (variantCount > 0 && maxGroupSize < 3) {
+    console.error(`[${u.id}] 同句型变体组保留不足：最大变体组 ${maxGroupSize} 句（应 ≥ 3）`);
+    errors++;
+  }
+  if (maxRun > 1) {
+    console.error(`[${u.id}] 同句型变体仍在连刷：最长连续同型 ${maxRun} 句（v2.4.0 要求交错，连续应 ≤ 1）`);
     errors++;
   }
 
