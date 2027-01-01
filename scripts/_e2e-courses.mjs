@@ -68,9 +68,13 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   await page.locator('.nav-item:has-text("课程")').first().click();
   await page.waitForTimeout(700);
   const stages = await page.locator('.stage-card').count();
-  const lessons = await page.locator('.lesson-row').count();
+  const defaultLessons = await page.locator('.lesson-row').count();
   if (stages !== 8) fails(`阶段数应为 8，实际 ${stages}`); else ok('课程页 8 个阶段');
-  if (lessons !== 78) fails(`课数应为 78，实际 ${lessons}`); else ok('课程页 78 课');
+  if (defaultLessons !== 12) fails(`默认只展开当前阶应为 12 课，实际 ${defaultLessons}`); else ok('默认只展开当前这一阶（12 课，不铺满 78 课）');
+  await page.locator('[data-testid="stages-expand-all"]').click();
+  await page.waitForTimeout(300);
+  const lessons = await page.locator('.lesson-row').count();
+  if (lessons !== 78) fails(`全部展开后课数应为 78，实际 ${lessons}`); else ok('点「全部展开」后 78 课齐全');
   const top = await page.locator('[data-testid="course-now"]').innerText();
   if (!/阶/.test(top) || !/第 1 课/.test(top)) fails('当前学到卡片不对：' + top.slice(0, 60)); else ok('顶部「当前学到」= 最靠前的未学课 · 第 1 课');
   const hasSkip = await page.locator('.lesson-row[data-lesson="sy1l5"]').count();
@@ -116,12 +120,8 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   if (!s1?.course?.sy1l2?.vocabSkipped) fails('跳过单词没有写进 state.course.vocabSkipped'); else ok('跳过单词已记录（vocabSkipped）');
   const gSection = await page.locator('[data-testid="lesson-grammar"]').innerText();
   if (!/句子训练/.test(gSection)) fails('缺第 2 段 句子训练'); else ok('本课页：第 2 段 句子训练');
-  if (!(await page.locator('[data-testid="lesson-grammar"] .mode-chooser').count())) {
-    await page.locator('[data-testid="lesson-start-grammar"]').click();
-    await page.waitForTimeout(400);
-  }
-  const modeCards = await page.locator('[data-testid="lesson-grammar"] .mode-card').count();
-  if (modeCards < 4) fails(`模式卡应 ≥4，实际 ${modeCards}`); else ok(`句子训练模式卡 ${modeCards} 张`);
+  const modeCards = await page.locator('[data-testid="lesson-grammar"] .lm-card').count();
+  if (modeCards < 6) fails(`模式卡应 ≥6，实际 ${modeCards}`); else ok(`句子训练平铺一键模式卡 ${modeCards} 张`);
   await snap('本课页-句子训练');
   // 句子一览（用于后续按中文查正确英文）：v2.1.0 收进折叠，先点开
   await page.locator('.ls-fold').click();
@@ -135,9 +135,7 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
 
 /* 4. 默写答错 → 重抄到对 → 隔 3 题重考 → 通过 */
 {
-  await page.locator('[data-testid="lesson-grammar"] .mode-card:has-text("默写") .mode-card-main').click();
-  await page.waitForTimeout(250);
-  await page.locator('[data-testid="lesson-grammar"] .mode-confirm button').click();
+  await page.locator('[data-testid="lesson-mode-recall"]').click();
   await page.waitForTimeout(900);
   const zh = (await page.locator('.stage .prompt-zh').first().innerText()).trim();
   ok('默写题面（中文）：' + zh);
@@ -259,7 +257,7 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   });
   // v2.1.0：敲击反馈改成挂在 body 上的玻璃光波层（不动输入框本体），只断言光层出现
   const waves = await page.evaluate(() => document.querySelectorAll('.kfx-wave').length);
-  if (waves < 1) fails('keydown 后没有出现敲击光波层 .kfx-wave'); else ok('键盘敲击反馈：光波层触发（输入框本身不位移）');
+  if (waves !== 0) fails('打字仍产生了光波层 .kfx-wave（用户要求彻底去掉）'); else ok('安静打字：没有任何光波/闪烁层产生');
   const moved = await page.evaluate(() => {
     const el = document.getElementById('kb-probe');
     if (!el) return 0;
@@ -270,7 +268,7 @@ const snap = async (name) => { await page.screenshot({ path: path.join(outDir, `
   await page.evaluate(() => document.getElementById('kb-probe')?.remove());
   await page.locator('.nav-item:has-text("设置")').first().click();
   await page.waitForTimeout(600);
-  if (!(await page.locator('[data-testid="keyfx-row"]').count())) fails('设置页缺键盘敲击反馈开关'); else ok('设置页有「键盘敲击反馈」开关');
+  if (!(await page.locator('[data-testid="keyfx-row"]').count())) fails('设置页缺打字按键音开关'); else ok('设置页有「打字按键音」开关');
   const themeTiles = await page.locator('.theme-tile').count();
   if (themeTiles < 4) fails('设置页主题应含霜璃，共 4 个，实际 ' + themeTiles); else ok('设置页主题 4 个（含霜璃）');
   await snap('设置-外观');
