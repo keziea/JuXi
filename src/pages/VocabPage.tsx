@@ -692,36 +692,33 @@ export default function VocabPage({ nav }: PageProps) {
             {curDeckStats.total === 0 && deckId === SAVED_DECK ? (
               <button className="btn primary lg" onClick={() => nav({ page: 'courses' })}><Icon name="book" size={17} /> 去练一句收词</button>
             ) : limitReached ? (
-              <>
-                <button
-                  className="btn primary lg"
-                  onClick={() => update((d) => { d.settings.wordDailyNew = Math.min(100, dailyNew + 5); })}
-                  data-testid="vocab-more-new"
-                >
-                  <Icon name="plus" size={17} /> 再加 5 个新词
-                </button>
-                {freePlan.length > 0 && (
-                  <button className="btn ghost" onClick={() => startFree()}><Icon name="refresh" size={15} /> 自由复习</button>
-                )}
-              </>
+              <button
+                className="btn primary lg"
+                onClick={() => update((d) => { d.settings.wordDailyNew = Math.min(100, dailyNew + 5); })}
+                data-testid="vocab-more-new"
+              >
+                <Icon name="plus" size={17} /> 再加 5 个新词
+              </button>
             ) : plan.items.length > 0 ? (
-              <>
-                <button className="btn primary lg" onClick={() => startDaily(false)} data-testid="vocab-start"><Icon name="play" size={17} /> 开始今日背词 · {plan.items.length} 词</button>
-                {plan.reviewCount > 0 && plan.newCount > 0 && (
-                  <button className="btn soft" onClick={() => startDaily(true)}>只复习到期 · {plan.reviewCount} 词</button>
-                )}
-              </>
+              <button className="btn primary lg" onClick={() => startDaily(false)} data-testid="vocab-start"><Icon name="play" size={17} /> 开始今日背词 · {plan.items.length} 词</button>
             ) : (
               <button className="btn primary lg" onClick={() => startFree()} disabled={!freePlan.length} data-testid="vocab-start"><Icon name="play" size={17} /> 自由复习 · {freePlan.length} 词</button>
             )}
-            {!limitReached && plan.items.length > 0 && freePlan.length > 0 && (
-              <button className="btn ghost" onClick={() => startFree()}><Icon name="refresh" size={15} /> 自由复习</button>
-            )}
-            {wrongList.length > 0 && (
-              <button className="btn soft" onClick={startWrong} data-testid="vocab-wrong-start" title="把所有答错过、还没背熟的词挑出来再背一轮">
-                <Icon name="flame" size={15} /> 错题重练 · {Math.min(20, wrongList.length)} 词
-              </button>
-            )}
+            {/* v2.3.1：次要玩法收成一行灰字，不再和主按钮抢眼 */}
+            <div className="vocab-alt-row">
+              {!limitReached && plan.items.length > 0 && plan.reviewCount > 0 && plan.newCount > 0 && (
+                <button className="va-link" onClick={() => startDaily(true)}>只复习到期 · {plan.reviewCount} 词</button>
+              )}
+              {/* v2.3.1：额度用完后也要能「自由复习」，否则只能用「再加 5 个新词」逼着人加词 */}
+              {freePlan.length > 0 && (limitReached || plan.items.length > 0) && (
+                <button className="va-link" onClick={() => startFree()}><Icon name="refresh" size={13} /> 自由复习 · {freePlan.length} 词</button>
+              )}
+              {wrongList.length > 0 && (
+                <button className="va-link" onClick={startWrong} data-testid="vocab-wrong-start" title="把所有答错过、还没背熟的词挑出来再背一轮">
+                  <Icon name="flame" size={13} /> 错题重练 · {Math.min(20, wrongList.length)} 词
+                </button>
+              )}
+            </div>
           </div>
         </div>
         <div className="vocab-hero-side">
