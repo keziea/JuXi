@@ -133,25 +133,45 @@ export function buildBook(
   lessons: RawLesson[]
 ): BuiltinBook {
   const units: Unit[] = lessons.map((l, i) => {
-    const sentences: Sentence[] = [];
+    const groups: Sentence[][] = [];
     let n = 0;
     for (const line of l.sents) {
       const { body, variants } = expandLine(line);
       const list = variants.length ? variants : [null];
+      const g: Sentence[] = [];
       for (const v of list) {
         n += 1;
         const one = body
           .split('|||')
           .map((seg) => applyVariant(seg, v))
           .join(' ||| ');
+        // 句 id 严格沿用旧的展开顺序，保证老用户已存的进度与重考清单不丢
         const id = `${l.id}s${n}`;
         const s = parseSentence(one, id);
         const base = line.split('|||').map((x) => x.trim());
         s.zh = applyVariantZh(base[1] || s.zh, v);
-        // variant 存「模板英文」（含 {1} 的那句）：同组变体共享同一个模板，UI 用它标出「同一句型」
         s.variant = v ? body.split('|||')[0].trim() : undefined;
-        sentences.push(s);
+        g.push(s);
       }
+      groups.push(g);
+    }
+    // v2.4.0：同一句型只换人名的变体不再连着刷（避免 Hello, my name is X 连敲 3 遍的机械重复），
+    // 按句型组轮转交错，把变体隔开几道题再遇见，边学别的句子边自然复习。
+    const sentences: Sentence[] = [];
+    const cursors = groups.map(() => 0);
+    let lastGi = -1;
+    for (;;) {
+      let bestGi = -1;
+      let bestRem = -1;
+      for (let gi = 0; gi < groups.length; gi++) {
+        const rem = groups[gi].length - cursors[gi];
+        if (rem <= 0 || gi === lastGi) continue;
+        if (rem > bestRem) { bestRem = rem; bestGi = gi; }
+      }
+      if (bestGi < 0) bestGi = groups.findIndex((g, gi) => cursors[gi] < g.length);
+      if (bestGi < 0) break;
+      sentences.push(groups[bestGi][cursors[bestGi]++]);
+      lastGi = bestGi;
     }
     return {
       id: l.id,
