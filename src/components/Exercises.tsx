@@ -24,20 +24,22 @@ export const TYPE_LABEL: Record<Step['type'], string> = {
   cloze: '挖空填空',
   recall: '默写',
   zh2en: '看中文写英文',
-  dictation: '听音写英文',
+  dictation: '听音默写',
+  copy: '居中跟打抄写',
   en2zh: '看英文写中文',
-  listen: '听写 · 四选一'
+  listen: '听音选句 · 四选一'
 };
 
 export const TYPE_TIP: Record<Step['type'], string> = {
   guess: '先认一认：这个语块在句子里担什么角色？',
   chunk: '把打散的语块按顺序拼回完整句子。',
   cloze: '看中文，把挖掉的语块补全（按 Enter 检查）。',
-  recall: '看中文，敲出完整英文句子（按 Enter 或点「检查」）。',
+  recall: '看中间的中文，敲出完整英文句子（按 Enter 检查）。',
   zh2en: '看中文，敲出完整英文句子（按 Enter 或点「检查」）。',
-  dictation: '听发音，把听到的句子写下来（按 Enter 检查）。',
-  en2zh: '看英文，写出中文意思（意思对即可，按 Enter 检查）。',
-  listen: '听发音，从四个选项里选出正确的一项（数字键 1–4 也可以选）。'
+  dictation: '只听发音（可反复听），把听到的英文句子敲在中间。',
+  copy: '英文原句就在正中间，照着敲；全对后自动朗读并进入下一句。',
+  en2zh: '看中间这句英文，写出中文意思（大意对即可，按 Enter 检查）。',
+  listen: '听发音，从四个选项里选出正确的一项（不用打字，数字键 1–4 也可选）。'
 };
 
 /* ---------------------------------- 猜一猜 ---------------------------------- */
@@ -494,6 +496,78 @@ export function DictationExercise({ sentence, step, onDone, failFast }: ExProps)
         </button>
         <span className="ex-sub">
           共 {sentence.en.split(/\s+/).length} 个词{tries > 0 ? ` · 已尝试 ${tries} 次` : ''}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** 居中跟打抄写（v2.4.0）：原句居中显示，敲对即过；写错只在原地给红绿对照，继续敲到对为止 */
+export function CopyExercise({ sentence, onDone }: ExProps) {
+  const say = useSay();
+  const [val, setVal] = useState('');
+  const [diff, setDiff] = useState<{ diffs: DiffTok[]; extra: string[] } | null>(null);
+  const [okFlash, setOkFlash] = useState(false);
+  const [tries, setTries] = useState(0);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => ref.current?.focus(), 80);
+    return () => clearTimeout(t);
+  }, []);
+
+  const submit = () => {
+    if (doneRef.current || !normalize(val)) return;
+    if (judge(val, sentence.en)) {
+      doneRef.current = true;
+      setOkFlash(true);
+      setDiff(null);
+      say(sentence.en);
+      setTimeout(() => onDone({ success: true, hints: 0 }), 700);
+      return;
+    }
+    setDiff(diffWords(val, sentence.en));
+    setTries((t) => t + 1);
+  };
+
+  const typedWords = normalize(val) ? normalize(val).split(' ').length : 0;
+  const totalWords = sentence.en.split(/\s+/).filter(Boolean).length;
+
+  return (
+    <div className="ex ex-typing ex-copy">
+      <textarea
+        ref={ref}
+        className={`type-area copy-area ${okFlash ? 'ok' : ''}`}
+        rows={2}
+        value={val}
+        placeholder="从中间位置起笔，照着原句往后敲…"
+        spellCheck={false}
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        data-testid="copy-input"
+        onChange={(e) => {
+          setVal(e.target.value);
+          if (diff) setDiff(null);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+      />
+      {diff && !okFlash && <DiffLine diffs={diff.diffs} extra={diff.extra} />}
+      <div className="ex-tools">
+        <button className="btn primary" onClick={submit} disabled={okFlash}>
+          <Icon name="check" size={17} /> 检查（Enter）
+        </button>
+        <button className="btn soft" onClick={() => { say(sentence.en); setTimeout(() => ref.current?.focus(), 20); }}>
+          <Icon name="volume" size={17} /> 听发音
+        </button>
+        <span className="ex-sub">
+          {okFlash ? '写得很好！正在进入下一句…' : `你已敲 ${typedWords} / ${totalWords} 词${tries > 0 ? ` · 再试 ${tries} 次后就会更熟` : ''} · 抄错只在原地改，不打断节奏`}
         </span>
       </div>
     </div>
