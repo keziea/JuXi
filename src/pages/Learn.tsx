@@ -13,6 +13,7 @@ import { ChunkSentence, WordAnchor } from '../components/SentenceView';
 import AnalysisCard from '../components/AnalysisCard';
 import WordPopover from '../components/WordPopover';
 import ListenExercise from '../components/ListenExercise';
+import TypeArea from '../components/TypeArea';
 import { Icon, RankBadge, Ring } from '../components/ui';
 import {
   ChunkExercise,
@@ -68,12 +69,11 @@ function RewriteStage({ sentence, sayIt, onPass }: { sentence: { en: string; zh:
         <b className="rw-en">{sentence.en}</b>
         {sentence.zh && <span className="rw-zh">{sentence.zh}</span>}
       </div>
-      <textarea
+      <TypeArea
         ref={ref}
-        className="type-area"
         rows={2}
         value={val}
-        placeholder="照着上面的句子抄一遍（大小写、标点写错会提示，抄到全对为止）…"
+        hint="照着上面的句子抄一遍（大小写、标点写错会提示，抄到全对为止）…"
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
