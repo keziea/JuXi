@@ -2442,3 +2442,91 @@ html[data-theme="frost"] input[type="text"] {
 .vocab-preview-bar { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; font-size: 13px; color: var(--ink-2); }
 .lm-foot { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
 .lm-card:hover .lm-foot { color: var(--brand-ink); font-weight: 650; }
+
+/* ==================== v2.5.0 起笔锚定 · 核对一屏到底 · 本课页一页开练 ==================== */
+
+/* 1) 输入面：起笔点钉死在框的正中间（左内边距 50%），敲出来的字原地不动、只往右延伸，换行也从中线起。
+      不再用 text-align:center —— 那样每敲一个字整行都会被重新居中，左右挪半个字，看着像在抖。
+      过渡与动画全部关掉：只有获得焦点时边框颜色瞬时切换。 */
+.type-area {
+  text-align: left;
+  padding: 16px 26px 16px 50%;
+  font-size: calc(var(--font-base) * 1.32);
+  line-height: 1.55;
+  min-height: 102px;
+  transition: none;
+}
+.type-area::placeholder { text-align: left; font-size: 14.5px; }
+.type-area:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-2) 8%, transparent); }
+/* 霜璃主题里有更高优先级的过渡规则，这里一并关掉，保证敲字时框体与文字完全静止 */
+html[data-theme="frost"] .type-area,
+html[data-theme="frost"] textarea { transition: none; }
+/* 2) 核对页（正确！ + 逐块拆解 + 语法点 + 下一句）：收紧到一屏放得下，不用往下翻 */
+.learn-page.page { padding-top: 18px; padding-bottom: 18px; }
+.learn-page .learn-top { margin-bottom: 8px; }
+.learn-page .learn-progress { margin-bottom: 14px; }
+.learn-page .stage { gap: 12px; }
+.learn-page .reveal-card { padding: 16px 30px 14px; }
+.learn-page .reveal-top { margin-bottom: 6px; }
+.learn-page .reveal-card .sent-line { font-size: calc(var(--font-base) * 1.32); line-height: 1.45; }
+.learn-page .reveal-zh { margin-top: 6px; font-size: 15px; }
+.learn-page .reveal-hint { margin-top: 3px; font-size: 12.5px; }
+.learn-page .analysis { padding: 14px 26px 14px; }
+.learn-page .analysis-head { margin-bottom: 6px; }
+.learn-page .analysis-head h3 { font-size: 16.5px; }
+.learn-page .legend { margin-bottom: 8px; gap: 6px; }
+.learn-page .legend-chip { padding: 3px 10px; font-size: 12.5px; }
+.learn-page .chunks-list { gap: 6px; }
+.learn-page .chunk-item { padding: 7px 16px; animation: none; }
+.learn-page .ci-text { font-size: 17px; }
+.learn-page .tip-box { margin-top: 10px; padding: 10px 16px; }
+.learn-page .tip-box p { line-height: 1.62; }
+.learn-page .next-row { margin: 10px 0 2px; gap: 12px; }
+
+/* 3) 本课页：一屏放下（标题 + 上次学到哪 · 单词两行 chips · 主按钮继续上次 + 六个练法 · 句子折叠一条） */
+.lp-one.page { padding: 18px 40px 22px; }
+.lp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.lp-bar .crumb { margin-bottom: 0; }
+.lp-one .lesson-hero { padding: 14px 20px; margin-bottom: 12px; gap: 16px; align-items: center; }
+.lp-one .lh-badge { width: 52px; height: 52px; border-radius: 16px; font-size: 16px; }
+.lp-one .lh-main h1 { font-size: 21px; margin-top: 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lp-one .lh-sub { font-size: 13.5px; font-weight: 550; color: var(--ink-2); }
+.lp-one .uh-tags { flex-wrap: wrap; gap: 8px; }
+.lp-one .lh-pattern { margin-top: 6px; gap: 10px; }
+.lp-one .lh-guide-toggle { margin-top: 0; }
+.lp-one .lh-last { background: var(--brand-soft); color: var(--brand-ink); border-color: transparent; }
+
+.lp-one .lesson-sec { padding: 14px 20px 16px; margin-bottom: 12px; border-radius: 20px; }
+.lp-one .ls-head { align-items: center; margin-bottom: 10px; gap: 10px 16px; }
+.lp-one .ls-head h2 { font-size: 17px; gap: 8px; }
+.lp-one .ls-head h2 em { font-weight: 600; }
+.lp-one .ls-actions { gap: 8px; }
+.lp-one .ls-note { margin-top: 2px; }
+.lp-one .vocab-preview-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.lp-one .vd-chip { padding: 8px 10px; border-radius: 12px; gap: 6px; }
+.lp-one .vd-chip-main { flex-direction: row; align-items: baseline; gap: 6px; overflow: hidden; }
+.lp-one .vd-chip-en { font-size: 15.5px; white-space: nowrap; }
+.lp-one .vd-chip-zh { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-one .vd-chip-say { width: 26px; height: 26px; border-radius: 8px; }
+
+.lp-continue-row {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 16px; margin-bottom: 12px;
+  background: color-mix(in srgb, var(--brand-soft) 55%, transparent);
+  border: 1px solid var(--line-2);
+}
+.lp-continue { flex: none; }
+.lp-continue-tip { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+
+.lp-one .lm-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
+.lp-one .lm-compact .lm-card { padding: 10px 12px; border-radius: 14px; }
+.lp-one .lm-compact .lm-top { gap: 9px; }
+.lp-one .lm-compact .lm-ico { width: 30px; height: 30px; border-radius: 10px; }
+.lp-one .lm-compact .lm-title { font-size: 15px; }
+.lp-one .lm-compact .lm-pct { font-size: 12px; font-weight: 650; color: var(--ink-3); }
+.lp-one .lm-compact .lm-card.on { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); background: color-mix(in srgb, var(--brand-soft) 42%, var(--card)); }
+.lp-one .lm-compact .lm-card.on .lm-pct { color: var(--brand-ink); }
+.lm-alt-inline { display: inline-flex; align-items: center; gap: 8px; }
+.lp-one .lm-link { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+.lp-fold { padding: 4px 14px 6px; }
+.lp-fold .ls-fold { padding: 6px 4px; }
