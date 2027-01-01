@@ -249,6 +249,7 @@ export type SessionMode =
   | 'zh2en'
   | 'en2zh'
   | 'dictation'
+  | 'copy'
   | 'mix'
   | 'all'
   | 'review';
@@ -277,7 +278,7 @@ export interface Step {
   key: string;
   sentenceId: string;
   unitId: string;
-  type: 'guess' | 'chunk' | 'cloze' | 'recall' | 'zh2en' | 'dictation' | 'en2zh' | 'listen';
+  type: 'guess' | 'chunk' | 'cloze' | 'recall' | 'zh2en' | 'dictation' | 'copy' | 'en2zh' | 'listen';
   /** 题面与判定所需的附加数据 */
   data: any;
 }
