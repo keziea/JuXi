@@ -1921,7 +1921,7 @@ html[data-theme="frost"] input[type="text"] {
 .sl-title em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.06em; }
 .sl-sub { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sl-prog { flex: none; width: 180px; text-align: right; }
-.sl-prog .pb { height: 6px; }
+.sl-prog .pb { display: block; height: 6px; margin-top: 2px; }
 .sl-prog em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); margin-top: 5px; font-variant-numeric: tabular-nums; }
 
 /* ------------------------------- 课程页（v2.0.0） ------------------------------- */
