@@ -122,7 +122,7 @@ function buildBooksReport(state: State): string {
 
 function buildGrammarReport(state: State): string {
   const lines: string[] = ['# 鹿鸣 · 自编课程进度', ''];
-  lines.push(`鹿鸣自编六阶阶梯课程（A0 → C1）共 ${BUILTIN_BOOKS.length} 阶 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句，按课列出每句的学习状态。完整句子、语块与语法点见 \`data/grammar-lessons.json\`。`, '');
+  lines.push(`鹿鸣自编八阶阶梯课程（〇阶 A0- → 七阶 B1+）共 ${BUILTIN_BOOKS.length} 阶 ${BUILTIN_UNITS.length} 课 ${BUILTIN_UNITS.reduce((n, u) => n + u.sentences.length, 0)} 句，按课列出每句的学习状态。完整句子、语块与语法点见 \`data/grammar-lessons.json\`。`, '');
   for (const pack of PACKS) {
     const list = pack.ids.map((id) => BUILTIN_UNITS.find((u) => u.id === id)).filter(Boolean) as Unit[];
     const total = list.reduce((n, u) => n + u.sentences.length, 0);
