@@ -5,6 +5,7 @@ import { useSay } from '../lib/useSay';
 import { stopSpeak } from '../lib/tts';
 import { Icon, IconName, PageHead } from '../components/ui';
 import {
+  allStudyWords,
   buildChoices,
   buildDailyPlan,
   buildFreePlan,
@@ -108,6 +109,7 @@ export default function VocabPage({ nav }: PageProps) {
   const [session, setSession] = useState<SessionState | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [q, setQ] = useState('');
+  const [browseDeck, setBrowseDeck] = useState<string>('all');
   const [resume, setResume] = useState<SessionSnapshot | null>(() => readSnapshot());
   const [helpOpen, setHelpOpen] = useState(false);
   const cardStartRef = useRef<number>(Date.now());
@@ -128,6 +130,13 @@ export default function VocabPage({ nav }: PageProps) {
   const curDeckName = deckName(state, deckId);
   const limitReached = plan.items.length === 0 && curDeckStats.unseen > 0 && plan.newRemaining === 0;
   const deckWordsList = useMemo(() => deckWords(state, deckId), [state.words, deckId]);
+  const allWordsList = useMemo(() => allStudyWords(state), [state.words]);
+  const browseDeckWords = useMemo(
+    () => (browseDeck === 'all' ? allWordsList : deckWords(state, browseDeck)),
+    [browseDeck, allWordsList, state.words]
+  );
+  const openAllBrowse = () => { setBrowseDeck('all'); setFilter('all'); setView('browse'); };
+  const openDeckBrowse = (dId: string) => { setBrowseDeck(dId); setFilter('all'); setView('browse'); };
   const allBuiltin = useMemo(() => [1, 2, 3].flatMap((lv) => builtinWordsOf(lv)), []);
   const totalLearned = Object.values(state.wordProgress || {}).filter((p) => ((p as { stage?: number }).stage || 0) >= 5).length;
 
@@ -451,7 +460,7 @@ export default function VocabPage({ nav }: PageProps) {
   /* ------------------------------ 浏览词表用 ------------------------------ */
   const browseWords = useMemo(() => {
     const kw = q.trim().toLowerCase();
-    return deckWordsList
+    return browseDeckWords
       .map((w) => ({ w, p: state.wordProgress?.[w.word], st: wordStatus(state.wordProgress?.[w.word]) }))
       .filter(({ w, p, st }) => {
         const hit = filter === 'all'
@@ -461,7 +470,7 @@ export default function VocabPage({ nav }: PageProps) {
             : st === filter;
         return hit && (!kw || w.display.toLowerCase().includes(kw) || w.zh.toLowerCase().includes(kw) || w.pos.toLowerCase().includes(kw));
       });
-  }, [deckWordsList, filter, q, state.wordProgress]);
+  }, [browseDeckWords, filter, q, state.wordProgress]);
 
   /* =============================== 渲染 =============================== */
 
@@ -527,28 +536,46 @@ export default function VocabPage({ nav }: PageProps) {
   }
 
   if (view === 'browse') {
-    const counts: Record<Filter, number> = { all: deckWordsList.length, new: 0, learning: 0, reviewing: 0, mastered: 0, wrong: 0 };
-    for (const w of deckWordsList) {
+    const counts: Record<Filter, number> = { all: browseDeckWords.length, new: 0, learning: 0, reviewing: 0, mastered: 0, wrong: 0 };
+    for (const w of browseDeckWords) {
       counts[wordStatus(state.wordProgress?.[w.word])] += 1;
       const p = state.wordProgress?.[w.word];
       if (p && (p.wrong || 0) > 0 && (p.stage || 0) < 5) counts.wrong += 1;
     }
+    const browseTitle = browseDeck === 'all' ? '全部单词 · 总表' : `${deckName(state, browseDeck)} · 词表`;
     return (
       <div className="page vocab-page">
         <PageHead
-          title={`${curDeckName} · 词表`}
-          sub="按记忆状态筛选，点喇叭听发音；点词库名可返回切换其他词库。"
+          title={browseTitle}
+          sub={`当前共 ${counts.all} 个单词：可以直接搜索、看释义、点「朗读」听发音，也可以切换词库或按熟悉程度筛选。`}
           action={
             <div className="vocab-head-actions">
-              <button className="btn soft sm" onClick={() => setView('home')}><Icon name="left" size={16} /> 返回背单词</button>
-              <button className="btn primary sm" onClick={() => startDaily(false)} disabled={!plan.items.length}><Icon name="play" size={15} /> 开始今日背词</button>
+              <button className="btn soft" onClick={() => setView('home')}><Icon name="left" size={16} /> 返回背单词</button>
+              <button className="btn primary" onClick={() => startDaily(false)} disabled={!plan.items.length}><Icon name="play" size={15} /> 开始今日背词</button>
             </div>
           }
         />
+        <div className="vocab-browse-decks">
+          <span className="vbd-label">切换词库：</span>
+          <button type="button" className={`chip ${browseDeck === 'all' ? 'on' : ''}`} onClick={() => { setBrowseDeck('all'); setFilter('all'); }} data-testid="vocab-browse-all">
+            全部词库（{allWordsList.length}）
+          </button>
+          {decks.map((d) => (
+            <button
+              type="button"
+              key={d.id}
+              className={`chip ${browseDeck === d.id ? 'on' : ''}`}
+              onClick={() => { setBrowseDeck(d.id); setFilter('all'); }}
+              data-testid={`vocab-browse-deck-${d.id}`}
+            >
+              {d.name}（{deckWords(state, d.id).length}）
+            </button>
+          ))}
+        </div>
         <div className="vocab-tools">
           <div className="word-search vocab-search">
-            <Icon name="eye" size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索单词、词性或释义…" data-testid="vocab-search" />
+            <Icon name="search" size={17} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="输入英文、中文意思或词性搜索…" data-testid="vocab-search" />
             {q && <button className="icon-btn" onClick={() => setQ('')} title="清空"><Icon name="x" size={14} /></button>}
           </div>
           <div className="vocab-filters">
@@ -564,14 +591,14 @@ export default function VocabPage({ nav }: PageProps) {
             ))}
           </div>
         </div>
-        {deckWordsList.length === 0 ? (
+        {browseDeckWords.length === 0 ? (
           <div className="empty card">
             <div className="empty-ico"><Icon name="star" size={28} /></div>
-            <h3>生词本还是空的</h3>
+            <h3>{browseDeck === SAVED_DECK ? '生词本还是空的' : '这个词库暂时没有词'}</h3>
             <p>在句子练习或阅读时点击任意单词，再点星标收藏，它就会出现在这里，并自动进入可背可复习的词库。</p>
             <div className="vocab-empty-actions">
               <button className="btn primary" onClick={() => nav({ page: 'courses' })}>去练一句</button>
-              <button className="btn soft" onClick={() => setDeckId('core-a1')}>先背内置核心词</button>
+              <button className="btn soft" onClick={() => { setDeckId('core-a1'); setBrowseDeck('core-a1'); }}>看内置核心词</button>
             </div>
           </div>
         ) : browseWords.length === 0 ? (
@@ -587,6 +614,7 @@ export default function VocabPage({ nav }: PageProps) {
                       <b className="vword-word">{w.display}</b>
                       {w.phonetic && <span className="vword-phon">{w.phonetic}</span>}
                       {w.pos && <span className="vword-pos">{w.pos}</span>}
+                      {browseDeck === 'all' && <span className="tag">{w.source === 'saved' ? '生词本' : w.level === 1 ? 'A1' : w.level === 2 ? 'A2' : w.level === 3 ? 'B1' : '拓展'}</span>}
                       <span className={`vstat vstat-${st}`}>{WORD_STATUS_NAME[st]}</span>
                       {p && <span className="vword-stage">{WORD_STAGE_NAMES[p.stage] || WORD_STAGE_NAMES[0]} · {formatWordDue(p.due)}</span>}
                     </div>
@@ -599,7 +627,7 @@ export default function VocabPage({ nav }: PageProps) {
                     )}
                   </div>
                   <div className="vword-side">
-                    <button className="icon-btn" onClick={() => say(w.display)} title="朗读"><Icon name="volume" size={18} /></button>
+                    <button className="vword-say" onClick={() => say(w.display)} title="朗读这个单词"><Icon name="volume" size={16} /> 朗读</button>
                     {p && p.stage >= 3 && (
                       <button
                         className="btn ghost sm"
@@ -646,8 +674,11 @@ export default function VocabPage({ nav }: PageProps) {
         sub="看词自评、看词选义、听音选词、看义拼写，按你的熟悉度自动安排下次复习；背过的词会出现在句子里，学语法也更顺。"
         action={
           <div className="vocab-head-actions">
-            <button className="btn soft sm" onClick={() => setView('browse')} disabled={!deckWordsList.length}><Icon name="eye" size={16} /> 看词表</button>
-            <button className="icon-btn" onClick={() => setHelpOpen(true)} title="快捷键说明（按 ? 也能打开）" data-testid="vocab-help"><Icon name="info" size={16} /></button>
+            <button className="btn primary" onClick={openAllBrowse} data-testid="vocab-open-all">
+              <Icon name="list" size={17} /> 查看全部单词（{allWordsList.length}）
+            </button>
+            <button className="btn soft" onClick={() => openDeckBrowse(deckId)} disabled={!deckWordsList.length}><Icon name="book" size={16} /> 看词表</button>
+            <button className="btn ghost" onClick={() => setHelpOpen(true)} title="快捷键说明（按 ? 也能打开）" data-testid="vocab-help"><Icon name="info" size={15} /> 快捷键</button>
           </div>
         }
       />
@@ -743,6 +774,19 @@ export default function VocabPage({ nav }: PageProps) {
         </div>
       </section>
 
+      <section className="vocab-all-banner">
+        <div className="vab-left">
+          <span className="vab-ico"><Icon name="list" size={26} /></span>
+          <div className="vab-text">
+            <b>想直接翻看所有单词？这里一次全摊开</b>
+            <p>内置 A1 / A2 / B1 三本词库共 {allWordsList.filter((w) => w.source === 'builtin').length} 个词{allWordsList.some((w) => w.source === 'saved') ? '，另加你的生词本' : ''}，不用先背词就能直接看、直接搜、点词听读音。</p>
+          </div>
+        </div>
+        <button type="button" className="btn primary lg" onClick={openAllBrowse} data-testid="vocab-open-all-banner">
+          打开全部单词总表 <Icon name="right" size={17} />
+        </button>
+      </section>
+
       <section className="vocab-section">
         <div className="vocab-sec-head">
           <h3>选择词库</h3>
@@ -802,8 +846,8 @@ export default function VocabPage({ nav }: PageProps) {
             <div><b>{curDeckStats.mastered}</b><span>已掌握</span></div>
             <div><b>{curDeckStats.unseen}</b><span>未学</span></div>
           </div>
-          <button className="btn soft sm" onClick={() => setView('browse')} disabled={!deckWordsList.length}>
-            <Icon name="eye" size={15} /> 查看完整词表与状态
+          <button className="btn soft" onClick={() => openDeckBrowse(deckId)} disabled={!deckWordsList.length}>
+            <Icon name="list" size={15} /> 查看当前词库词表（{curDeckStats.total} 词）
           </button>
         </div>
       </section>
