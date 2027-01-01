@@ -378,7 +378,7 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .stat-body b { display: block; font-size: 23px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat-body span { font-size: 12.5px; color: var(--ink-3); }
 
-.dash-two { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-top: 14px; }
+.dash-two { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin-top: 14px; align-items: start; }
 .review-card { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
 .rc-head { display: flex; gap: 12px; align-items: center; }
 .rc-ico { width: 42px; height: 42px; border-radius: 13px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }
@@ -390,6 +390,15 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 
 .method-card { padding: 20px 22px; }
 .method-card h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+/* v2.3.1：四步法卡默认折成一行，点一下才展开四格；展开后 h3 不再留底部空档 */
+.method-toggle { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; padding: 0; cursor: pointer; color: inherit; }
+.method-toggle h3 { margin-bottom: 0; flex: none; }
+.method-toggle .method-chain { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.method-toggle .method-more { flex: none; font-size: 12px; font-weight: 700; color: var(--brand-ink); }
+.method-toggle svg { flex: none; color: var(--ink-3); transition: transform 0.18s; }
+.method-card.open .method-toggle { margin-bottom: 12px; }
+.method-card.open .method-toggle svg { transform: rotate(90deg); }
+.method-card.open .method-toggle .method-more { display: none; }
 .method-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .method { display: flex; flex-direction: column; gap: 3px; padding: 10px 8px; border-radius: 13px; background: var(--card-2); text-align: center; align-items: center; }
 .method i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
@@ -891,6 +900,10 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .tt-main i { display: block; height: 9px; width: 62%; border-radius: 5px; }
 .tt-main b { display: block; height: 5px; width: 88%; border-radius: 3px; opacity: 0.5; }
 .tt-main em { display: block; height: 5px; width: 60%; border-radius: 3px; opacity: 0.35; }
+.theme-tile[data-t="frost"] .tt-prev { background: linear-gradient(135deg, #3B46D6, #5A5FEC 58%, #1FB6A4); }
+.theme-tile[data-t="frost"] .tt-side { background: rgba(255,255,255,0.16); }
+.theme-tile[data-t="frost"] .tt-main i { background: rgba(255,255,255,0.92); }
+.theme-tile[data-t="frost"] .tt-main b, .theme-tile[data-t="frost"] .tt-main em { background: rgba(255,255,255,0.55); }
 .theme-tile[data-t="mist"] .tt-prev { background: #F4F1EA; }
 .theme-tile[data-t="mist"] .tt-side { background: #E8E2D5; }
 .theme-tile[data-t="mist"] .tt-main i { background: #1F7A6C; }
@@ -1267,8 +1280,9 @@ button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
 .voice-tile.on .vt-dot { border-color: var(--brand); }
 .voice-tile.on .vt-dot::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--brand); }
 .vt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.vt-top { display: flex; align-items: center; gap: 6px; }
-.vt-top b { font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vt-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+/* v2.3.1：发音人名较长（如「离线标准 · 美音女声」）原来被省略号截成「离线标...」，改为最多两行换行显示 */
+.vt-top b { font-size: 14px; color: var(--ink); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .vt-tag { flex: none; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); }
 .voice-tile.on .vt-tag { background: var(--brand); color: #fff; }
 .vt-desc { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
@@ -1821,6 +1835,15 @@ html[data-theme="frost"] .card {
   border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 20px 44px -28px rgba(44, 62, 140, 0.42);
 }
+/* v2.3.1 修：背单词页那张 hero 是「深色底 + 白字」，被上面这条霜璃 .card 规则盖成白玻璃底，
+   白字写白底等于看不见。这里用更高优先级把底色还回去（主题变量不变，只保证对比度）。 */
+html[data-theme="frost"] .vocab-hero.card {
+  background: linear-gradient(135deg, var(--hero-1), var(--hero-2) 58%, var(--hero-3));
+  backdrop-filter: none;
+  border: none;
+  box-shadow: 0 26px 50px -30px color-mix(in srgb, var(--hero-2) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+html[data-theme="frost"] .vocab-hero .vocab-goal-select select { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
 html[data-theme="frost"] .btn.soft { background: rgba(255, 255, 255, 0.62); color: var(--brand-ink); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 18px -14px rgba(44, 62, 140, 0.45); }
 html[data-theme="frost"] .btn.primary { box-shadow: 0 14px 26px -14px rgba(74, 91, 232, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 html[data-theme="frost"] .tag { background: rgba(74, 91, 232, 0.1); color: var(--brand-ink); }
@@ -1923,6 +1946,15 @@ html[data-theme="frost"] input[type="text"] {
 .sl-prog { flex: none; width: 180px; text-align: right; }
 .sl-prog .pb { display: block; height: 6px; margin-top: 2px; }
 .sl-prog em { display: block; font-style: normal; font-size: 11.5px; color: var(--ink-3); margin-top: 5px; font-variant-numeric: tabular-nums; }
+
+/* v2.3.1 背单词页：次要玩法一行灰字，不和主按钮抢眼 */
+.vocab-alt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; padding-left: 2px; }
+.va-link {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-3);
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); padding-bottom: 1px;
+  transition: color 0.16s, border-color 0.16s;
+}
+.va-link:hover { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 
 /* ------------------------------- 课程页（v2.0.0） ------------------------------- */
 .course-top { display: flex; gap: 22px; align-items: stretch; justify-content: space-between; padding: 22px 24px; margin-bottom: 18px; }
