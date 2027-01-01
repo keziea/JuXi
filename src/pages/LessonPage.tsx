@@ -2,22 +2,26 @@ import { useMemo, useState } from 'react';
 import { PageProps } from '../nav';
 import { SessionMode, Unit } from '../types';
 import { STAGES } from '../data/curriculum';
-import { isDrillMode, modeUnitStats, MODE_META } from '../lib/modes';
+import { modeUnitStats } from '../lib/modes';
 import { useSay } from '../lib/useSay';
 import { sfxDone, sfxTap } from '../lib/sfx';
 import { useStore } from '../state/store';
-import { Icon } from '../components/ui';
-import ModeChooser, { ModeProgressInfo } from '../components/ModeChooser';
+import { Icon, IconName } from '../components/ui';
 import VocabDrill from '../components/VocabDrill';
+import { VOCAB_WORDS } from '../data/vocab';
 
-/**
- * v2.1.0：本课页（课程里的「一课」），故意只留两步。
- *   ① 本课单词：点「学这几个词」进去默写 / 听写；全会就点「全会，跳过」。
- *   ② 句子训练：点一下「开始练句子」，底下才展开四种练法（听写 / 默写 / 看英写中 / 看中写英），
- *      选一种点确定，就按这个练法接着上次的进度闯；本课都会就直接跳下一课。
- * 默认不展开任何东西，页面上只看得见两条主按钮，先把「点哪里」这件事变简单。
- * 最下面还有一条折叠的「先听一遍本课句子」，想旁观这一课说了什么再点开。
- */
+const VOCAB_ZH_MAP = new Map(VOCAB_WORDS.map((w) => [w.word.toLowerCase(), w.zh]));
+
+/** 本课页平铺直显的 6 种句子练法：名字不重复、不误导，点一下直接开练 */
+const LESSON_MODES: { mode: SessionMode; title: string; desc: string; icon: IconName }[] = [
+  { mode: 'copy', title: '跟打抄写', desc: '英文原句居中放，照着一句句敲，边敲边读熟句感', icon: 'pen' },
+  { mode: 'recall', title: '默写英文', desc: '看中文写英文；写错带你抄对，隔 3 题再考一次', icon: 'pen' },
+  { mode: 'dictation', title: '听音默写', desc: '只听发音不看选项，把听到的完整英文敲出来', icon: 'headphone' },
+  { mode: 'listen-en', title: '听音选句', desc: '听发音，从 4 个英文句子里选一句（不用打字）', icon: 'volume' },
+  { mode: 'en2zh', title: '看英文写中文', desc: '读懂中间的英文句子，写出中文意思（大意对即可）', icon: 'translate' },
+  { mode: 'mix', title: '综合闯关', desc: '猜成分、拼语块、挖空、默写轮着练，把句法学透', icon: 'target' }
+];
+
 export default function LessonPage({ route, nav, back }: PageProps) {
   const { state, update } = useStore();
   const say = useSay();
@@ -30,9 +34,8 @@ export default function LessonPage({ route, nav, back }: PageProps) {
   const next = idx >= 0 ? allUnits[idx + 1] : undefined;
   const stage = unit ? STAGES.find((s) => s.book.units.some((u) => u.id === unit.id)) : undefined;
 
-  const [picked, setPicked] = useState<SessionMode | null>(null);
   const [showVocab, setShowVocab] = useState(false);
-  const [showModes, setShowModes] = useState(false);
+  const [hideVocabZh, setHideVocabZh] = useState(false);
   const [showSentences, setShowSentences] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
@@ -71,7 +74,6 @@ export default function LessonPage({ route, nav, back }: PageProps) {
     sfxDone();
     touch({ vocabSkipped: true, known: vocab.map((v) => v.t.toLowerCase()) });
     setShowVocab(false);
-    setShowModes(true);
   };
 
   const skipLesson = () => {
@@ -81,31 +83,15 @@ export default function LessonPage({ route, nav, back }: PageProps) {
     else nav({ page: 'courses' });
   };
 
-  const progressOf = (m: SessionMode): ModeProgressInfo => {
-    const st = modeUnitStats(state, m, unit);
-    const lastMode = isDrillMode(cp?.lastMode) ? cp!.lastMode! : '';
-    if (!st.total) return { pct: 0, started: false, where: '本课句子没有中文，这一类型用不了', unavailable: true };
-    if (!st.done) {
-      const from = st.nextIndex ? `从第 ${st.nextIndex} 句开始` : '从头开始';
-      return { pct: 0, started: false, where: `还没开始 · 本课 ${st.total} 句 · ${from}` };
-    }
-    return {
-      pct: st.pct,
-      started: true,
-      where: st.passed ? `本课已通过 · ${st.done} / ${st.total} 句` : `已练 ${st.done} / ${st.total} 句 · 下次第 ${st.nextIndex} 句`,
-      detail: lastMode === m ? '上次练的就是这一类型' : undefined
-    };
-  };
-
-  // v2.2.0 修：原来每次开始某个模式都把 lastIdx 清成 0，把「上次停在第几句」的记录抹掉了
   const startMode = (mode: SessionMode) => {
+    sfxTap();
     touch({ lastMode: mode, grammarSkipped: false });
     nav({ page: 'learn', unitId: unit.id, mode, nonce: Date.now() });
   };
 
   return (
     <div className="page lesson-page">
-      <button className="crumb" onClick={back}><Icon name="left" size={16} /> 返回</button>
+      <button className="crumb" onClick={back}><Icon name="left" size={16} /> 返回课程</button>
 
       <section className="lesson-hero card">
         <div className="lh-badge">{stage?.cn || '课程'}</div>
@@ -120,7 +106,7 @@ export default function LessonPage({ route, nav, back }: PageProps) {
           <div className="lh-pattern"><b>本课句型</b><code>{unit.pattern}</code></div>
           <button className="lh-guide-toggle" onClick={() => setGuideOpen((v) => !v)} aria-expanded={guideOpen}>
             <Icon name={guideOpen ? 'down' : 'right'} size={14} />
-            本课讲解 {guideOpen ? '收起' : '看两条要点'}
+            本课语法讲解 {guideOpen ? '（收起）' : '（点开看 2 条要点）'}
           </button>
           {guideOpen && (
             <div className="lh-guide">
@@ -139,7 +125,7 @@ export default function LessonPage({ route, nav, back }: PageProps) {
         <div className="ls-head">
           <div>
             <h2><span className="ls-step">1</span> 本课单词 <em>{vocab.length} 个</em></h2>
-            <p>先看这几个词。会敲了就练句子；全都会，直接跳过这一步。</p>
+            <p>英文和中文意思都在下面卡片上，点卡片听发音。全会就直接跳过，去下面练句子。</p>
           </div>
           <div className="ls-actions">
             {vocab.length === 0 ? (
@@ -149,16 +135,16 @@ export default function LessonPage({ route, nav, back }: PageProps) {
             ) : (
               <>
                 <button
-                  className="btn primary"
+                  className="btn primary lg"
                   onClick={() => {
                     sfxTap();
                     setShowVocab(true);
                   }}
                   data-testid="lesson-start-vocab"
                 >
-                  <Icon name="word" size={16} /> 学这几个词
+                  <Icon name="pen" size={17} /> 学这几个词
                 </button>
-                <button className="btn soft" onClick={skipVocab} data-testid="lesson-skip-vocab">
+                <button className="btn soft lg" onClick={skipVocab} data-testid="lesson-skip-vocab">
                   全会，跳过
                 </button>
               </>
@@ -171,14 +157,27 @@ export default function LessonPage({ route, nav, back }: PageProps) {
           </div>
         )}
         {!vocabDone && !showVocab && vocab.length > 0 && (
-          <div className="vd-peek">
-            {vocab.slice(0, 8).map((v) => (
-              <button className="vd-chip" key={v.t} onClick={() => { sfxTap(); say(v.t); }} title="点一下听发音">
-                {v.t}
+          <>
+            <div className="vocab-preview-bar">
+              <span>本课要用到的词（点卡片听读音）：</span>
+              <button type="button" className="btn ghost sm" onClick={() => setHideVocabZh((v) => !v)}>
+                {hideVocabZh ? '显示中文释义' : '遮住中文自测'}
               </button>
-            ))}
-            {vocab.length > 8 && <span className="vd-more">+{vocab.length - 8}</span>}
-          </div>
+            </div>
+            <div className="vocab-preview-grid">
+              {vocab.map((v) => (
+                <button className="vd-chip" key={v.t} onClick={() => { sfxTap(); say(v.t); }} title={`${v.t} — ${v.g}（点一下听发音）`}>
+                  <span className="vd-chip-main">
+                    <b className="vd-chip-en">{v.t}</b>
+                    {!hideVocabZh && (v.g.trim().toLowerCase() !== v.t.toLowerCase()
+                      ? <span className="vd-chip-zh">{v.g}</span>
+                      : VOCAB_ZH_MAP.get(v.t.toLowerCase()) && <span className="vd-chip-zh">{VOCAB_ZH_MAP.get(v.t.toLowerCase())}</span>)}
+                  </span>
+                  <span className="vd-chip-say"><Icon name="volume" size={16} /></span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
         {showVocab && (
           <VocabDrill
@@ -187,7 +186,6 @@ export default function LessonPage({ route, nav, back }: PageProps) {
             onDone={(known) => {
               touch({ vocabSkipped: false, known });
               setShowVocab(false);
-              setShowModes(true);
               requestAnimationFrame(() => {
                 const el = document.querySelector('[data-testid="lesson-grammar"]') as HTMLElement | null;
                 if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -200,46 +198,56 @@ export default function LessonPage({ route, nav, back }: PageProps) {
       <section className="lesson-sec card" data-testid="lesson-grammar">
         <div className="ls-head">
           <div>
-            <h2><span className="ls-step">2</span> 句子训练 <em>{unit.sentences.length} 句</em></h2>
-            <p>点一下「开始练句子」，底下再选练法。每种练法各记各的进度。</p>
+            <h2><span className="ls-step">2</span> 句子训练 <em>{unit.sentences.length} 句 · 句型与语法一起练</em></h2>
+            <p>想怎么练就点哪一张卡，<b>点一下就开练</b>，每种练法各记各的进度。练句子时语法会按语块自动拆给你看。</p>
           </div>
           <div className="ls-actions">
             {cp?.grammarSkipped && <span className="tag ok"><Icon name="check" size={14} /> 本课已跳</span>}
-            <button
-              className="btn primary"
-              onClick={() => {
-                sfxTap();
-                setShowModes((v) => !v);
-              }}
-              data-testid="lesson-start-grammar"
-            >
-              <Icon name="play" size={16} /> {showModes ? '收起练法' : '开始练句子'}
-            </button>
-            <button className="btn ghost sm" onClick={skipLesson} data-testid="lesson-skip-all">
-              {next ? '本课都会 · 下一课' : '本课都会 · 回课程'} <Icon name="right" size={15} />
+            <button className="btn soft" onClick={skipLesson} data-testid="lesson-skip-all">
+              本课都会 · {next ? '下一课' : '回课程'} <Icon name="right" size={15} />
             </button>
           </div>
         </div>
-        {showModes && (
-          <div className="mode-panel">
-            <ModeChooser
-              value={picked}
-              onChange={setPicked}
-              onConfirm={() => {
-                if (picked) startMode(picked);
-              }}
-              confirmLabel={picked ? `确定 · 开始${MODE_META[picked]?.short || ''}` : '确定 · 选好类型后开始'}
-              hint={picked ? `已选：${MODE_META[picked]?.label || picked} · 点确定继续` : '先选一种练法，再点确定'}
-              progress={progressOf}
-            />
-          </div>
-        )}
+        <div className="lm-grid">
+          {LESSON_MODES.map((m) => {
+            const st = modeUnitStats(state, m.mode, unit);
+            return (
+              <button
+                type="button"
+                key={m.mode}
+                className="lm-card"
+                data-testid={`lesson-mode-${m.mode}`}
+                onClick={() => startMode(m.mode)}
+              >
+                <div className="lm-top">
+                  <span className="lm-ico"><Icon name={m.icon} size={21} /></span>
+                  <b className="lm-title">{m.title}</b>
+                  {st.pct > 0 && <span className="lm-pct">{st.passed ? '已通关' : `${st.pct}%`}</span>}
+                </div>
+                <span className="lm-desc">{m.desc}</span>
+                <div className="lm-bar">
+                  <div className="pb"><div className="pb-fill" style={{ width: `${st.pct}%` }} /></div>
+                </div>
+                <span className="lm-foot">{st.done > 0 ? `已练 ${st.done} / ${st.total} 句 · 点我接着练` : `本课 ${st.total} 句 · 点我开练`}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="lm-alt">
+          <span className="lm-alt-label">也可以选：</span>
+          <button type="button" className="lm-link" data-testid="lesson-mode-listen-zh" onClick={() => startMode('listen-zh')}>
+            <Icon name="volume" size={14} /> 听音选中文
+          </button>
+          <button type="button" className="lm-link" data-testid="lesson-mode-all" onClick={() => startMode('all')}>
+            <Icon name="refresh" size={14} /> 混合挑战（每句随机 3 种题型）
+          </button>
+        </div>
       </section>
 
       <section className="lesson-sec card lite" data-testid="lesson-sentences">
         <button className="ls-fold" onClick={() => setShowSentences((v) => !v)} aria-expanded={showSentences}>
           <span><Icon name={showSentences ? 'down' : 'right'} size={14} /> 先听一遍本课句子（{unit.sentences.length} 句）</span>
-          <span className="ls-fold-sub">想先看看要练什么，点开听听发音</span>
+          <span className="ls-fold-sub">同句型的换词句已经交错排开，点开听听这课怎么说话</span>
         </button>
         {showSentences && (
           <div className="ls-sents">
@@ -258,8 +266,8 @@ export default function LessonPage({ route, nav, back }: PageProps) {
         )}
         {next && (
           <div className="ls-next">
-            <button className="btn soft" onClick={() => nav({ page: 'lesson', unitId: next.id })}>
-              下一课：{next.title} <Icon name="right" size={15} />
+            <button className="btn soft lg" onClick={() => nav({ page: 'lesson', unitId: next.id })}>
+              下一课：{next.title} <Icon name="right" size={16} />
             </button>
           </div>
         )}
