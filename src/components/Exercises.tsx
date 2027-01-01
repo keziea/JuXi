@@ -4,6 +4,7 @@ import { diffWords, judge, judgeZh, normalize, normalizeZh, DiffTok } from '../l
 import { useSay } from '../lib/useSay';
 import { useStore } from '../state/store';
 import { Icon } from './ui';
+import TypeArea from './TypeArea';
 
 export interface DoneInfo {
   success: boolean;
@@ -359,12 +360,11 @@ export function RecallExercise({ sentence, step, onDone, failFast }: ExProps) {
 
   return (
     <div className="ex ex-typing">
-      <textarea
+      <TypeArea
         ref={ref}
-        className="type-area"
         rows={2}
         value={val}
-        placeholder="在这里输入完整的英文句子…"
+        hint="在这里输入完整的英文句子…"
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
@@ -462,12 +462,11 @@ export function DictationExercise({ sentence, step, onDone, failFast }: ExProps)
         </button>
         <span className="ex-sub">已播放 {plays} 次 · 听不清可以多放几遍</span>
       </div>
-      <textarea
+      <TypeArea
         ref={ref}
-        className="type-area"
         rows={2}
         value={val}
-        placeholder="写下你听到的英文句子…"
+        hint="写下你听到的英文句子…"
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
@@ -537,12 +536,12 @@ export function CopyExercise({ sentence, onDone }: ExProps) {
 
   return (
     <div className="ex ex-typing ex-copy">
-      <textarea
+      <TypeArea
         ref={ref}
-        className={`type-area copy-area ${okFlash ? 'ok' : ''}`}
+        className={`copy-area ${okFlash ? 'ok' : ''}`}
         rows={2}
         value={val}
-        placeholder="从中间位置起笔，照着原句往后敲…"
+        hint="从中间位置起笔，照着原句往后敲…"
         spellCheck={false}
         autoComplete="off"
         autoCorrect="off"
