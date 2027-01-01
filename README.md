@@ -9,16 +9,16 @@
 **呦呦鹿鸣，食野之苹。一句一句，把英语学会。**
 
 <p>
-  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Setup-2.5.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.5.0.exe" />
+  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Setup-2.6.0.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.6.0.exe" />
   </a>
   &nbsp;
-  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Source-2.5.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.5.0.zip" />
+  <a href="https://github.com/keziea/Luming/releases/latest/download/Luming-Source-2.6.0.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.6.0.zip" />
   </a>
 </p>
 
-<p><sub><strong>v2.5.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.5.0.exe</code> / <code>Luming-Source-2.5.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v2.6.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.6.0.exe</code> / <code>Luming-Source-2.6.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -41,7 +41,18 @@
 
 ---
 
-## 🆕 v2.5.0：敲字原地不动 —— 空回车也能查 · 核对页一屏到底 · 本课页一页「继续上次」
+## 🆕 v2.6.0：提示语回到正中 —— 首页背单词条放开 · 同排卡片等高 · 词库卡对齐
+
+一句话：把「提示语偏右、首页背单词条太挤、卡片一高一矮、词库卡文字左一条右一条」全摆正。
+
+- 🎯 **提示语严格居中**：输入框空着时，那句「在这里输入完整的英文句子…」不再被起笔内边距推到右边——它单独一层盖在框正中，和题面、句子同一条中轴线；敲下第一个字就消失。默写 / 听音默写 / 跟打抄写 / 答错重抄 / 看英文写中文五处一致。
+- 🧱 **「今日学习」背单词条不再挤**：内边距 15/18 → 22/24、图标与标题同步放大、标题改无衬线加粗 17px、「已掌握」数字 24px、按钮加大，并多了一条「今日新词 0 / 10」进度条。
+- 📏 **整页统一基线与等高**：统计卡 / 背单词条 / 复习卡 / 四步法卡左右内边距统一 24px、行距统一 18px；「间隔复习」与「鹿鸣四步法」两张卡现在等高（161px），四步法内容垂直居中。
+- 🗂️ **背单词页词库卡对齐**：标题列与说明、进度条、「还有 N 个新词」共一条 48px 左基线；去掉中间的空档，同排卡片等高时底部那行自动压底；进度条轨道加深，0% 也看得清。
+- 🧪 **回归**：`check:data` 0 错；课程 / 模式 / 数据 / 持久化 / 背单词与综合流程 e2e 全部通过。
+
+---
+## v2.5.0：敲字原地不动 —— 空回车也能查 · 核对页一屏到底 · 本课页一页「继续上次」
 
 一句话：把「敲字时字在抖、按回车没反应、核对页和本课页要往下翻」全改掉。
 
@@ -130,13 +141,13 @@
 
 ## 📥 下载与安装
 
-1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.5.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.5.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.6.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.6.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\Luming`，安装后桌面与开始菜单快捷方式自动指向 `Luming\鹿鸣.exe`。
 3. **覆盖升级**：直接运行新版安装程序、安装到上次同一个目录即可；首次启动会把旧 `%APPDATA%\shiyu-study` 的书库、单词与闯关进度迁到 `%APPDATA%\luming-study`，一条不丢。
 
-> **Gitee 镜像**：[azs_A/luming](https://gitee.com/azs_A/luming)，安装包与源码包同样挂在 Releases 里（`releases/download/latest/Luming-Setup-2.5.0.exe`、`Luming-Source-2.5.0.zip` 等）。
+> **Gitee 镜像**：[azs_A/luming](https://gitee.com/azs_A/luming)，安装包与源码包同样挂在 Releases 里（`releases/download/latest/Luming-Setup-2.6.0.exe`、`Luming-Source-2.6.0.zip` 等）。
 >
-> **压缩包怎么用**：`Luming-Source-2.5.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`Luming-Source-2.6.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 ---
 
