@@ -355,7 +355,7 @@ await page.waitForTimeout(500);
 const recordsText = norm(await page.locator('.page').innerText());
 if (!recordsText.includes('背单词进度')) throw new Error('学习记录页缺少背单词进度分区');
 await page.screenshot({ path: path.join(outDir, '59-records-vocab.png') });
-await page.locator('.sidebar >> text=学习统计').click();
+await page.locator('[data-testid="nav-more"]').click(); await page.waitForTimeout(300); await page.locator('.sidebar >> text=学习统计').click();
 await page.waitForTimeout(500);
 const statsText = norm(await page.locator('.page').innerText());
 if (!statsText.includes('背单词累计') || !statsText.includes('学过单词')) throw new Error('学习统计页缺少背单词累计');
