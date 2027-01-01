@@ -28,7 +28,7 @@ async function launch() {
 const readState = (page) => page.evaluate(() => JSON.parse(window.juxi.store.load() || '{}'));
 
 let { app, page } = await launch();
-await page.locator('.sidebar >> text=导入书籍').first().click();
+await page.locator('[data-testid="nav-more"]').click(); await page.waitForTimeout(300); await page.locator('.sidebar >> text=导入书籍').first().click();
 await page.waitForTimeout(600);
 await page.locator('.book-drop input[type=file]').setInputFiles(epub);
 await page.locator('.import-preview b').first().waitFor({ timeout: 8000 });
