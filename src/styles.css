@@ -2530,3 +2530,71 @@ html[data-theme="frost"] textarea { transition: none; }
 .lp-one .lm-link { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
 .lp-fold { padding: 4px 14px 6px; }
 .lp-fold .ls-fold { padding: 6px 4px; }
+
+/* ==================== v2.6.0 中式规整：提示语正中一条轴线 · 首页卡片统一基线 · 同排卡片等高 ==================== */
+
+/* 1) 打字输入框：空框时那句提示语单独一层、严格水平居中（和题面同一条中轴线），
+      与第一行文字同一高度；敲下第一个字就整层隐去，不留 placeholder 被左内边距推到右边的问题。 */
+.ta-wrap { position: relative; width: 100%; }
+.ta-hint {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 16px;
+  height: calc(var(--font-base) * 1.32 * 1.55);
+  line-height: calc(var(--font-base) * 1.32 * 1.55);
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink-3);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  user-select: none;
+}
+/* 改写卡：原本挂在 textarea 上的下边距挪到外壳上 */
+.rewrite-card .ta-wrap { margin-bottom: 10px; }
+.rewrite-card .type-area { margin-bottom: 0; }
+
+/* 2) 今日学习：统计四卡 → 背单词横幅 → 复习卡/四步法，统一 24px 左基线、24px 内边距、18px 行距 */
+.stat-row { gap: 18px; margin-top: 18px; }
+.stat { padding: 18px 24px; gap: 16px; }
+.stat-ico { width: 46px; height: 46px; border-radius: 14px; }
+
+.dash-vocab { margin-top: 18px; padding: 22px 24px; gap: 16px; }
+.dv-ico { width: 46px; height: 46px; border-radius: 14px; }
+.dv-main h3 { font-family: var(--sans); font-size: 17px; font-weight: 800; letter-spacing: 0.01em; margin: 0 0 5px; }
+.dv-main p { font-size: 13.5px; line-height: 1.6; }
+.dv-bar { margin-top: 12px; max-width: 420px; }
+.dv-bar .pb { height: 6px; }
+.dv-stat { padding: 0 26px; }
+.dv-stat b { font-size: 24px; line-height: 1.15; }
+.dv-stat span { display: block; margin-top: 4px; font-size: 12.5px; }
+.dash-vocab .btn.primary { padding: 12px 22px; font-size: 15px; border-radius: 14px; }
+
+/* 同排两张卡等高：右卡内容垂直居中，不再一高一矮、上沿齐下沿不齐 */
+.dash-two { gap: 18px; margin-top: 18px; align-items: stretch; }
+.review-card { padding: 22px 24px; gap: 16px; }
+.rc-head { gap: 16px; }
+.rc-ico { width: 46px; height: 46px; border-radius: 14px; }
+.rc-head h3 { font-size: 17px; letter-spacing: 0.01em; }
+.rc-head p { font-size: 13px; margin-top: 4px; line-height: 1.55; }
+.method-card { padding: 22px 24px; display: flex; flex-direction: column; justify-content: center; }
+.map-section { margin-top: 22px; }
+.map-section .page-head { margin-bottom: 6px; }
+
+/* 3) 背单词页·词库卡：标题列与下面三行共一条左基线（48px = 图标 38 + 间距 10）；
+      去掉写死的 min-height，同排卡片等高时由「还有 N 个新词」自动压到卡底，中间不再空一大块。 */
+.vdeck { gap: 10px; padding: 18px 20px; }
+.vdeck-desc { min-height: 0; padding-left: 48px; font-size: 13px; }
+.vdeck-progress { padding-left: 48px; }
+.vdeck-progress .vocab-bar { background: color-mix(in srgb, var(--brand) 15%, var(--line)); }
+.vdeck-progress span { margin-top: 2px; }
+.vdeck-foot { padding-left: 48px; margin-top: auto; }
+.vocab-sec-head { margin-bottom: 2px; }
+.vocab-decks { gap: 14px; }
+.vocab-two { gap: 18px; margin-top: 18px; }
+.vocab-plan-card { padding: 22px 24px; }
