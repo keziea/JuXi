@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { PageProps } from '../nav';
 import { STAGES } from '../data/curriculum';
 import { isDrillMode, modeUnitStats, MODE_META } from '../lib/modes';
@@ -5,16 +6,15 @@ import { useStore } from '../state/store';
 import { Icon, PageHead } from '../components/ui';
 import { Unit } from '../types';
 
-/**
- * v2.2.0：课程页——鹿鸣八阶阶梯课程（〇阶开口 A0- → 一阶启蒙 A0 → 二阶日常 A1 → 三阶交流 A2
- * → 四阶表达 B1 → 五阶进阶 B2 → 六阶高阶 C1 → 七阶实战 B1+）。
- * 每阶 6–12 课，每课 8~20 句；点任意一课进「本课页」：先过本课单词（可跳过），再练本课句子的语法训练（可跳过）。
- * 想跳过前面的课直接从中间某课开始，直接点那一课就行；每课都记着学到哪、哪种模式、百分之多少。
- */
 function learnedOf(state: any, u: Unit): number {
   return u.sentences.filter((s) => state.progress[s.id] && state.progress[s.id].lv > 0).length;
 }
 
+/**
+ * 课程页（v2.4.0）：默认只把「当前正在学的这一阶」摊开，
+ * 其余七阶收成清爽的摘要条（写清前几课主题、进度和「展开这一阶」按钮），
+ * 不再一屏往下滚 78 张卡片。想看全部随时点「全部展开」。
+ */
 export default function Courses({ nav }: PageProps) {
   const { state } = useStore();
   const allUnits = STAGES.flatMap((s) => s.book.units);
@@ -22,7 +22,6 @@ export default function Courses({ nav }: PageProps) {
   const learnedSentences = allUnits.reduce((n, u) => n + learnedOf(state, u), 0);
   const totalPct = totalSentences ? Math.round((learnedSentences / totalSentences) * 100) : 0;
 
-  // 当前学到哪一课：优先取最近学过的课程课（course.at），没有就看 lastPos 是否落在课程单元上
   let curStageIdx = 0;
   let curUnit: Unit | undefined;
   let curAt = 0;
@@ -54,31 +53,22 @@ export default function Courses({ nav }: PageProps) {
   const curPct = cur.sentences.length ? Math.round((curLearned / cur.sentences.length) * 100) : 0;
   const curMode = isDrillMode(curCourse?.lastMode) ? curCourse!.lastMode! : '';
   const curModeMeta = curMode ? MODE_META[curMode] : undefined;
-  // v2.2.0 修：分母必须是「这个模式能出的句子数」，不是本课全部句子数
   const curModeStat = curMode ? modeUnitStats(state, curMode, cur) : undefined;
   const curModePct = curModeStat?.pct || 0;
+
+  const [expandAll, setExpandAll] = useState(false);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const isOpen = (id: string) => toggled[id] ?? (expandAll ? true : id === curStage.id);
+  const toggleOne = (id: string) => setToggled((m) => ({ ...m, [id]: !isOpen(id) }));
+  const openCount = STAGES.filter((s) => isOpen(s.id)).length;
 
   return (
     <div className="page courses-page">
       <PageHead
         title="课程"
-        sub="鹿鸣自编八阶课程：〇阶从「你好」开口，一路到六阶的长难句，最后七阶把句子放进电话、点餐、问路、看病这些真场合。每课两段——先过本课单词（可以打开看一眼，全会就跳过），再练本课句子的语法训练（同样可以跳过）。"
+        sub="从小学零起点一句一句往上走：八阶 78 课 1004 句。默认只展开你正在学的这一阶，想看别的阶点一下就展开，也可以直接跳课。"
         action={<button className="btn soft" onClick={() => nav({ page: 'import' })}><Icon name="plus" size={17} /> 导入自己的书</button>}
       />
-
-      <div className="stage-jump" data-testid="stage-jump">
-        {STAGES.map((s) => (
-          <button
-            key={s.id}
-            className="sj-pill"
-            onClick={() => document.querySelector(`[data-stage="${s.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            title={`${s.cn} · ${s.band}`}
-          >
-            {s.cn}
-            <em>{s.book.units.length} 课</em>
-          </button>
-        ))}
-      </div>
 
       <section className="course-top card" data-testid="course-now">
         <div className="ct-main">
@@ -110,22 +100,50 @@ export default function Courses({ nav }: PageProps) {
         </div>
       </section>
 
+      <div className="stage-toolbar card">
+        <div className="st-words">
+          <span><b>八阶阶梯课表</b>（当前展开 {openCount} / 8 阶）</span>
+          <span>点任意一阶的标题栏都能展开或收起</span>
+        </div>
+        <div className="st-collapse-btns">
+          <button
+            type="button"
+            className={`btn sm ${expandAll && openCount === 8 ? 'soft on' : 'ghost'}`}
+            onClick={() => { setExpandAll(true); setToggled({}); }}
+            data-testid="stages-expand-all"
+          >
+            全部展开（78 课）
+          </button>
+          <button
+            type="button"
+            className="btn sm ghost"
+            onClick={() => { setExpandAll(false); setToggled({}); }}
+            data-testid="stages-collapse"
+          >
+            只展开当前这一阶
+          </button>
+        </div>
+      </div>
+
       <div className="stage-list">
         {STAGES.map((s) => {
+          const open = isOpen(s.id);
           const units = s.book.units;
           const total = units.reduce((n, u) => n + u.sentences.length, 0);
           const learned = units.reduce((n, u) => n + learnedOf(state, u), 0);
           const pct = total ? Math.round((learned / total) * 100) : 0;
           const doneLessons = units.filter((u) => u.sentences.every((x) => state.progress[x.id] && state.progress[x.id].lv > 0)).length;
+          const previewTitles = units.slice(0, 4).map((u) => u.title).join(' · ');
           return (
-            <section className="stage-card card" key={s.id} data-stage={s.id}>
-              <div className="stage-head">
+            <section className={`stage-card card ${open ? 'is-open' : 'is-collapsed'}`} key={s.id} data-stage={s.id}>
+              <div className="stage-head" onClick={() => toggleOne(s.id)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOne(s.id); } }}>
                 <div className="stage-badge">{s.cn}</div>
                 <div className="stage-info">
                   <div className="stage-title-row">
                     <h3>{s.cn} · {s.band}</h3>
                     <span className="tag ok">{s.book.level}</span>
                     <span className="tag">{units.length} 课 · {total} 句</span>
+                    {s.id === curStage.id && <span className="tag warn">正在学这一阶</span>}
                   </div>
                   <p className="stage-sub">{s.book.subtitle}</p>
                 </div>
@@ -133,38 +151,47 @@ export default function Courses({ nav }: PageProps) {
                   <div className="pb"><div className="pb-fill" style={{ width: `${pct}%` }} /></div>
                   <span>{doneLessons}/{units.length} 课学完 · {pct}%</span>
                 </div>
+                <button
+                  type="button"
+                  className="btn soft stage-toggle-btn"
+                  data-testid={`stage-toggle-${s.id}`}
+                  onClick={(e) => { e.stopPropagation(); toggleOne(s.id); }}
+                >
+                  <Icon name={open ? 'down' : 'right'} size={15} /> {open ? '收起课表' : '展开这一阶'}
+                </button>
               </div>
-              <div className="lesson-list">
-                {units.map((u, i) => {
-                  const lr = learnedOf(state, u);
-                  const lp = u.sentences.length ? Math.round((lr / u.sentences.length) * 100) : 0;
-                  const cp = state.course?.[u.id];
-                  const lm = isDrillMode(cp?.lastMode) ? cp!.lastMode! : '';
-                  // v2.2.0 修：分母用这个模式能出的句子数（原来看起来总是偏小或偏大）
-                  const lmStat = lm ? modeUnitStats(state, lm, u) : undefined;
-                  const lmPct = lmStat?.pct || 0;
-                  // 上次停在第几句（只作提示，不再冒充课序号）
-                  const lastSent = cp?.lastIdx != null && lr > 0 && lr < u.sentences.length ? cp.lastIdx + 1 : 0;
-                  const full = lr >= u.sentences.length;
-                  return (
-                    <button className={`lesson-row ${full ? 'done' : ''}`} key={u.id} data-lesson={u.id} onClick={() => nav({ page: 'lesson', unitId: u.id })}>
-                      <span className="lr-idx">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="lr-main">
-                        <span className="lr-title">
-                          {u.title}
-                          {full && <span className="tag ok">已学完</span>}
-                          {!full && lr > 0 && <span className="tag">学到 {lr}/{u.sentences.length} 句{lastSent ? ` · 下次第 ${lastSent} 句` : ''}</span>}
-                          {cp?.vocabSkipped && <span className="tag">单词跳过</span>}
-                          {cp?.grammarSkipped && <span className="tag">语法跳过</span>}
+              {!open && <div className="stage-preview">这一阶包括：{previewTitles} 等 {units.length} 课</div>}
+              {open && (
+                <div className="lesson-list">
+                  {units.map((u, i) => {
+                    const lr = learnedOf(state, u);
+                    const lp = u.sentences.length ? Math.round((lr / u.sentences.length) * 100) : 0;
+                    const cp = state.course?.[u.id];
+                    const lm = isDrillMode(cp?.lastMode) ? cp!.lastMode! : '';
+                    const lmStat = lm ? modeUnitStats(state, lm, u) : undefined;
+                    const lmPct = lmStat?.pct || 0;
+                    const lastSent = cp?.lastIdx != null && lr > 0 && lr < u.sentences.length ? cp.lastIdx + 1 : 0;
+                    const full = lr >= u.sentences.length;
+                    return (
+                      <button className={`lesson-row ${full ? 'done' : ''}`} key={u.id} data-lesson={u.id} onClick={() => nav({ page: 'lesson', unitId: u.id })}>
+                        <span className="lr-idx">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="lr-main">
+                          <span className="lr-title">
+                            {u.title}
+                            {full && <span className="tag ok">已学完</span>}
+                            {!full && lr > 0 && <span className="tag">学到 {lr}/{u.sentences.length} 句{lastSent ? ` · 下次第 ${lastSent} 句` : ''}</span>}
+                            {cp?.vocabSkipped && <span className="tag">单词跳过</span>}
+                            {cp?.grammarSkipped && <span className="tag">语法跳过</span>}
+                          </span>
+                          <span className="lr-sub">{u.subtitle}{lm ? ` · 最近练「${MODE_META[lm]?.short || lm}」${lmPct}%` : ''}</span>
+                          <span className="lr-bar"><span className="pb"><span className="pb-fill" style={{ width: `${lp}%` }} /></span><em>{lp}%</em></span>
                         </span>
-                        <span className="lr-sub">{u.subtitle}{lm ? ` · 最近练「${MODE_META[lm]?.short || lm}」${lmPct}%` : ''}</span>
-                        <span className="lr-bar"><span className="pb"><span className="pb-fill" style={{ width: `${lp}%` }} /></span><em>{lp}%</em></span>
-                      </span>
-                      <span className="lr-go"><Icon name="right" size={17} /></span>
-                    </button>
-                  );
-                })}
-              </div>
+                        <span className="lr-go"><Icon name="right" size={17} /></span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           );
         })}
