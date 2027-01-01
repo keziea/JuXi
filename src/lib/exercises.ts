@@ -116,7 +116,11 @@ export function hasZh(s: Sentence): boolean {
   return !!(s.zh && s.zh.trim());
 }
 
-export type PlayMode = 'listen-en' | 'listen-zh' | 'recall' | 'zh2en' | 'en2zh' | 'dictation' | 'mix' | 'all';
+export type PlayMode = 'listen-en' | 'listen-zh' | 'recall' | 'zh2en' | 'en2zh' | 'dictation' | 'copy' | 'mix' | 'all';
+
+function copyStep(s: Sentence, unitId: string): Step {
+  return { key: `${s.id}:copy`, sentenceId: s.id, unitId, type: 'copy', data: {} };
+}
 
 /**
  * 一讲的闯关步骤（v1.6.0）：
@@ -155,6 +159,8 @@ export function buildSession(unit: Unit, mode: PlayMode, pool?: Sentence[]): Ste
       steps.push(zh ? en2zhStep(s, unit.id) : dictationStep(s, unit.id));
     } else if (mode === 'dictation') {
       steps.push(dictationStep(s, unit.id));
+    } else if (mode === 'copy') {
+      steps.push(copyStep(s, unit.id));
     } else if (mode === 'all') {
       // 混合挑战：每句从可用玩法里按句子 id 确定性地抽 3 种，轮换着练
       const poolSteps: Step[] = [chunkStep(s, unit.id), clozeStep(s, unit.id), zh ? recallStep(s, unit.id) : dictationStep(s, unit.id)];
