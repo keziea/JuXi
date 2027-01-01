@@ -4,7 +4,8 @@ export type IconName =
   | 'home' | 'book' | 'shelf' | 'review' | 'library' | 'sound' | 'link' | 'plus' | 'chart' | 'gear'
   | 'play' | 'pause' | 'check' | 'x' | 'left' | 'right' | 'volume' | 'spark' | 'target'
   | 'flame' | 'clock' | 'trash' | 'star' | 'min' | 'max' | 'restore' | 'close' | 'info'
-  | 'word' | 'refresh' | 'up' | 'down' | 'magic' | 'eye';
+  | 'word' | 'refresh' | 'up' | 'down' | 'magic' | 'eye'
+  | 'search' | 'pen' | 'list' | 'headphone' | 'translate';
 
 const P: Record<IconName, React.ReactNode> = {
   home: <><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.8V20h5v-6h4v6h5V9.8" /></>,
@@ -35,12 +36,17 @@ const P: Record<IconName, React.ReactNode> = {
   restore: <><rect x="4" y="7" width="12" height="12" rx="1.5" /><path d="M8 7V5h11v12h-2" /></>,
   close: <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><circle cx="12" cy="7.6" r="0.9" fill="currentColor" /></>,
-  word: <><path d="M5 5h9a4 4 0 0 1 0 8H5z" /><path d="M5 13h10a3.5 3.5 0 0 1 0 7H5z" /><path d="M5 3v19" /></>,
+  word: <><path d="M5.5 19.5 12 4.5l6.5 15" /><path d="M7.8 14h8.4" /></>,
   refresh: <><path d="M20 11a8 8 0 0 0-14.9-3" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.9 3" /><path d="M20 20v-4h-4" /></>,
   up: <><path d="m6 15 6-6 6 6" /></>,
   down: <><path d="m6 9 6 6 6-6" /></>,
-  magic: <><path d="M15 4V2" /><path d="M15 10V8" /><path d="M11 6h2" /><path d="M17 6h2" /><path d="m4 20 9-9" /><path d="m12 11 1.5 1.5" /></>,
-  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>
+  magic: <><path d="m3.5 20.5 10-10" /><path d="m15 3.5.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" /><path d="M20 3.5v3M18.5 5h3M20 11v2M19 12h2" /></>,
+  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.3-4.3" /></>,
+  pen: <><path d="M12 20h8.5" /><path d="M16.5 3.8a2.1 2.1 0 0 1 3 3L7 19.3l-4.2 1 1-4.2z" /></>,
+  list: <><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></>,
+  headphone: <><path d="M4 14v-2.5a8 8 0 0 1 16 0V14" /><rect x="3" y="13" width="4.5" height="6.5" rx="1.6" /><rect x="16.5" y="13" width="4.5" height="6.5" rx="1.6" /></>,
+  translate: <><path d="M3.5 5.5h10M8.5 3.5v2" /><path d="M5.8 5.5c.8 3.2 3 5.8 6.2 7.2" /><path d="M11.5 5.5c-.8 3.5-3.2 6.5-7 8.2" /><path d="m13.5 20 3.8-9 3.8 9" /><path d="M14.7 17.2h5.2" /></>
 };
 
 export function Icon({ name, size = 20, className = '' }: { name: IconName; size?: number; className?: string }) {
