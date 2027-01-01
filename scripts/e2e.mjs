@@ -31,6 +31,8 @@ await page.locator('.sidebar >> text=课程').first().click();
 await page.waitForTimeout(900);
 const stages = await page.locator('.stage-card').count();
 if (stages !== 8) throw new Error(`鹿鸣课程应有 8 阶，实际 ${stages}`);
+await page.locator('[data-testid="stages-expand-all"]').click();
+await page.waitForTimeout(250);
 const lessonRows = await page.locator('.lesson-row').count();
 if (lessonRows !== 78) throw new Error(`鹿鸣课程应有 78 课，实际 ${lessonRows}`);
 await page.screenshot({ path: path.join(outDir, '10-courses.png') });
@@ -39,8 +41,7 @@ await page.waitForTimeout(900);
 await page.screenshot({ path: path.join(outDir, '10-lesson.png') });
 await page.locator('[data-testid="lesson-skip-vocab"]').click();
 await page.waitForTimeout(500);
-await page.locator('[data-testid="lesson-grammar"] .mode-extra-card:has-text("综合闯关")').click();
-await page.locator('[data-testid="lesson-grammar"] .mode-confirm button').click();
+await page.locator('[data-testid="lesson-mode-mix"]').click();
 await page.waitForTimeout(1000);
 
 const shotOnce = new Set();
