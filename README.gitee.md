@@ -9,16 +9,16 @@
 **呦呦鹿鸣，食野之苹。一句一句，把英语学会。**
 
 <p>
-  <a href="https://gitee.com/azs_A/luming/releases/download/latest/Luming-Setup-2.6.0.exe">
-    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-2.6.0.exe" />
+  <a href="https://gitee.com/azs_A/luming/releases/download/latest/Luming-Setup-3.0.0.exe">
+    <img src="docs/readme/btn-installer.png" width="400" alt="下载安装包 Luming-Setup-3.0.0.exe" />
   </a>
   &nbsp;
-  <a href="https://gitee.com/azs_A/luming/releases/download/latest/Luming-Source-2.6.0.zip">
-    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-2.6.0.zip" />
+  <a href="https://gitee.com/azs_A/luming/releases/download/latest/Luming-Source-3.0.0.zip">
+    <img src="docs/readme/btn-archive.png" width="400" alt="下载压缩包 Luming-Source-3.0.0.zip" />
   </a>
 </p>
 
-<p><sub><strong>v2.6.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-2.6.0.exe</code> / <code>Luming-Source-2.6.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
+<p><sub><strong>v3.0.0</strong> · 两个按钮始终指向<strong>最新版</strong>，下载文件名自带版本号（<code>Luming-Setup-3.0.0.exe</code> / <code>Luming-Source-3.0.0.zip</code>）· 安装包（Windows x64 安装程序，内置离线发音包 + 离线 OCR）· 压缩包（完整源码 ZIP）· 免费 · 数据只存本机</sub></p>
 
 </div>
 
@@ -28,7 +28,8 @@
 
 **鹿鸣**（原「拾语」，v2.2.0 起改名）是一款把 **背单词、练句子、学语法** 放在一起的 Windows 桌面软件，全部学习数据只存在你自己的电脑里。
 
-- **鹿鸣八阶课程（自编 · 78 课 1004 句）**：从「Hello! 你好！」开始，一句一句教完整句子，〇阶开口 A0- → 一阶启蒙 A0 → 二阶日常 A1 → 三阶交流 A2 → 四阶表达 B1 → 五阶进阶 B2 → 六阶高阶 C1 → 七阶实战 B1+，从「你好」一路走到打电话、点餐、问路、看病、投诉这些真场合。**每课只留两步，按钮能少就少**：① 本课单词——点「学这几个词」进去默写 / 听写（看中文写英文、听发音写英文；敲错必给正确拼写并要求重敲，过几个词再考一次）；全都会就点「全会，跳过」。② 句子训练——一个大主按钮「继续上次：{模式} · 第 N 句」按上次的练法与位置接着练（没学过从「跟打抄写」第 1 句开始，练完变「再练一遍」），下面六个练法收成一行紧凑小卡（跟打抄写 / 默写英文 / 听音默写 / 听音选句 / 看英文写中文 / 综合闯关）各自记百分比；「本课都会」可直接跳下一课。整页一屏放完不翻页。课程按课记录进度，**想从第几课开始都行**，每种模式各记各的百分比。
+- **v3 框架化学习（新主页）**：先学一个骨架、再把它变活、最后用出去。框架库 10 个阶段 194 个句型框架 743 条变体（每条带换填词 / 换人称 / 换场景标签）；五步学习闭环（看框架 → 变体流 → 反向理解 → 迁移测试 → 结账生成记忆卡，掌握度 = 25% + 25% + 50%）；14 段情景对话（55 个你的回合，答错当场讲清错在哪）；SM-2 间隔复习（忘了 / 有点难 / 记住了 决定下次时间）；错题本自动收错并支持重练、订正；学习统计（连续打卡、近 14 天柱图、12 周热力图、阶段完成度、各题型正确率、薄弱框架）与 16 个按真实数据现算的成就。学习数据落本机 SQLite（`%APPDATA%\luming-study\data\luming.db`），旧 JSON 首次启动备份并迁入。
+- **旧版八阶课程（仍在「更多」里）**：自编 78 课 657 句，从「Hello! 你好！」开始，一句一句教完整句子；每课两步（本课单词 + 句子训练，六种练法各自记百分比），进度照旧保留。下面这段是它的详细玩法说明。
 - **答错就「照着抄一遍」，隔 3 题重考**：默写 / 看中文写英文 / 听音写英文答错不再原地重试到对——立刻给出正确句子让你照着抄，抄错给红绿对照，**抄到全对为止**；抄对后这一句隔 3 题会再考你一次，重考答对才算真学会，再错就再抄再考。
 - **科学书库（纯导入）**：书库只放你自己导入的书——EPUB / TXT / DOCX / PDF（文字版 + 扫描版离线 OCR）/ HTML / MD / FB2 / ODT / RTF。**翻开阅读**：按原书章节一页页翻，**点任意单词**看音标、中文释义并跟读，**点句子喇叭**听整句读并展开中文。也可以「开始闯关」按类型闯，每种类型记独立进度。
 - **背单词**：内置 3 个词库共 167 个核心词（入门必会 · A1 / 日常交流 · A2 / 读写提升 · B1）+ 我的生词本；间隔重复排今天该复习的词，支持新词自评、四种选择、看义拼写、自由复习、错词回炉、错题本、接着背、学习报告。
@@ -38,6 +39,20 @@
 | 例句 | 中文 | 逐块拆解 |
 |---|---|---|
 | `There is a book on the desk.` | 桌子上有一本书。 | `[主语]There` / `[谓语]is` / `[宾语]a book` / `[状语]on the desk` |
+
+---
+
+## 🆕 v3.0.0（2027-01-02）· 框架化重构：学骨架 · 练变体 · 用出去
+
+一句话：把「一课一课背句子」整个换成「先学骨架、再换着变、最后演出去」，学习记录从 JSON 搬进本机 SQLite。
+
+- 🧱 **新架构 · 本机 SQLite**：26 张表，每次写事务原子落盘；首次启动自动备份旧 JSON 并迁移设置、旧句记录、每日统计与旧记忆卡，迁移有报告可查。
+- 🗺️ **十阶路径 + 框架库**：S1 开口 → S10 综合运用，194 个框架、743 条变体；S8–S10 首次有内容。
+- 🪜 **五步学习页**：看框架 → 变体流连播 → 反向理解 → 迁移测试 → 结账，掌握度实时回写并生成次日复习卡。
+- 💬 **情景对话 14 段 / 55 个你的回合**：挑对的一句再往下演，选错立刻讲清错在哪，结算给答对率与要再看一眼的轮次。
+- 🔁 **间隔复习（SM-2）+ 错题本**：到期卡片自评「忘了 / 有点难 / 记住了」；对话、复习、反向理解的错处自动收进错题本，可重练、订正。
+- 📊 **学习统计与 16 个成就**：连续打卡、近 14 天柱图、12 周热力图、阶段完成度、各题型正确率、薄弱框架；成就按真实数据现算。
+- 🧪 **验收**：M1–M4 端到端脚本在全新档案与真实库各跑一遍，控制台错误 0；`check:data` 0 错。
 
 ---
 
@@ -131,13 +146,13 @@
 
 ## 📥 下载与安装
 
-1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-2.6.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-2.6.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
+1. 点顶部 **「下载安装包」** 下载 **`Luming-Setup-3.0.0.exe`**（最新版安装程序，文件名自带版本号）；或点 **「下载压缩包」** 下载 **`Luming-Source-3.0.0.zip`**（最新版完整源码，文件名自带版本号）。固定名 `Luming-Setup.exe` / `Luming-Source.zip` 也同步保留，指向同一份最新版。
 2. 安装包双击即可安装；在“选定安装位置”页点「浏览」选 `E:\`（或任意目录），路径框会自动补成 `E:\Luming`，安装后桌面与开始菜单快捷方式自动指向 `Luming\鹿鸣.exe`。
 3. **覆盖升级**：直接运行新版安装程序、安装到上次同一个目录即可；首次启动会把旧 `%APPDATA%\shiyu-study` 的书库、单词与闯关进度迁到 `%APPDATA%\luming-study`，一条不丢。
 
-> **GitHub 主仓**：[keziea/Luming](https://github.com/keziea/Luming)，安装包与源码包同样挂在 Releases 里（`releases/latest/download/Luming-Setup-2.6.0.exe`、`Luming-Source-2.6.0.zip` 等）。
+> **GitHub 主仓**：[keziea/Luming](https://github.com/keziea/Luming)，安装包与源码包同样挂在 Releases 里（`releases/latest/download/Luming-Setup-3.0.0.exe`、`Luming-Source-3.0.0.zip` 等）。
 >
-> **压缩包怎么用**：`Luming-Source-2.6.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
+> **压缩包怎么用**：`Luming-Source-3.0.0.zip`（同 `Luming-Source.zip`）内含完整工程源码、文档、图标与截图资源，不包含 `node_modules`、`.github` 与打包产物；解压后按下方「开发与构建」执行 `npm install` 即可运行或自行打包。
 
 ---
 
