@@ -1,0 +1,488 @@
+{
+  "_note": "v3 情景对话种子。每段对话 lines 两种行：对方台词 {who,en,zh,patternId?}；你的回合 {you:true,who,ask,options[{en,zh,ok?,why?,patternId?}]}。ok=true 只有一条，其余选项必须写 why（错在哪、怎么说才对）。",
+  "dialogues": [
+    {
+      "id": "dlg-s1-01",
+      "stageId": "st0",
+      "title": "开学第一天",
+      "scene": "校园 · 教室门口",
+      "level": "A0-A1",
+      "goal": "用 My name is… 报上自己的名字，听懂对方的名字，并道别",
+      "lines": [
+        { "who": "新同学 李明", "en": "Hello! My name is Li Ming.", "zh": "你好！我叫李明。", "patternId": "st0-01" },
+        { "you": true, "who": "你", "ask": "对方先报了名字。也把你自己的名字告诉他（你叫王芳）。", "options": [
+          { "en": "Hello, Li Ming. My name is Wang Fang.", "zh": "你好，李明。我叫王芳。", "ok": true, "patternId": "st0-01" },
+          { "en": "Hello, Li Ming. I am fine.", "zh": "你好，李明。我很好。", "why": "I am fine. 是在回答「你好吗」，不是在报名字。说名字用 My name is…。" },
+          { "en": "Hello, Li Ming. This is Wang Fang.", "zh": "你好，李明。这是王芳。", "why": "This is… 是替别人介绍；自己说自己叫什么，用 My name is…。" }
+        ] },
+        { "who": "新同学 李明", "en": "Nice to meet you, Wang Fang.", "zh": "很高兴认识你，王芳。" },
+        { "you": true, "who": "你", "ask": "对方说「很高兴认识你」。回一句同样的话。", "options": [
+          { "en": "Nice to meet you, too.", "zh": "我也很高兴认识你。", "ok": true },
+          { "en": "Thank you very much.", "zh": "非常感谢。", "why": "别人说很高兴认识你，不是道谢的场合，要回 Nice to meet you, too。" },
+          { "en": "I am nice, too.", "zh": "我也很好。", "why": "nice 在这里说的是「认识你很高兴」，不是夸自己人好。" }
+        ] },
+        { "who": "新同学 李明", "en": "Are you a new student here?", "zh": "你是这儿的新生吗？" },
+        { "you": true, "who": "你", "ask": "对方问你是不是新生。回答「是的」，并说你来自成都。", "options": [
+          { "en": "Yes, I am. I am from Chengdu.", "zh": "是的。我来自成都。", "ok": true },
+          { "en": "Yes, I am a new student. I from Chengdu.", "zh": "是的，我是新生。我成都。", "why": "「来自」要说 am from，from 前面的 am 不能省：I am from Chengdu。" },
+          { "en": "Yes, it is. I am from Chengdu.", "zh": "是的。我来自成都。", "why": "问的是「你」，回答要用 I am，不用 it is。" }
+        ] },
+        { "who": "新同学 李明", "en": "Welcome! I am from Beijing.", "zh": "欢迎！我来自北京。" },
+        { "you": true, "who": "你", "ask": "要进教室了，跟李明道别。", "options": [
+          { "en": "Goodbye, Li Ming. See you tomorrow.", "zh": "再见，李明。明天见。", "ok": true },
+          { "en": "Good night, Li Ming.", "zh": "晚安，李明。", "why": "Good night 只在晚上睡觉前说；白天道别用 Goodbye 或 See you。" },
+          { "en": "You are welcome.", "zh": "不客气。", "why": "You are welcome 是回应别人道谢，不是道别。" }
+        ] },
+        { "who": "新同学 李明", "en": "See you tomorrow!", "zh": "明天见！" }
+      ]
+    },
+    {
+      "id": "dlg-s1-02",
+      "stageId": "st0",
+      "title": "走廊上遇到老师",
+      "scene": "校园 · 早晨的走廊",
+      "level": "A0-A1",
+      "goal": "能用 How are you? — I am… 问好、说自己的状态、道谢",
+      "lines": [
+        { "who": "英语老师", "en": "Good morning, class!", "zh": "同学们早上好！" },
+        { "you": true, "who": "你", "ask": "老师跟大家问早。回一句问早。", "options": [
+          { "en": "Good morning, teacher!", "zh": "早上好，老师！", "ok": true },
+          { "en": "Good afternoon, teacher!", "zh": "下午好，老师！", "why": "上午用 Good morning，过了中午才用 Good afternoon。" },
+          { "en": "Good morning. I am Wang Fang.", "zh": "早上好。我是王芳。", "why": "问早回一句 Good morning 就行，不用顺带报名字。" }
+        ] },
+        { "who": "英语老师", "en": "How are you today?", "zh": "你今天好吗？", "patternId": "st0-02" },
+        { "you": true, "who": "你", "ask": "老师问你好不好。回答「我很好，谢谢」。", "options": [
+          { "en": "I am fine, thank you.", "zh": "我很好，谢谢。", "ok": true, "patternId": "st0-02" },
+          { "en": "I am Wang Fang.", "zh": "我是王芳。", "why": "问的是「你好不好」，要答感受 fine / tired / happy，不是答名字。" },
+          { "en": "I am fine, too.", "zh": "我也很好。", "why": "too 用在「我也一样」；对方问你好不好，直接答 I am fine, thank you 就行。" }
+        ] },
+        { "who": "英语老师", "en": "Are you tired today?", "zh": "你今天累吗？" },
+        { "you": true, "who": "你", "ask": "你其实有点累。照实回答。", "options": [
+          { "en": "Yes, I am tired.", "zh": "是的，我有点累。", "ok": true },
+          { "en": "Yes, I tired.", "zh": "是的，我累。", "why": "tired 是形容词，前面要有 am：I am tired。" },
+          { "en": "Yes, it is tired.", "zh": "是的，它累了。", "why": "在说「我」，要用 I am，不用 it is。" }
+        ] },
+        { "who": "英语老师", "en": "Take a rest after class.", "zh": "下课后休息一下吧。" },
+        { "you": true, "who": "你", "ask": "老师关心你。跟老师道谢。", "options": [
+          { "en": "Thank you, teacher.", "zh": "谢谢老师。", "ok": true },
+          { "en": "You are welcome, teacher.", "zh": "不客气，老师。", "why": "You are welcome 是回答别人道谢用的；这里该你说 Thank you。" },
+          { "en": "Yes, I am tired.", "zh": "是的，我累了。", "why": "老师是让你休息，不是在问你累不累，这时候该道谢。" }
+        ] },
+        { "who": "英语老师", "en": "You are welcome.", "zh": "不客气。" }
+      ]
+    },
+    {
+      "id": "dlg-s2-01",
+      "stageId": "st1",
+      "title": "参观新教室",
+      "scene": "校园 · 新教室",
+      "level": "A1",
+      "goal": "能用 This is… / Is this your…? 介绍东西、确认归属",
+      "lines": [
+        { "who": "同学 小林", "en": "This is our classroom.", "zh": "这是我们的教室。", "patternId": "st1-01" },
+        { "you": true, "who": "你", "ask": "小林指着教室介绍。你也指着桌子说「这是一张书桌」。", "options": [
+          { "en": "This is a desk.", "zh": "这是一张书桌。", "ok": true, "patternId": "st1-01" },
+          { "en": "This is desk.", "zh": "这是书桌。", "why": "单数可数名词前要有 a：This is a desk。" },
+          { "en": "These is a desk.", "zh": "这书桌。", "why": "「这」是单数，用 This is；These 后面要跟 are。" }
+        ] },
+        { "who": "同学 小林", "en": "Yes, it is. And this is my new schoolbag.", "zh": "是的。这是我的新书包。" },
+        { "you": true, "who": "你", "ask": "你想确认「这是你的书包吗？」", "options": [
+          { "en": "Is this your schoolbag?", "zh": "这是你的书包吗？", "ok": true, "patternId": "st1-02" },
+          { "en": "Is this schoolbag your?", "zh": "这是书包你的吗？", "why": "your 后面要跟名词：your schoolbag。" },
+          { "en": "This is your schoolbag?", "zh": "这是你的书包？", "why": "一般疑问句要把 Is 提到最前面：Is this your schoolbag?" }
+        ] },
+        { "who": "同学 小林", "en": "Yes, it is.", "zh": "是的。" },
+        { "you": true, "who": "你", "ask": "你看见桌上有一支钢笔，想问小林「这是你的钢笔吗？」", "options": [
+          { "en": "Is this your pen?", "zh": "这是你的钢笔吗？", "ok": true, "patternId": "st1-02" },
+          { "en": "Is this your pens?", "zh": "这是你的钢笔们吗？", "why": "一支钢笔是单数 pen，不加 s。" },
+          { "en": "Are this your pen?", "zh": "这是你的钢笔吗？", "why": "this 是单数，要用 Is，不用 Are。" }
+        ] },
+        { "who": "同学 小林", "en": "No, it is not my pen. It is Lin's pen.", "zh": "不，不是我的钢笔。那是小林的钢笔。" },
+        { "you": true, "who": "你", "ask": "小林说那是小林的。你也说一句「那是小林的钢笔」。", "options": [
+          { "en": "That is Lin's pen.", "zh": "那是小林的钢笔。", "ok": true },
+          { "en": "That is Lin pen.", "zh": "那是林钢笔。", "why": "「小林的」要用所有格 Lin's，'s 不能省。" },
+          { "en": "That are Lin's pen.", "zh": "那是小林的钢笔。", "why": "That 是单数，要用 is，不用 are。" }
+        ] },
+        { "who": "同学 小林", "en": "Yes. Our classroom is really nice.", "zh": "对。我们的教室真好。" }
+      ]
+    },
+    {
+      "id": "dlg-s2-02",
+      "stageId": "st1",
+      "title": "失物招领处",
+      "scene": "校园 · 失物招领处",
+      "level": "A1",
+      "goal": "能用 Is this your…? 认领失物，说清颜色和归属",
+      "lines": [
+        { "who": "管理员", "en": "Good morning! Is this your ruler?", "zh": "早上好！这是你的尺子吗？", "patternId": "st1-02" },
+        { "you": true, "who": "你", "ask": "尺子是你的。回答「是的，是我的」，并道谢。", "options": [
+          { "en": "Yes, it is. Thank you!", "zh": "是的，是我的。谢谢！", "ok": true, "patternId": "st1-02" },
+          { "en": "Yes, it is my.", "zh": "是的，是我的。", "why": "my 后面要跟名词；单独说「是我的」用 mine，或者直接说 Yes, it is。" },
+          { "en": "Yes, it is your.", "zh": "是的，是你的。", "why": "别人问是不是你的，要答「是我的」：Yes, it is. 或 Yes, it is mine。" }
+        ] },
+        { "who": "管理员", "en": "And is this your pencil box?", "zh": "那这是你的文具盒吗？" },
+        { "you": true, "who": "你", "ask": "那不是你的。回答「不，不是」，并说「我的文具盒是蓝色的」。", "options": [
+          { "en": "No, it is not my pencil box. My pencil box is blue.", "zh": "不，不是我的文具盒。我的文具盒是蓝色的。", "ok": true },
+          { "en": "No, it is not my pencil box. My pencil box blue.", "zh": "不，不是我的文具盒。我的文具盒蓝色。", "why": "说颜色要有 is：My pencil box is blue。" },
+          { "en": "No, it is not. It is my pencil box blue.", "zh": "不，不是。它是我的文具盒蓝色。", "why": "颜色要放在名词前：my blue pencil box；这里该说 My pencil box is blue。" }
+        ] },
+        { "who": "管理员", "en": "Oh, I see. What colour is your schoolbag?", "zh": "哦，明白。你的书包是什么颜色？" },
+        { "you": true, "who": "你", "ask": "你的书包是黑色的。", "options": [
+          { "en": "It is black.", "zh": "它是黑色的。", "ok": true },
+          { "en": "It is a black.", "zh": "它是一个黑。", "why": "说颜色不加 a：It is black。" },
+          { "en": "It is black colour.", "zh": "它是黑色颜色。", "why": "black 本身就是颜色，不用再加 colour。" }
+        ] },
+        { "who": "管理员", "en": "Here is a black schoolbag. Is this yours?", "zh": "这儿有个黑书包。这是你的吗？" },
+        { "you": true, "who": "你", "ask": "这个黑书包正是你丢的那一个。说「是的，这是我的书包」。", "options": [
+          { "en": "Yes, this is my schoolbag.", "zh": "是的，这是我的书包。", "ok": true },
+          { "en": "Yes, this is mine schoolbag.", "zh": "是的，这是我的书包。", "why": "mine 是代词，后面不能再跟名词；my 后面才跟 schoolbag。" },
+          { "en": "Yes, it is my schoolbag's.", "zh": "是的，它是我的书包的。", "why": "说「它是我的书包」不用加 's：my schoolbag。" }
+        ] },
+        { "who": "管理员", "en": "Here you are. Be careful next time!", "zh": "给你。下次小心点！" }
+      ]
+    },
+    {
+      "id": "dlg-s3-01",
+      "stageId": "st2",
+      "title": "宿舍的早晨",
+      "scene": "宿舍 · 早上七点",
+      "level": "A1-A2",
+      "goal": "能用 What time is it? — It is… / I … at… 说清时间与作息",
+      "lines": [
+        { "who": "室友 小周", "en": "Good morning! What time is it?", "zh": "早上好！现在几点了？", "patternId": "st2-01" },
+        { "you": true, "who": "你", "ask": "手表显示七点整。回答「现在七点了」。", "options": [
+          { "en": "It is seven o'clock.", "zh": "现在七点。", "ok": true, "patternId": "st2-01" },
+          { "en": "It is seven hour.", "zh": "现在七小时。", "why": "「整点」用 o'clock，不用 hour。" },
+          { "en": "Now is seven o'clock.", "zh": "现在七点。", "why": "问时间固定回答 It is … o'clock，不用 Now is。" }
+        ] },
+        { "who": "室友 小周", "en": "Seven? I get up at seven too.", "zh": "七点？我也是七点起床。" },
+        { "you": true, "who": "你", "ask": "你每天六点半起床。告诉室友。", "options": [
+          { "en": "I get up at six thirty.", "zh": "我六点半起床。", "ok": true, "patternId": "st2-02" },
+          { "en": "I get up at six o'clock thirty.", "zh": "我六点三十。", "why": "o'clock 只跟整点；六点半直接说 six thirty。" },
+          { "en": "I get up on six thirty.", "zh": "我六点半起床。", "why": "钟点前面用 at，不用 on。" }
+        ] },
+        { "who": "室友 小周", "en": "That is early! What do you do then?", "zh": "真早！然后你做什么？" },
+        { "you": true, "who": "你", "ask": "你七点吃早饭，七点半去上学。连起来说。", "options": [
+          { "en": "I have breakfast at seven and go to school at seven thirty.", "zh": "我七点吃早饭，七点半去上学。", "ok": true },
+          { "en": "I have breakfast at seven and go to school on seven thirty.", "zh": "我七点吃早饭，七点半去上学。", "why": "钟点前用 at：at seven thirty。" },
+          { "en": "I have breakfast in seven and go to school at seven thirty.", "zh": "我七点吃早饭，七点半去上学。", "why": "「在几点」用 at，不用 in。" }
+        ] },
+        { "who": "室友 小周", "en": "When do you go to bed?", "zh": "你几点睡觉？" },
+        { "you": true, "who": "你", "ask": "你晚上十点睡觉。", "options": [
+          { "en": "I go to bed at ten.", "zh": "我十点睡觉。", "ok": true },
+          { "en": "I go to bed in ten.", "zh": "我十点睡觉。", "why": "钟点前用 at，不用 in。" },
+          { "en": "I go to bed at ten o'clock in evening.", "zh": "我晚上十点睡觉。", "why": "「晚上」要说 in the evening，the 不能省；这句直接说 at ten 就够了。" }
+        ] },
+        { "who": "室友 小周", "en": "Same as me. Have a good day!", "zh": "跟我一样。祝你今天顺利！" }
+      ]
+    },
+    {
+      "id": "dlg-s3-02",
+      "stageId": "st2",
+      "title": "街上问路",
+      "scene": "街上 · 地铁站附近",
+      "level": "A1-A2",
+      "goal": "能用 Where is…? 问路，听懂方向并确认距离",
+      "lines": [
+        { "you": true, "who": "你", "ask": "你走到一位阿姨面前，想问她地铁站在哪儿。", "options": [
+          { "en": "Excuse me, where is the subway station?", "zh": "打扰一下，地铁站在哪里？", "ok": true, "patternId": "st3-03" },
+          { "en": "Excuse me, where is subway station?", "zh": "打扰一下，地铁站在哪里？", "why": "单数地点前一般要加 the：the subway station。" },
+          { "en": "Excuse me, where the subway station is?", "zh": "打扰一下，地铁站哪里在？", "why": "问句要把 is 放到主语前面：where is the subway station。" }
+        ] },
+        { "who": "阿姨", "en": "Go straight and turn left at the bank.", "zh": "一直走，到银行那儿向左转。" },
+        { "you": true, "who": "你", "ask": "你没听清，想请她再说一遍。", "options": [
+          { "en": "Sorry, could you say that again?", "zh": "抱歉，你能再说一遍吗？", "ok": true },
+          { "en": "Sorry, say again?", "zh": "抱歉，再说一遍？", "why": "这样说太生硬；礼貌的请求用 Could you say that again?" },
+          { "en": "Sorry, what you say?", "zh": "抱歉，你说什么？", "why": "少了助动词：What did you say? 更合适的是 Could you say that again?" }
+        ] },
+        { "who": "阿姨", "en": "Go straight, then turn left at the bank. It is near the post office.", "zh": "一直走，然后在银行那儿左转。就在邮局旁边。" },
+        { "you": true, "who": "你", "ask": "想知道远不远，问「离这儿远吗？」", "options": [
+          { "en": "Is it far from here?", "zh": "离这儿远吗？", "ok": true },
+          { "en": "Is it far here?", "zh": "这儿远吗？", "why": "「离这儿」要说 from here。" },
+          { "en": "It is far from here?", "zh": "它离这儿远？", "why": "问句要把 Is 提到前面：Is it far from here?" }
+        ] },
+        { "who": "阿姨", "en": "No, it is not far. About five minutes on foot.", "zh": "不远。走路大概五分钟。" },
+        { "you": true, "who": "你", "ask": "再确认一下：「是左边那个吗？」", "options": [
+          { "en": "Is it the one on the left?", "zh": "是左边那个吗？", "ok": true },
+          { "en": "Is it the one in left?", "zh": "是左边那个吗？", "why": "「在左边」用 on the left，不用 in。" },
+          { "en": "Is it left one?", "zh": "是左边一个吗？", "why": "「左边的那个」要说 the one on the left。" }
+        ] },
+        { "who": "阿姨", "en": "Yes, you can't miss it.", "zh": "是的，你不会错过的。" },
+        { "you": true, "who": "你", "ask": "问清了路，好好道谢。", "options": [
+          { "en": "Thank you very much.", "zh": "非常感谢。", "ok": true },
+          { "en": "Thanks you very much.", "zh": "非常感谢。", "why": "Thank 作动词时不加 s：Thank you very much。" },
+          { "en": "You are welcome.", "zh": "不客气。", "why": "You are welcome 是回应别人道谢用的；这里该你说 Thank you。" }
+        ] },
+        { "who": "阿姨", "en": "You are welcome. Have a nice day!", "zh": "不客气。祝你过得愉快！" }
+      ]
+    },
+    {
+      "id": "dlg-s4-01",
+      "stageId": "st3",
+      "title": "小饭馆点餐",
+      "scene": "饭馆 · 晚上",
+      "level": "A2",
+      "goal": "能用 I would like…, please. 点主食和饮料，并礼貌地说够了",
+      "lines": [
+        { "who": "服务员", "en": "Good evening! Welcome. A table for one?", "zh": "晚上好！欢迎光临。一位吗？" },
+        { "you": true, "who": "你", "ask": "一位就座。礼貌地回应「是的，一位，谢谢」。", "options": [
+          { "en": "Yes, a table for one, please.", "zh": "是的，一位，谢谢。", "ok": true },
+          { "en": "Yes, one please table.", "zh": "是的，一位请桌子。", "why": "词序是 a table for one, please。" },
+          { "en": "Yes, I am one people.", "zh": "是的，我是一个人。", "why": "点餐说人数用 a table for one，不说 one people。" }
+        ] },
+        { "who": "服务员", "en": "This way, please. Here is the menu.", "zh": "这边请。这是菜单。" },
+        { "you": true, "who": "你", "ask": "你想吃牛肉面，用 I would like… 点餐。", "options": [
+          { "en": "I would like beef noodles, please.", "zh": "我要牛肉面，谢谢。", "ok": true, "patternId": "st3-01" },
+          { "en": "I would like beef noodle, please.", "zh": "我要牛肉面，谢谢。", "why": "面条是一根一根的，一般用复数 noodles。" },
+          { "en": "I want eating beef noodles, please.", "zh": "我想要吃牛肉面。", "why": "点餐用 I would like… 最自然；want 后面不能跟 eating。" }
+        ] },
+        { "who": "服务员", "en": "Good choice. Anything to drink?", "zh": "好选择。喝点什么吗？" },
+        { "you": true, "who": "你", "ask": "要一杯热茶。", "options": [
+          { "en": "I would like a cup of hot tea, please.", "zh": "我要一杯热茶，谢谢。", "ok": true },
+          { "en": "I would like a cup hot tea, please.", "zh": "我要一杯热茶，谢谢。", "why": "要说 a cup of hot tea，of 不能省。" },
+          { "en": "I would like a hot tea cup, please.", "zh": "我要一个热茶杯，谢谢。", "why": "词序是 a cup of hot tea：先说杯子，再说茶。" }
+        ] },
+        { "who": "服务员", "en": "Anything else?", "zh": "还要别的吗？" },
+        { "you": true, "who": "你", "ask": "够了，礼貌地告诉服务员。", "options": [
+          { "en": "No, thank you. That is all.", "zh": "不用了，谢谢。就这些。", "ok": true },
+          { "en": "No, I don't want.", "zh": "不，我不想要。", "why": "这样说比较生硬；礼貌的说法是 No, thank you. That is all。" },
+          { "en": "No, thank you. That is all things.", "zh": "不用了，谢谢。那是所有东西。", "why": "That is all 就够了，不用加 things。" }
+        ] },
+        { "who": "服务员", "en": "OK. Wait a moment, please.", "zh": "好的，请稍等。" }
+      ]
+    },
+    {
+      "id": "dlg-s4-02",
+      "stageId": "st3",
+      "title": "市场买杯子",
+      "scene": "市场 · 日用品摊",
+      "level": "A2",
+      "goal": "能用 How much is…? 问价、讲价、买两件东西",
+      "lines": [
+        { "who": "摊主", "en": "Morning! What can I do for you?", "zh": "早上好！要点什么？" },
+        { "you": true, "who": "你", "ask": "你想问那只杯子多少钱。", "options": [
+          { "en": "How much is this cup?", "zh": "这只杯子多少钱？", "ok": true, "patternId": "st3-02" },
+          { "en": "How much this cup is?", "zh": "多少钱这只杯子是？", "why": "问句要把 is 提前：How much is this cup?" },
+          { "en": "How many is this cup?", "zh": "这只杯子多少数量？", "why": "问价钱用 How much；How many 问的是数量。" }
+        ] },
+        { "who": "摊主", "en": "It is thirty yuan.", "zh": "三十元。" },
+        { "you": true, "who": "你", "ask": "你觉得有点贵，问「能便宜一点吗？」", "options": [
+          { "en": "Can it be cheaper?", "zh": "能便宜一点吗？", "ok": true },
+          { "en": "Can you cheaper?", "zh": "你能更便宜？", "why": "cheaper 前面要有 be 动词：Can it be cheaper?" },
+          { "en": "Can cheaper?", "zh": "能更便宜？", "why": "句子缺主语和动词：Can it be cheaper?" }
+        ] },
+        { "who": "摊主", "en": "OK. Twenty-five yuan for you.", "zh": "好吧。二十五元给你。" },
+        { "you": true, "who": "你", "ask": "你要两个杯子，问「两个多少钱？」", "options": [
+          { "en": "How much are two cups?", "zh": "两个杯子多少钱？", "ok": true, "patternId": "st3-02" },
+          { "en": "How much is two cups?", "zh": "两个杯子多少钱？", "why": "两只杯子是复数，要用 are。" },
+          { "en": "How much two cups are?", "zh": "多少钱两个杯子是？", "why": "问句要把 are 提前：How much are two cups?" }
+        ] },
+        { "who": "摊主", "en": "Fifty yuan for two.", "zh": "两个五十元。" },
+        { "you": true, "who": "你", "ask": "成交。说「我买了」。", "options": [
+          { "en": "I will take them.", "zh": "我买了。", "ok": true },
+          { "en": "I will take it.", "zh": "我买了它。", "why": "两个杯子是复数，用 them，不用 it。" },
+          { "en": "I will take this two.", "zh": "我买这两个。", "why": "两只杯子说 two cups 或 them，不说 this two。" }
+        ] },
+        { "who": "摊主", "en": "Thank you! Here you are.", "zh": "谢谢！给你。" }
+      ]
+    },
+    {
+      "id": "dlg-s5-01",
+      "stageId": "st4",
+      "title": "聊爱好",
+      "scene": "学校 · 放学后",
+      "level": "A2",
+      "goal": "能用 I like doing… / Can you…? 说爱好、答应和推掉安排",
+      "lines": [
+        { "who": "同桌 小雨", "en": "What do you like doing after school?", "zh": "放学后你喜欢做什么？" },
+        { "you": true, "who": "你", "ask": "你喜欢踢足球。", "options": [
+          { "en": "I like playing football.", "zh": "我喜欢踢足球。", "ok": true },
+          { "en": "I like play football.", "zh": "我喜欢踢足球。", "why": "like 后面跟动词要加 ing：playing。" },
+          { "en": "I like football playing.", "zh": "我喜欢足球踢。", "why": "词序是 playing football。" }
+        ] },
+        { "who": "同桌 小雨", "en": "Cool! I like drawing. Can you play football?", "zh": "真酷！我喜欢画画。你会踢足球吗？" },
+        { "you": true, "who": "你", "ask": "你会踢一点。", "options": [
+          { "en": "Yes, I can. I can play a little.", "zh": "是的，我会。我会踢一点。", "ok": true },
+          { "en": "Yes, I am. I can play a little.", "zh": "是的，我是。我会踢一点。", "why": "问「会不会」用 can 问，就要用 can 答，不用 am。" },
+          { "en": "Yes, I can. I can play very good.", "zh": "是的，我会。我踢得很好。", "why": "「踢得好」要说 very well，不是 good。" }
+        ] },
+        { "who": "同桌 小雨", "en": "Great! Do you want to join our football club?", "zh": "太好了！你想加入我们的足球社吗？" },
+        { "you": true, "who": "你", "ask": "你想加入。回答「想，我很喜欢足球」。", "options": [
+          { "en": "Yes, I would love to. I like football very much.", "zh": "想，我很喜欢足球。", "ok": true },
+          { "en": "Yes, I would love to. I very like football.", "zh": "想。我非常喜欢足球。", "why": "「非常喜欢」是 like … very much，very 不放在 like 前面。" },
+          { "en": "Yes, I would love to go. I like football very much.", "zh": "想，我很喜欢足球。", "why": "would love to 已经说完了，后面不用再加 go。" }
+        ] },
+        { "who": "同桌 小雨", "en": "Our club meets every Friday after school.", "zh": "我们社团每周五放学后活动。" },
+        { "you": true, "who": "你", "ask": "你周五有钢琴课，告诉小雨。", "options": [
+          { "en": "I have a piano lesson on Friday.", "zh": "我周五有钢琴课。", "ok": true },
+          { "en": "I have a piano lesson in Friday.", "zh": "我周五有钢琴课。", "why": "星期几前面用 on：on Friday。" },
+          { "en": "I have a piano lesson on the Friday.", "zh": "我周五有钢琴课。", "why": "星期几前面不加 the：on Friday。" }
+        ] },
+        { "who": "同桌 小雨", "en": "No problem. Maybe next time!", "zh": "没问题。那下次吧！" }
+      ]
+    },
+    {
+      "id": "dlg-s5-02",
+      "stageId": "st4",
+      "title": "约周末看电影",
+      "scene": "学校 · 课间",
+      "level": "A2",
+      "goal": "能用 Are you free…? / Let's meet at… 约时间、说喜好",
+      "lines": [
+        { "who": "朋友 阿杰", "en": "Are you free this Saturday?", "zh": "这周六你有空吗？" },
+        { "you": true, "who": "你", "ask": "你有空。回答并问一句「怎么了？」", "options": [
+          { "en": "Yes, I am free. What's up?", "zh": "有空。怎么了？", "ok": true },
+          { "en": "Yes, I have free. What's up?", "zh": "有空。怎么了？", "why": "「有空」是 be free，不是 have free。" },
+          { "en": "Yes, I am busy. What's up?", "zh": "有空。怎么了？", "why": "busy 是「忙」，跟「有空」正好相反。" }
+        ] },
+        { "who": "朋友 阿杰", "en": "Let's watch a new film. It starts at three.", "zh": "我们去看部新电影吧。三点开始。" },
+        { "you": true, "who": "你", "ask": "你同意，并说「我们在电影院门口见吧」。", "options": [
+          { "en": "Good idea! Let's meet at the cinema gate.", "zh": "好主意！我们在电影院门口见吧。", "ok": true },
+          { "en": "Good idea! Let's meet in the cinema gate.", "zh": "好主意！我们在电影院门里面见吧。", "why": "「在门口」用 at the gate，不用 in。" },
+          { "en": "Good idea! Let's meet on the cinema gate.", "zh": "好主意！我们在电影院门上见吧。", "why": "「在门口」用 at the gate，不用 on。" }
+        ] },
+        { "who": "朋友 阿杰", "en": "OK. What time shall we meet?", "zh": "好。我们几点见？" },
+        { "you": true, "who": "你", "ask": "两点四十五，提前一点到。", "options": [
+          { "en": "Let's meet at a quarter to three.", "zh": "我们两点四十五见吧。", "ok": true },
+          { "en": "Let's meet at quarter to three.", "zh": "我们两点四十五见吧。", "why": "要说 a quarter to three，a 不能省。" },
+          { "en": "Let's meet at a quarter to three o'clock.", "zh": "我们两点四十五见吧。", "why": "a quarter to three 已经表示时间，不用再加 o'clock。" }
+        ] },
+        { "who": "朋友 阿杰", "en": "Great. Do you like science fiction?", "zh": "太好了。你喜欢科幻片吗？" },
+        { "you": true, "who": "你", "ask": "很喜欢科幻片，但不喜欢恐怖片。", "options": [
+          { "en": "I like science fiction, but I don't like horror films.", "zh": "我喜欢科幻片，但我不喜欢恐怖片。", "ok": true },
+          { "en": "I like science fiction, but I not like horror films.", "zh": "我喜欢科幻片，但我不喜欢恐怖片。", "why": "否定要加助动词：I don't like…" },
+          { "en": "I like science fiction, but I don't like horror film.", "zh": "我喜欢科幻片，但我不喜欢恐怖片。", "why": "泛指一类电影用复数 horror films。" }
+        ] },
+        { "who": "朋友 阿杰", "en": "Me too! See you on Saturday.", "zh": "我也是！周六见。" }
+      ]
+    },
+    {
+      "id": "dlg-s6-01",
+      "stageId": "st5",
+      "title": "周一听你讲周末",
+      "scene": "办公室 · 周一早上",
+      "level": "A2-B1",
+      "goal": "能用一般过去时讲昨天做了什么，并用 Did you…? 提问",
+      "lines": [
+        { "who": "同事 小陈", "en": "How was your weekend?", "zh": "你周末过得怎么样？" },
+        { "you": true, "who": "你", "ask": "很好。你去看了爷爷。", "options": [
+          { "en": "It was great. I visited my grandpa.", "zh": "很好。我去看了爷爷。", "ok": true },
+          { "en": "It was great. I visit my grandpa.", "zh": "很好。我看爷爷。", "why": "说的是周末的事，动词用过去式 visited。" },
+          { "en": "It is great. I visited my grandpa.", "zh": "很好。我去看了爷爷。", "why": "问的是「过得怎么样」，说的是过去：It was great。" }
+        ] },
+        { "who": "同事 小陈", "en": "Nice! Did you do anything else?", "zh": "不错！还做了别的吗？" },
+        { "you": true, "who": "你", "ask": "你去了公园，还拍了照片。", "options": [
+          { "en": "Yes, I went to the park and took some photos.", "zh": "是的，我去了公园，还拍了照片。", "ok": true },
+          { "en": "Yes, I go to the park and take some photos.", "zh": "是的，我去公园还拍照。", "why": "过去的事用过去式：went / took。" },
+          { "en": "Yes, I went to the park and taked some photos.", "zh": "是的，我去了公园还拍了照片。", "why": "take 的过去式是 took，不是 taked。" }
+        ] },
+        { "who": "同事 小陈", "en": "Sounds fun! Was the weather good?", "zh": "听起来很有趣！天气好吗？" },
+        { "you": true, "who": "你", "ask": "天气晴朗，也不冷。", "options": [
+          { "en": "Yes, it was sunny and not cold.", "zh": "是的，天气晴朗，也不冷。", "ok": true },
+          { "en": "Yes, it is sunny and not cold.", "zh": "是的，天气晴朗，也不冷。", "why": "问的是那天的事，用 was。" },
+          { "en": "Yes, it was sunny and not coldly.", "zh": "是的，天气晴朗，也不冷。", "why": "cold 是形容词，不加 ly。" }
+        ] },
+        { "who": "同事 小陈", "en": "I stayed at home and watched TV.", "zh": "我待在家里看电视了。" },
+        { "you": true, "who": "你", "ask": "顺口问一句「你看了什么？」", "options": [
+          { "en": "What did you watch?", "zh": "你看了什么？", "ok": true },
+          { "en": "What do you watch?", "zh": "你看什么？", "why": "问过去的事要用 did：What did you watch?" },
+          { "en": "What did you watched?", "zh": "你看了什么？", "why": "did 后面的动词要用原形 watch。" }
+        ] },
+        { "who": "同事 小陈", "en": "A football match. It was exciting!", "zh": "一场足球赛。很精彩！" }
+      ]
+    },
+    {
+      "id": "dlg-s6-02",
+      "stageId": "st5",
+      "title": "明天的安排",
+      "scene": "宿舍 · 晚上",
+      "level": "A2-B1",
+      "goal": "能用 be going to / will 说明天打算做什么，并约人同行",
+      "lines": [
+        { "who": "室友 小赵", "en": "What are you going to do tomorrow?", "zh": "你明天打算做什么？" },
+        { "you": true, "who": "你", "ask": "你打算去图书馆借几本书。", "options": [
+          { "en": "I am going to borrow some books from the library.", "zh": "我打算去图书馆借几本书。", "ok": true },
+          { "en": "I go to borrow some books from the library.", "zh": "我去图书馆借几本书。", "why": "说「打算做」要用 be going to：I am going to borrow…" },
+          { "en": "I am going to borrowing some books from the library.", "zh": "我打算去图书馆借几本书。", "why": "going to 后面的动词用原形：borrow。" }
+        ] },
+        { "who": "室友 小赵", "en": "Anything else?", "zh": "还有别的吗？" },
+        { "you": true, "who": "你", "ask": "然后你会在家学英语。", "options": [
+          { "en": "Then I will study English at home.", "zh": "然后我会在家学英语。", "ok": true },
+          { "en": "Then I will study English in home.", "zh": "然后我会在家学英语。", "why": "「在家」是 at home，不用 in。" },
+          { "en": "Then I will studying English at home.", "zh": "然后我会在家学英语。", "why": "will 后面的动词用原形：study。" }
+        ] },
+        { "who": "室友 小赵", "en": "Will you be free in the evening?", "zh": "晚上你有空吗？" },
+        { "you": true, "who": "你", "ask": "晚上有空，并反问他「你有什么打算？」", "options": [
+          { "en": "Yes, I will be free. What are you going to do?", "zh": "有空。你打算做什么？", "ok": true },
+          { "en": "Yes, I will be free. What are you going to doing?", "zh": "有空。你打算做什么？", "why": "going to 后面用原形 do。" },
+          { "en": "Yes, I will be free. What you are going to do?", "zh": "有空。你打算做什么？", "why": "问句要把 are 放到 you 前面：What are you going to do?" }
+        ] },
+        { "who": "室友 小赵", "en": "I am going to see a friend. Come with me?", "zh": "我打算去看个朋友。跟我一起去吗？" },
+        { "you": true, "who": "你", "ask": "好主意，说「我跟你一起去」。", "options": [
+          { "en": "Good idea. I will go with you.", "zh": "好主意。我跟你一起去。", "ok": true },
+          { "en": "Good idea. I will go with your.", "zh": "好主意。我跟你一起去。", "why": "「跟你」用 with you，不是 your。" },
+          { "en": "Good idea. I am go with you.", "zh": "好主意。我跟你一起去。", "why": "「我会去」说 I will go。" }
+        ] },
+        { "who": "室友 小赵", "en": "Great! Let's go at seven.", "zh": "太好了！我们七点出发。" }
+      ]
+    },
+    {
+      "id": "dlg-s7-01",
+      "stageId": "st6",
+      "title": "迟到以后",
+      "scene": "办公室 · 周一早上",
+      "level": "B1",
+      "goal": "能用 because / so that 说原因和目的，用过去式交代经过",
+      "lines": [
+        { "who": "组长 老周", "en": "You are late today. Why?", "zh": "你今天迟到了。为什么？" },
+        { "you": true, "who": "你", "ask": "因为公交车坏了。", "options": [
+          { "en": "I am late because the bus broke down.", "zh": "我迟到了，因为公交车坏了。", "ok": true },
+          { "en": "I am late because the bus is broke down.", "zh": "我迟到了，因为公交车坏了。", "why": "说的是早上的事，用过去式 broke down。" },
+          { "en": "Because the bus broke down, so I am late.", "zh": "因为公交车坏了，所以我迟到。", "why": "because 和 so 不能同时用在一个句子里，留一个就行。" }
+        ] },
+        { "who": "组长 老周", "en": "I see. Did you call us?", "zh": "我明白了。你给我们打电话了吗？" },
+        { "you": true, "who": "你", "ask": "你打了，但没人接。", "options": [
+          { "en": "Yes, I did, but no one answered.", "zh": "打了，但没人接。", "ok": true },
+          { "en": "Yes, I did, but no one answer.", "zh": "打了，但没人接。", "why": "过去的事用过去式 answered。" },
+          { "en": "Yes, I did, but nobody not answered.", "zh": "打了，但没人没接。", "why": "nobody 本身就是否定，不用再加 not。" }
+        ] },
+        { "who": "组长 老周", "en": "OK. Please be on time next time.", "zh": "好吧。下次请准时。" },
+        { "you": true, "who": "你", "ask": "你答应了，并且说「我会早起，这样就不会迟到」。", "options": [
+          { "en": "OK. I will get up earlier so that I won't be late.", "zh": "好的。我会早起，这样就不会迟到。", "ok": true },
+          { "en": "OK. I will get up earlier so that I won't late.", "zh": "好的。我会早起，这样就不会迟到。", "why": "late 是形容词，否定要说 won't be late。" },
+          { "en": "OK. I will get up earlier because I won't be late.", "zh": "好的。我会早起，因为我不会迟到。", "why": "「这样就不会」表目的，用 so that，不是 because。" }
+        ] },
+        { "who": "组长 老周", "en": "Good. Now let's start the meeting.", "zh": "很好。现在开会吧。" }
+      ]
+    },
+    {
+      "id": "dlg-s7-02",
+      "stageId": "st6",
+      "title": "挑一件外套",
+      "scene": "商场 · 服装店",
+      "level": "B1",
+      "goal": "能用比较级 than / 差量说法比较两件东西并做决定",
+      "lines": [
+        { "who": "店员", "en": "These two coats are both nice. Which one do you like?", "zh": "这两件外套都不错。你喜欢哪一件？" },
+        { "you": true, "who": "你", "ask": "你说「蓝色的比黑色的更便宜」。", "options": [
+          { "en": "The blue one is cheaper than the black one.", "zh": "蓝色的比黑色的更便宜。", "ok": true },
+          { "en": "The blue one is cheaper then the black one.", "zh": "蓝色的比黑色的更便宜。", "why": "「比」是 than，不是 then。" },
+          { "en": "The blue one is more cheap than the black one.", "zh": "蓝色的比黑色的更便宜。", "why": "cheap 的比较级是 cheaper，不加 more。" }
+        ] },
+        { "who": "店员", "en": "But the black one looks warmer.", "zh": "但黑色的看起来更暖。" },
+        { "you": true, "who": "你", "ask": "你同意，并说「不过蓝色的更适合我」。", "options": [
+          { "en": "Yes, but the blue one fits me better.", "zh": "是的，但蓝色的更适合我。", "ok": true },
+          { "en": "Yes, but the blue one fits me more well.", "zh": "是的，但蓝色的更适合我。", "why": "well 的比较级是 better，不是 more well。" },
+          { "en": "Yes, but the blue one fit me better.", "zh": "是的，但蓝色的更适合我。", "why": "the blue one 是第三人称单数，动词加 s：fits。" }
+        ] },
+        { "who": "店员", "en": "OK. Which one is cheaper, this one or that one?", "zh": "好吧。这件和那件，哪个更便宜？" },
+        { "you": true, "who": "你", "ask": "你说「这件比那件便宜十元」。", "options": [
+          { "en": "This one is ten yuan cheaper than that one.", "zh": "这件比那件便宜十元。", "ok": true },
+          { "en": "This one is cheaper ten yuan than that one.", "zh": "这件比那件便宜十元。", "why": "差量放在比较级前面：ten yuan cheaper。" },
+          { "en": "This one is ten yuan cheap than that one.", "zh": "这件比那件便宜十元。", "why": "有 than 就要用比较级 cheaper。" }
+        ] },
+        { "who": "店员", "en": "Then take the blue one.", "zh": "那就拿蓝色的吧。" }
+      ]
+    }
+  ]
+}
