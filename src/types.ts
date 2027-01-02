@@ -265,7 +265,7 @@ export interface LastSession {
 }
 
 export interface Route {
-  page: 'dashboard' | 'vocab' | 'records' | 'courses' | 'lesson' | 'books' | 'book' | 'read' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
+  page: 'dashboard' | 'path' | 'frameworks' | 'framework' | 'learn-fw' | 'dialogues' | 'dialogue' | 'review3' | 'mistakes' | 'stats3' | 'vocab' | 'records' | 'courses' | 'lesson' | 'books' | 'book' | 'read' | 'unit' | 'learn' | 'review' | 'library' | 'phonetics' | 'resources' | 'import' | 'stats' | 'words' | 'settings';
   unitId?: string;
   /** book 详情页用：书 id 也放在 unitId 里 */
   mode?: SessionMode;
