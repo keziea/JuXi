@@ -4,7 +4,16 @@ import { StoreProvider, useStore } from './state/store';
 import { installKeyFx, setKeyFx } from './lib/keyfx';
 import TitleBar from './components/TitleBar';
 import Sidebar from './components/Sidebar';
-import Dashboard from './pages/Dashboard';
+import V3Dash from './pages/v3/Dash';
+import PathMap from './pages/v3/PathMap';
+import Frameworks from './pages/v3/Frameworks';
+import FrameworkDetail from './pages/v3/FrameworkDetail';
+import FrameworkLearn from './pages/v3/FrameworkLearn';
+import Dialogues from './pages/v3/Dialogues';
+import DialoguePlay from './pages/v3/DialoguePlay';
+import Review3 from './pages/v3/Review3';
+import Mistakes from './pages/v3/Mistakes';
+import Stats3 from './pages/v3/Stats3';
 import VocabPage from './pages/VocabPage';
 import RecordsPage from './pages/RecordsPage';
 import Courses from './pages/Courses';
@@ -67,7 +76,16 @@ function Shell() {
   let page: React.ReactNode = null;
   const props = { nav, back, route };
   switch (route.page) {
-    case 'dashboard': page = <Dashboard {...props} />; break;
+    case 'dashboard': page = <V3Dash {...props} />; break;
+    case 'path': page = <PathMap {...props} />; break;
+    case 'frameworks': page = <Frameworks {...props} />; break;
+    case 'framework': page = <FrameworkDetail {...props} />; break;
+    case 'learn-fw': page = <FrameworkLearn key={(route.unitId || '') + (route.nonce || 0)} {...props} />; break;
+    case 'dialogues': page = <Dialogues {...props} />; break;
+    case 'dialogue': page = <DialoguePlay key={(route.unitId || '') + (route.nonce || 0)} {...props} />; break;
+    case 'review3': page = <Review3 {...props} />; break;
+    case 'mistakes': page = <Mistakes {...props} />; break;
+    case 'stats3': page = <Stats3 {...props} />; break;
     case 'vocab': page = <VocabPage {...props} />; break;
     case 'records': page = <RecordsPage {...props} />; break;
     case 'courses': page = <Courses {...props} />; break;
@@ -85,7 +103,7 @@ function Shell() {
     case 'words': page = <WordsPage {...props} />; break;
     case 'stats': page = <StatsPage {...props} />; break;
     case 'settings': page = <SettingsPage {...props} />; break;
-    default: page = <Dashboard {...props} />;
+    default: page = <V3Dash {...props} />;
   }
 
   return (
