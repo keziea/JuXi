@@ -61,7 +61,13 @@
       "package.json",
       "!node_modules/tesseract.js-core/*.wasm.js",
       "!node_modules/tesseract.js/dist/*.map",
-      "!node_modules/tesseract.js/dist/*.LICENSE.txt"
+      "!node_modules/tesseract.js/dist/*.LICENSE.txt",
+      "!node_modules/sql.js/dist/sql-asm*",
+      "!node_modules/sql.js/dist/sql-wasm-debug*",
+      "!node_modules/sql.js/dist/sql-wasm-browser*",
+      "!node_modules/sql.js/dist/sql-wasm-inline*",
+      "!node_modules/sql.js/dist/sqljs-*",
+      "!node_modules/sql.js/dist/worker.*"
     ],
     "win": {
       "target": [
