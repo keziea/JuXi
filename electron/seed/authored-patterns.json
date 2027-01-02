@@ -1,0 +1,482 @@
+{
+  "_note": "手写示范框架（M1 质量基线）：每个框架给齐 10 条上下变体，覆盖 slot / person / scene 三维度。英文例句纯英文，人名用拼音，中文单独一句。",
+  "patterns": [
+    {
+      "id": "st0-01",
+      "stageId": "st0",
+      "seq": 1,
+      "source": "authored",
+      "en": "My name is {name}.",
+      "zh": "我叫{name}。",
+      "scene": "初次见面 · 报名字",
+      "tip": "报名字最稳的句式。名字是专有名词，前面不加 a / the。",
+      "chunkNote": "My name|subj=我的名字 · is|verb=是 · {name}|pred=名字",
+      "slots": [
+        { "key": "name", "type": "person_name", "zh": "名字", "enLabel": "name", "example": "Li Ming", "alternatives": "Li Ming,Xiao Hong,Wang Fang,Tom,Amy", "note": "中文名写拼音，姓在后" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "My name is Li Ming.", "zh": "我叫李明。", "slotValues": { "name": "Li Ming" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "My name is Wang Fang.", "zh": "我叫王芳。", "slotValues": { "name": "Wang Fang" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "My name is Tom.", "zh": "我叫汤姆。", "slotValues": { "name": "Tom" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "My name is Amy.", "zh": "我叫艾米。", "slotValues": { "name": "Amy" }, "tag": "换填词" },
+        { "dimension": "person", "en": "His name is Li Ming.", "zh": "他叫李明。", "slotValues": { "name": "Li Ming" }, "tag": "换人称" },
+        { "dimension": "person", "en": "Her name is Wang Fang.", "zh": "她叫王芳。", "slotValues": { "name": "Wang Fang" }, "tag": "换人称" },
+        { "dimension": "person", "en": "Their names are Tom and Amy.", "zh": "他们叫汤姆和艾米。", "slotValues": { "name": "Tom and Amy" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "Hello, my name is Li Ming.", "zh": "你好，我叫李明。", "slotValues": { "name": "Li Ming" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "Excuse me, my name is Wang Fang.", "zh": "打扰一下，我叫王芳。", "slotValues": { "name": "Wang Fang" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "Nice to meet you. My name is Tom.", "zh": "很高兴认识你。我叫汤姆。", "slotValues": { "name": "Tom" }, "tag": "换场景" }
+      ]
+    },
+    {
+      "id": "st0-02",
+      "stageId": "st0",
+      "seq": 2,
+      "source": "authored",
+      "en": "How are you? — I am {feeling}.",
+      "zh": "你好吗？——我{feeling}。",
+      "scene": "见面问候 · 问近况",
+      "tip": "— 前面是对方问，后面是你答。答句用 I am + 状态词，口语可缩成 I'm。",
+      "chunkNote": "How|adv=怎么样 · are|verb=是 · you?|subj=你 · I|subj=我 · am|verb=是 · {feeling}|pred=状态",
+      "slots": [
+        { "key": "feeling", "type": "feeling", "zh": "状态", "enLabel": "feeling", "example": "fine", "alternatives": "fine,tired,hungry,busy,happy", "note": "只放形容词，别放 very fine 这类重复修饰" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "How are you? — I am fine.", "zh": "你好吗？——我很好。", "slotValues": { "feeling": "fine" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How are you? — I am tired.", "zh": "你好吗？——我有点累。", "slotValues": { "feeling": "tired" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How are you? — I am hungry.", "zh": "你好吗？——我饿了。", "slotValues": { "feeling": "hungry" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How are you? — I am busy today.", "zh": "你好吗？——我今天很忙。", "slotValues": { "feeling": "busy today" }, "tag": "换填词" },
+        { "dimension": "person", "en": "How is he? — He is fine.", "zh": "他好吗？——他很好。", "slotValues": { "feeling": "fine" }, "tag": "换人称" },
+        { "dimension": "person", "en": "How is she? — She is tired.", "zh": "她好吗？——她累了。", "slotValues": { "feeling": "tired" }, "tag": "换人称" },
+        { "dimension": "person", "en": "How are they? — They are fine.", "zh": "他们好吗？——他们很好。", "slotValues": { "feeling": "fine" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "Hi Tom, how are you? — I am fine, thanks. And you?", "zh": "嗨汤姆，你好吗？——我很好，谢谢。你呢？", "slotValues": { "feeling": "fine" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "Good morning, Mrs Li. How are you today? — I am fine, thank you.", "zh": "早上好，李太太。您今天好吗？——我很好，谢谢。", "slotValues": { "feeling": "fine" }, "tag": "换场景（对长辈用 thank you）" },
+        { "dimension": "scene", "en": "How are you doing? — Not bad, thanks.", "zh": "你最近怎么样？——还不错，谢谢。", "slotValues": { "feeling": "not bad" }, "tag": "换场景（口语版）" }
+      ]
+    },
+    {
+      "id": "st1-01",
+      "stageId": "st1",
+      "seq": 1,
+      "source": "authored",
+      "en": "This is {thing}.",
+      "zh": "这是{thing}。",
+      "scene": "指着东西介绍 · 认物",
+      "tip": "近处用 this，远处用 that；单数名词前面要有 a / an。中文的量词放进译文的空里。",
+      "chunkNote": "This|subj=这 · is|verb=是 · {thing}|pred=东西",
+      "slots": [
+        { "key": "thing", "type": "thing", "zh": "东西", "enLabel": "thing", "example": "a book", "alternatives": "a book,a pen,a bag,a cup,a key,a phone", "note": "记得带冠词 a / an" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "This is a book.", "zh": "这是一本书。", "slotValues": { "thing": "a book" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "This is a pen.", "zh": "这是一支笔。", "slotValues": { "thing": "a pen" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "This is a bag.", "zh": "这是一个包。", "slotValues": { "thing": "a bag" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "This is an apple.", "zh": "这是一个苹果。", "slotValues": { "thing": "an apple" }, "tag": "换填词（元音前用 an）" },
+        { "dimension": "slot", "en": "This is my phone.", "zh": "这是我的手机。", "slotValues": { "thing": "my phone" }, "tag": "换填词（带 my）" },
+        { "dimension": "person", "en": "That is a book.", "zh": "那是一本书。", "slotValues": { "thing": "a book" }, "tag": "换人称（远指 that）" },
+        { "dimension": "person", "en": "It is a bag.", "zh": "它是一个包。", "slotValues": { "thing": "a bag" }, "tag": "换人称（用 it 指代）" },
+        { "dimension": "person", "en": "These are books.", "zh": "这些是书。", "slotValues": { "thing": "books" }, "tag": "换人称（复数）" },
+        { "dimension": "scene", "en": "Look, this is a key.", "zh": "看，这是一把钥匙。", "slotValues": { "thing": "a key" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "Is this a cup? — Yes, it is.", "zh": "这是一个杯子吗？——是的。", "slotValues": { "thing": "a cup" }, "tag": "换场景（疑问）" }
+      ]
+    },
+    {
+      "id": "st1-02",
+      "stageId": "st1",
+      "seq": 2,
+      "source": "authored",
+      "en": "Is this your {thing}? — Yes, it is.",
+      "zh": "这是你的{thing}吗？——是的。",
+      "scene": "认领东西 · 问是不是你的",
+      "tip": "疑问句把 is 提到 this 前面；回答用 it 代替 this，不再重复名词。",
+      "chunkNote": "Is|verb=是 · this|subj=这 · your|attr=你的 · {thing}|pred=东西 · Yes|adv=是的 · it|subj=它 · is|verb=是",
+      "slots": [
+        { "key": "thing", "type": "thing", "zh": "东西", "enLabel": "thing", "example": "bag", "alternatives": "bag,pen,book,phone,key,umbrella,coat,ticket", "note": "这里不带冠词，紧跟 your" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "Is this your bag? — Yes, it is.", "zh": "这是你的包吗？——是的。", "slotValues": { "thing": "bag" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Is this your pen? — Yes, it is.", "zh": "这是你的笔吗？——是的。", "slotValues": { "thing": "pen" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Is this your phone? — No, it is not.", "zh": "这是你的手机吗？——不是。", "slotValues": { "thing": "phone" }, "tag": "换填词（否定答）" },
+        { "dimension": "slot", "en": "Is this your umbrella? — No, it is not.", "zh": "这是你的伞吗？——不是。", "slotValues": { "thing": "umbrella" }, "tag": "换填词（否定答）" },
+        { "dimension": "slot", "en": "Is this your ticket?", "zh": "这是你的票吗？", "slotValues": { "thing": "ticket" }, "tag": "换填词" },
+        { "dimension": "person", "en": "Is this his bag? — Yes, it is.", "zh": "这是他的包吗？——是的。", "slotValues": { "thing": "bag" }, "tag": "换人称" },
+        { "dimension": "person", "en": "Is this her coat? — No, it is not.", "zh": "这是她的外套吗？——不是。", "slotValues": { "thing": "coat" }, "tag": "换人称" },
+        { "dimension": "person", "en": "Are these your keys? — Yes, they are.", "zh": "这些是你的钥匙吗？——是的。", "slotValues": { "thing": "keys" }, "tag": "换人称（复数 they）" },
+        { "dimension": "scene", "en": "Excuse me, is this your bag? — Yes, it is. Thank you!", "zh": "打扰一下，这是您的包吗？——是的，谢谢！", "slotValues": { "thing": "bag" }, "tag": "换场景（还东西）" },
+        { "dimension": "scene", "en": "Sorry, is this your seat? — No, it is not.", "zh": "不好意思，这是您的座位吗？——不是。", "slotValues": { "thing": "seat" }, "tag": "换场景（车上）" }
+      ]
+    },
+    {
+      "id": "st2-01",
+      "stageId": "st2",
+      "seq": 1,
+      "source": "authored",
+      "en": "What time is it? — It is {time}.",
+      "zh": "现在几点？——{time}。",
+      "scene": "问时间 · 约见面",
+      "tip": "问时间固定用 What time is it?；回答用 It is + 时间。半点说 half past，差一刻说 a quarter to。",
+      "chunkNote": "What time|subj=什么时间 · is|verb=是 · it?|subj=现在 · It|subj=它 · is|verb=是 · {time}|pred=时间",
+      "slots": [
+        { "key": "time", "type": "time", "zh": "时间", "enLabel": "time", "example": "seven o'clock", "alternatives": "seven o'clock,eight thirty,nine fifteen,twelve o'clock,half past six,a quarter to nine", "note": "整点加 o'clock；30 分说 thirty 或 half past" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "What time is it? — It is seven o'clock.", "zh": "现在几点？——七点。", "slotValues": { "time": "seven o'clock" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "What time is it? — It is eight thirty.", "zh": "现在几点？——八点半。", "slotValues": { "time": "eight thirty" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "What time is it? — It is nine fifteen.", "zh": "现在几点？——九点一刻。", "slotValues": { "time": "nine fifteen" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "What time is it? — It is ten forty-five.", "zh": "现在几点？——十点四十五。", "slotValues": { "time": "ten forty-five" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "What time is it? — It is twelve o'clock.", "zh": "现在几点？——十二点。", "slotValues": { "time": "twelve o'clock" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "What time is it? — It is half past six.", "zh": "现在几点？——六点半。", "slotValues": { "time": "half past six" }, "tag": "换填词（英式半点）" },
+        { "dimension": "slot", "en": "What time is it? — It is a quarter to nine.", "zh": "现在几点？——八点三刻。", "slotValues": { "time": "a quarter to nine" }, "tag": "换填词（差一刻）" },
+        { "dimension": "scene", "en": "Excuse me, what time is it? — It is six twenty.", "zh": "打扰一下，现在几点？——六点二十。", "slotValues": { "time": "six twenty" }, "tag": "换场景（问路人）" },
+        { "dimension": "scene", "en": "What time is it? — It is late. It is eleven thirty.", "zh": "几点了？——很晚了，十一点半。", "slotValues": { "time": "eleven thirty" }, "tag": "换场景（催人）" },
+        { "dimension": "person", "en": "What time is the meeting? — It is at nine.", "zh": "会议几点？——九点。", "slotValues": { "time": "at nine" }, "tag": "换人称（问安排不是问当前时间）" }
+      ]
+    },
+    {
+      "id": "st2-02",
+      "stageId": "st2",
+      "seq": 2,
+      "source": "authored",
+      "en": "I {action} at {time}.",
+      "zh": "我{time}{action}。",
+      "scene": "我的一天 · 作息",
+      "tip": "at + 几点；主语换第三人称时动词要加 -s：I get up / He gets up。",
+      "chunkNote": "I|subj=我 · {action}|verb=做某事 · at|conn=在 · {time}|adv=时间",
+      "slots": [
+        { "key": "action", "type": "verb_phrase", "zh": "做什么", "enLabel": "action", "example": "get up", "alternatives": "get up,have breakfast,go to work,have lunch,go home,go to bed", "note": "第三人称时动词变形" },
+        { "key": "time", "type": "time", "zh": "几点", "enLabel": "time", "example": "seven", "alternatives": "six,seven,seven thirty,eight,twelve,six,ten", "note": "at 后面不带 o'clock 也行" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "I get up at seven.", "zh": "我七点起床。", "slotValues": { "action": "get up", "time": "seven" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I have breakfast at seven thirty.", "zh": "我七点半吃早饭。", "slotValues": { "action": "have breakfast", "time": "seven thirty" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I go to work at eight.", "zh": "我八点去上班。", "slotValues": { "action": "go to work", "time": "eight" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I have lunch at twelve.", "zh": "我十二点吃午饭。", "slotValues": { "action": "have lunch", "time": "twelve" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I go home at six.", "zh": "我六点回家。", "slotValues": { "action": "go home", "time": "six" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I go to bed at ten.", "zh": "我十点睡觉。", "slotValues": { "action": "go to bed", "time": "ten" }, "tag": "换填词" },
+        { "dimension": "person", "en": "He gets up at seven.", "zh": "他七点起床。", "slotValues": { "action": "gets up", "time": "seven" }, "tag": "换人称（动词加 -s）" },
+        { "dimension": "person", "en": "She has lunch at twelve.", "zh": "她十二点吃午饭。", "slotValues": { "action": "has lunch", "time": "twelve" }, "tag": "换人称（have 变 has）" },
+        { "dimension": "person", "en": "They go home at six.", "zh": "他们六点回家。", "slotValues": { "action": "go home", "time": "six" }, "tag": "换人称（复数）" },
+        { "dimension": "scene", "en": "On weekdays I get up at six thirty.", "zh": "工作日我六点半起床。", "slotValues": { "action": "get up", "time": "six thirty" }, "tag": "换场景（加时间范围）" },
+        { "dimension": "scene", "en": "I usually get up at seven, but on Sunday I get up at nine.", "zh": "我通常七点起床，但周日我九点起。", "slotValues": { "action": "get up", "time": "nine" }, "tag": "换场景（对比）" }
+      ]
+    },
+    {
+      "id": "st3-01",
+      "stageId": "st3",
+      "seq": 1,
+      "source": "authored",
+      "en": "I would like {food}, please.",
+      "zh": "我要{food}，谢谢。",
+      "scene": "点餐 · 咖啡店 / 餐馆",
+      "tip": "I would like 比 I want 客气，口语缩成 I'd like。please 放句尾表礼貌。",
+      "chunkNote": "I|subj=我 · would like|verb=想要 · {food}|obj=东西 · please|adv=请",
+      "slots": [
+        { "key": "food", "type": "food", "zh": "吃的东西", "enLabel": "food", "example": "a cup of coffee", "alternatives": "a cup of coffee,a glass of water,some rice,a bowl of noodles,two eggs,a sandwich", "note": "不可数用 some，一杯/一碗用 a cup of / a bowl of" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "I would like a cup of coffee, please.", "zh": "我要一杯咖啡，谢谢。", "slotValues": { "food": "a cup of coffee" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like a glass of water, please.", "zh": "我要一杯水，谢谢。", "slotValues": { "food": "a glass of water" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like some rice, please.", "zh": "我要米饭，谢谢。", "slotValues": { "food": "some rice" }, "tag": "换填词（不可数 some）" },
+        { "dimension": "slot", "en": "I would like a bowl of noodles, please.", "zh": "我要一碗面，谢谢。", "slotValues": { "food": "a bowl of noodles" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like two eggs, please.", "zh": "我要两个鸡蛋，谢谢。", "slotValues": { "food": "two eggs" }, "tag": "换填词（复数）" },
+        { "dimension": "slot", "en": "I would like a sandwich, please.", "zh": "我要一个三明治，谢谢。", "slotValues": { "food": "a sandwich" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like the same, please.", "zh": "我也要一样的，谢谢。", "slotValues": { "food": "the same" }, "tag": "换填词（跟单）" },
+        { "dimension": "person", "en": "He would like a cup of tea.", "zh": "他要一杯茶。", "slotValues": { "food": "a cup of tea" }, "tag": "换人称" },
+        { "dimension": "person", "en": "We would like two coffees, please.", "zh": "我们要两杯咖啡，谢谢。", "slotValues": { "food": "two coffees" }, "tag": "换人称（复数 we）" },
+        { "dimension": "scene", "en": "Excuse me, I would like a cup of coffee, please.", "zh": "打扰一下，我要一杯咖啡，谢谢。", "slotValues": { "food": "a cup of coffee" }, "tag": "换场景（叫人）" },
+        { "dimension": "scene", "en": "I would like some rice and a glass of water, please.", "zh": "我要米饭和一杯水，谢谢。", "slotValues": { "food": "some rice and a glass of water" }, "tag": "换场景（点两样）" }
+      ]
+    },
+    {
+      "id": "st3-02",
+      "stageId": "st3",
+      "seq": 2,
+      "source": "authored",
+      "en": "How much is {thing}?",
+      "zh": "{thing}多少钱？",
+      "scene": "购物 · 问价",
+      "tip": "问单数价钱用 How much is…；复数（一双鞋）用 How much are…。this 指手边那件。",
+      "chunkNote": "How much|adv=多少钱 · is|verb=是 · {thing}|subj=东西",
+      "slots": [
+        { "key": "thing", "type": "thing", "zh": "东西", "enLabel": "thing", "example": "this shirt", "alternatives": "this shirt,this T-shirt,this jacket,this umbrella,this ticket,this book,this bag", "note": "带 this / that 指具体那一件" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "How much is this shirt?", "zh": "这件衬衫多少钱？", "slotValues": { "thing": "this shirt" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How much is this T-shirt?", "zh": "这件 T 恤多少钱？", "slotValues": { "thing": "this T-shirt" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How much is this jacket?", "zh": "这件外套多少钱？", "slotValues": { "thing": "this jacket" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How much is this umbrella?", "zh": "这把伞多少钱？", "slotValues": { "thing": "this umbrella" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How much is this ticket?", "zh": "这张票多少钱？", "slotValues": { "thing": "this ticket" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "How much is that bag?", "zh": "那个包多少钱？", "slotValues": { "thing": "that bag" }, "tag": "换填词（远指 that）" },
+        { "dimension": "slot", "en": "How much is it?", "zh": "这个多少钱？", "slotValues": { "thing": "it" }, "tag": "换填词（用 it 代指）" },
+        { "dimension": "person", "en": "How much are these shoes?", "zh": "这双鞋多少钱？", "slotValues": { "thing": "these shoes" }, "tag": "换人称（复数用 are）" },
+        { "dimension": "scene", "en": "Excuse me, how much is this jacket?", "zh": "打扰一下，这件外套多少钱？", "slotValues": { "thing": "this jacket" }, "tag": "换场景（叫人）" },
+        { "dimension": "scene", "en": "Sorry, how much is this one?", "zh": "不好意思，这一件多少钱？", "slotValues": { "thing": "this one" }, "tag": "换场景（指着问）" }
+      ]
+    },
+    {
+      "id": "st3-03",
+      "stageId": "st3",
+      "seq": 3,
+      "source": "authored",
+      "en": "Where is {place}?",
+      "zh": "{place}在哪里？",
+      "scene": "问路 · 找地方",
+      "tip": "Where is + 单数地点；公众场所前面加 the。问路先说 Excuse me 更得体。",
+      "chunkNote": "Where|adv=哪里 · is|verb=是 · {place}|subj=地方",
+      "slots": [
+        { "key": "place", "type": "place", "zh": "地方", "enLabel": "place", "example": "the toilet", "alternatives": "the toilet,the bus stop,the train station,the hospital,the bank,the supermarket,the pharmacy", "note": "公众场所前加 the" }
+      ],
+      "variants": [
+        { "dimension": "slot", "en": "Where is the toilet?", "zh": "洗手间在哪里？", "slotValues": { "place": "the toilet" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Where is the bus stop?", "zh": "公交车站在哪里？", "slotValues": { "place": "the bus stop" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Where is the train station?", "zh": "火车站在哪里？", "slotValues": { "place": "the train station" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Where is the hospital?", "zh": "医院在哪里？", "slotValues": { "place": "the hospital" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Where is the bank?", "zh": "银行在哪里？", "slotValues": { "place": "the bank" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Where is the supermarket?", "zh": "超市在哪里？", "slotValues": { "place": "the supermarket" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Where is the pharmacy?", "zh": "药店在哪里？", "slotValues": { "place": "the pharmacy" }, "tag": "换填词" },
+        { "dimension": "person", "en": "Where are the toilets?", "zh": "洗手间在哪里？", "slotValues": { "place": "the toilets" }, "tag": "换人称（复数用 are）" },
+        { "dimension": "scene", "en": "Excuse me, could you tell me where the toilet is?", "zh": "打扰一下，您能告诉我洗手间在哪里吗？", "slotValues": { "place": "the toilet" }, "tag": "换场景（更客气）" },
+        { "dimension": "scene", "en": "Is there a bank near here?", "zh": "这附近有银行吗？", "slotValues": { "place": "a bank" }, "tag": "换场景（问有没有）" }
+      ]
+    },
+    {
+      "id": "st7-01", "stageId": "st7", "seq": 1, "source": "authored",
+      "en": "I think that {clause}.", "zh": "我认为{clause}。",
+      "scene": "发表看法 · 我觉得",
+      "tip": "that 后面接一句完整的话：主语 + 动词。口语里 that 常省掉，但先把它当固定开头背牢，句子才不散。",
+      "chunkNote": "I|subj=我 · think|verb=认为 · that|conj=引出后面那句话 · {clause}|obj=一句话",
+      "slots": [{ "key": "clause", "type": "clause", "zh": "一句话", "enLabel": "a full sentence", "example": "he is right", "alternatives": "he is right,this book is useful,we should leave early,it will rain soon,she needs more time", "note": "必须是主谓齐全的一句，不能只放一个词" }],
+      "variants": [
+        { "dimension": "slot", "en": "I think that he is right.", "zh": "我认为他是对的。", "slotValues": { "clause": "he is right" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I think that this book is useful.", "zh": "我认为这本书有用。", "slotValues": { "clause": "this book is useful" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I think that we should leave early.", "zh": "我认为我们应该早点走。", "slotValues": { "clause": "we should leave early" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I think that it will rain soon.", "zh": "我认为很快要下雨。", "slotValues": { "clause": "it will rain soon" }, "tag": "换填词" },
+        { "dimension": "person", "en": "She thinks that he is right.", "zh": "她认为他是对的。", "slotValues": { "clause": "he is right" }, "tag": "换人称（think 加 s）" },
+        { "dimension": "person", "en": "They think that we should leave early.", "zh": "他们认为我们应该早点走。", "slotValues": { "clause": "we should leave early" }, "tag": "换人称" },
+        { "dimension": "person", "en": "My father thinks that this book is useful.", "zh": "我父亲认为这本书有用。", "slotValues": { "clause": "this book is useful" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "I think that he is right, but I am not sure.", "zh": "我认为他是对的，但我不太确定。", "slotValues": { "clause": "he is right" }, "tag": "换场景（留余地）" },
+        { "dimension": "scene", "en": "I don't think that it will rain soon.", "zh": "我认为不会很快下雨。", "slotValues": { "clause": "it will rain soon" }, "tag": "换场景（否定放前面）" },
+        { "dimension": "scene", "en": "Do you think that she needs more time?", "zh": "你觉得她需要更多时间吗？", "slotValues": { "clause": "she needs more time" }, "tag": "换场景（提问）" }
+      ]
+    },
+    {
+      "id": "st7-02", "stageId": "st7", "seq": 2, "source": "authored",
+      "en": "The {person} who lives next door is very friendly.", "zh": "住在隔壁的{person}很友善。",
+      "scene": "聊邻居 · 定语从句",
+      "tip": "句子长了就抓 who：who 前面是「哪个人」，who 后面是他做的事，最后才是对那个人的评价。",
+      "chunkNote": "The|art=那个 · {person}|subj=人 · who|rel=他（引导从句）· lives|verb=住 · next door|adv=隔壁 · is|verb=是 · very friendly|pred=很友善",
+      "slots": [{ "key": "person", "type": "person", "zh": "人", "enLabel": "person", "example": "man", "alternatives": "man,woman,doctor,student,engineer", "note": "who 后面用单数动词 lives，前面的人也是单数；换成复数要同时改 who live 和 are" }],
+      "variants": [
+        { "dimension": "slot", "en": "The man who lives next door is very friendly.", "zh": "住在隔壁的那个男人很友善。", "slotValues": { "person": "man" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "The woman who lives next door is very friendly.", "zh": "住在隔壁的那位女士很友善。", "slotValues": { "person": "woman" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "The doctor who lives next door is very friendly.", "zh": "住在隔壁的那位医生很友善。", "slotValues": { "person": "doctor" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "The student who lives next door is very friendly.", "zh": "住在隔壁的那个学生很友善。", "slotValues": { "person": "student" }, "tag": "换填词" },
+        { "dimension": "person", "en": "The friends who live next door are very friendly.", "zh": "住在隔壁的朋友们很友善。", "slotValues": { "person": "friends" }, "tag": "换人称（复数换 live / are）" },
+        { "dimension": "person", "en": "The people who live next door are very friendly.", "zh": "住在隔壁的人们很友善。", "slotValues": { "person": "people" }, "tag": "换人称（复数）" },
+        { "dimension": "person", "en": "The students who live next door are very friendly.", "zh": "住在隔壁的学生们很友善。", "slotValues": { "person": "students" }, "tag": "换人称（复数）" },
+        { "dimension": "scene", "en": "The man who lives next door is very friendly, so we talk a lot.", "zh": "住在隔壁的那个男人很友善，所以我们常聊天。", "slotValues": { "person": "man" }, "tag": "换场景（加结果）" },
+        { "dimension": "scene", "en": "Everyone says the woman who lives next door is very friendly.", "zh": "大家都说住在隔壁的那位女士很友善。", "slotValues": { "person": "woman" }, "tag": "换场景（转述）" },
+        { "dimension": "scene", "en": "We often visit the doctor who lives next door because he is very friendly.", "zh": "我们常去拜访住在隔壁的那位医生，因为他很友善。", "slotValues": { "person": "doctor" }, "tag": "换场景（加原因）" }
+      ]
+    },
+    {
+      "id": "st7-03", "stageId": "st7", "seq": 3, "source": "authored",
+      "en": "Although {clause}, I still went out.", "zh": "虽然{clause}，我还是出门了。",
+      "scene": "说让步 · although",
+      "tip": "although 管一半，主句管另一半。它和 but 不能同时用：句子里有 although 就别再加 but。",
+      "chunkNote": "Although|conj=虽然 · {clause}|adv=让这一步的话 · I|subj=我 · still|adv=还是 · went out|verb=出门了",
+      "slots": [{ "key": "clause", "type": "clause", "zh": "一句话", "enLabel": "a full sentence", "example": "it was raining", "alternatives": "it was raining,it was very late,I was tired,I had a cold,the bus was late", "note": "although 后面接完整句子，主语不能省" }],
+      "variants": [
+        { "dimension": "slot", "en": "Although it was raining, I still went out.", "zh": "虽然下着雨，我还是出门了。", "slotValues": { "clause": "it was raining" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Although it was very late, I still went out.", "zh": "虽然已经很晚了，我还是出门了。", "slotValues": { "clause": "it was very late" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Although I was tired, I still went out.", "zh": "虽然我很累，我还是出门了。", "slotValues": { "clause": "I was tired" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "Although I had a cold, I still went out.", "zh": "虽然我感冒了，我还是出门了。", "slotValues": { "clause": "I had a cold" }, "tag": "换填词" },
+        { "dimension": "person", "en": "Although it was raining, she still went out.", "zh": "虽然下着雨，她还是出门了。", "slotValues": { "clause": "it was raining" }, "tag": "换人称" },
+        { "dimension": "person", "en": "Although I was tired, they still went out.", "zh": "虽然我很累，他们还是出门了。", "slotValues": { "clause": "I was tired" }, "tag": "换人称" },
+        { "dimension": "person", "en": "Although it was very late, we still went out.", "zh": "虽然已经很晚了，我们还是出门了。", "slotValues": { "clause": "it was very late" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "Although it was raining, I still went out for a walk.", "zh": "虽然下着雨，我还是出去散了步。", "slotValues": { "clause": "it was raining" }, "tag": "换场景（说去做什么）" },
+        { "dimension": "scene", "en": "Although he was tired, he still went out with us.", "zh": "虽然他很累，他还是跟我们出去了。", "slotValues": { "clause": "he was tired" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "Although it was Sunday, I still went out to work.", "zh": "虽然是星期天，我还是出门去上班了。", "slotValues": { "clause": "it was Sunday" }, "tag": "换场景" }
+      ]
+    },
+    {
+      "id": "st7-04", "stageId": "st7", "seq": 4, "source": "authored",
+      "en": "I don't know whether {clause}.", "zh": "我不知道{clause}。",
+      "scene": "说没把握 · whether",
+      "tip": "whether 后面也是一句完整的话，表示「是不是」。否定放在主句的 don't know 上，后面照常写。",
+      "chunkNote": "I|subj=我 · don't know|verb=不知道 · whether|conj=是不是 · {clause}|obj=一句话",
+      "slots": [{ "key": "clause", "type": "clause", "zh": "一句话", "enLabel": "a full sentence", "example": "he will come", "alternatives": "he will come,she likes coffee,they have arrived,it is true,we have time", "note": "用陈述句语序，不要写成疑问句语序" }],
+      "variants": [
+        { "dimension": "slot", "en": "I don't know whether he will come.", "zh": "我不知道他会不会来。", "slotValues": { "clause": "he will come" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I don't know whether she likes coffee.", "zh": "我不知道她喜不喜欢咖啡。", "slotValues": { "clause": "she likes coffee" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I don't know whether they have arrived.", "zh": "我不知道他们到了没有。", "slotValues": { "clause": "they have arrived" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I don't know whether it is true.", "zh": "我不知道这是不是真的。", "slotValues": { "clause": "it is true" }, "tag": "换填词" },
+        { "dimension": "person", "en": "She doesn't know whether he will come.", "zh": "她不知道他会不会来。", "slotValues": { "clause": "he will come" }, "tag": "换人称（否定用 doesn't）" },
+        { "dimension": "person", "en": "They don't know whether we have time.", "zh": "他们不知道我们有没有时间。", "slotValues": { "clause": "we have time" }, "tag": "换人称" },
+        { "dimension": "person", "en": "My mother doesn't know whether it is true.", "zh": "我妈妈不知道这是不是真的。", "slotValues": { "clause": "it is true" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "I don't know whether he will come or not, so let's wait.", "zh": "我不知道他会不会来，所以我们等等吧。", "slotValues": { "clause": "he will come or not" }, "tag": "换场景（加 or not）" },
+        { "dimension": "scene", "en": "Do you know whether she likes coffee?", "zh": "你知道她喜不喜欢咖啡吗？", "slotValues": { "clause": "she likes coffee" }, "tag": "换场景（改成提问）" },
+        { "dimension": "scene", "en": "I don't know whether they have arrived. However, I can check.", "zh": "我不知道他们到了没有。不过我可以查一下。", "slotValues": { "clause": "they have arrived" }, "tag": "换场景（接 however）" }
+      ]
+    },
+    {
+      "id": "st8-01", "stageId": "st8", "seq": 1, "source": "authored",
+      "en": "I'm calling to {reason}.", "zh": "我打电话是想{reason}。",
+      "scene": "打电话 · 说明来意",
+      "tip": "电话接通第一句就把来意说清：I'm calling to + 动词原形开头的事。对方一听就知道该找谁。",
+      "chunkNote": "I|subj=我 · 'm calling|verb=正在打电话 · to|inf=为了 · {reason}|obj=要做的事",
+      "slots": [{ "key": "reason", "type": "verb_phrase", "zh": "要做的事", "enLabel": "reason", "example": "book a table", "alternatives": "book a table,change my appointment,ask about the job,report a problem,cancel my order", "note": "to 后面用动词原形开头，不要说 I want to" }],
+      "variants": [
+        { "dimension": "slot", "en": "I'm calling to book a table.", "zh": "我打电话是想订一张桌子。", "slotValues": { "reason": "book a table" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I'm calling to change my appointment.", "zh": "我打电话是想改预约。", "slotValues": { "reason": "change my appointment" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I'm calling to ask about the job.", "zh": "我打电话是想问一下那份工作的事。", "slotValues": { "reason": "ask about the job" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I'm calling to report a problem.", "zh": "我打电话是想反映一个问题。", "slotValues": { "reason": "report a problem" }, "tag": "换填词" },
+        { "dimension": "person", "en": "He is calling to book a table.", "zh": "他打电话是想订一张桌子。", "slotValues": { "reason": "book a table" }, "tag": "换人称（is calling）" },
+        { "dimension": "person", "en": "She is calling to cancel her order.", "zh": "她打电话是想取消订单。", "slotValues": { "reason": "cancel her order" }, "tag": "换人称" },
+        { "dimension": "person", "en": "My manager is calling to change the appointment.", "zh": "我的经理打电话是想改预约。", "slotValues": { "reason": "change the appointment" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "Good morning, I'm calling to book a table for four.", "zh": "早上好，我打电话是想订一张四人桌。", "slotValues": { "reason": "book a table for four" }, "tag": "换场景（订座加人数）" },
+        { "dimension": "scene", "en": "Sorry to call so late. I'm calling to change my appointment.", "zh": "很抱歉这么晚打来，我打电话是想改预约。", "slotValues": { "reason": "change my appointment" }, "tag": "换场景（先致歉）" },
+        { "dimension": "scene", "en": "I'm calling to ask about the job. May I speak to Mr Chen?", "zh": "我打电话是想问一下那份工作的事，能和陈先生通话吗？", "slotValues": { "reason": "ask about the job" }, "tag": "换场景（找人接）" }
+      ]
+    },
+    {
+      "id": "st8-02", "stageId": "st8", "seq": 2, "source": "authored",
+      "en": "I have worked as a {job} for two years.", "zh": "我当{job}已经两年了。",
+      "scene": "求职面试 · 说经历",
+      "tip": "说工作经历用 have worked：过去开始、做到现在。as a + 职业，for + 多久。",
+      "chunkNote": "I|subj=我 · have worked|verb=一直做 · as|prep=作为 · a {job}|pred=职业 · for two years|adv=两年了",
+      "slots": [{ "key": "job", "type": "person", "zh": "职业", "enLabel": "job", "example": "waiter", "alternatives": "waiter,driver,teacher,nurse,cook", "note": "a 后面的职业用单数；复数职业要改成 as waiters" }],
+      "variants": [
+        { "dimension": "slot", "en": "I have worked as a waiter for two years.", "zh": "我当服务员已经两年了。", "slotValues": { "job": "waiter" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I have worked as a driver for two years.", "zh": "我当司机已经两年了。", "slotValues": { "job": "driver" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I have worked as a teacher for two years.", "zh": "我当老师已经两年了。", "slotValues": { "job": "teacher" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I have worked as a nurse for two years.", "zh": "我当护士已经两年了。", "slotValues": { "job": "nurse" }, "tag": "换填词" },
+        { "dimension": "person", "en": "He has worked as a driver for two years.", "zh": "他当司机已经两年了。", "slotValues": { "job": "driver" }, "tag": "换人称（has worked）" },
+        { "dimension": "person", "en": "She has worked as a teacher for two years.", "zh": "她当老师已经两年了。", "slotValues": { "job": "teacher" }, "tag": "换人称" },
+        { "dimension": "person", "en": "They have worked as waiters for two years.", "zh": "他们当服务员已经两年了。", "slotValues": { "job": "waiters" }, "tag": "换人称（复数去 a）" },
+        { "dimension": "scene", "en": "I have worked as a waiter for two years, so I am good with people.", "zh": "我当服务员已经两年了，所以我很会跟人打交道。", "slotValues": { "job": "waiter" }, "tag": "换场景（补一句好处）" },
+        { "dimension": "scene", "en": "I have worked as a driver for two years and I enjoy it.", "zh": "我当司机已经两年了，而且我很喜欢这份工作。", "slotValues": { "job": "driver" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "As you can see on my resume, I have worked as a teacher for two years.", "zh": "如简历上写的，我当老师已经两年了。", "slotValues": { "job": "teacher" }, "tag": "换场景（面试口吻）" }
+      ]
+    },
+    {
+      "id": "st8-03", "stageId": "st8", "seq": 3, "source": "authored",
+      "en": "I would like to complain about {problem}.", "zh": "我想反映{problem}的问题。",
+      "scene": "投诉 · 说清楚哪里不对",
+      "tip": "投诉先说 I would like to complain about…，语气正式又不失礼；about 后面接名词或名词短语。",
+      "chunkNote": "I|subj=我 · would like to|verb=想 · complain|verb=投诉 · about|prep=关于 · {problem}|obj=问题",
+      "slots": [{ "key": "problem", "type": "thing", "zh": "问题", "enLabel": "problem", "example": "the noise", "alternatives": "the noise,the cold food,the broken lift,the late delivery,the bill", "note": "about 后面接名词短语，不要接完整句子" }],
+      "variants": [
+        { "dimension": "slot", "en": "I would like to complain about the noise.", "zh": "我想反映噪音的问题。", "slotValues": { "problem": "the noise" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like to complain about the cold food.", "zh": "我想反映饭菜是凉的。", "slotValues": { "problem": "the cold food" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like to complain about the broken lift.", "zh": "我想反映电梯坏了。", "slotValues": { "problem": "the broken lift" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I would like to complain about the late delivery.", "zh": "我想反映送货太晚。", "slotValues": { "problem": "the late delivery" }, "tag": "换填词" },
+        { "dimension": "person", "en": "She would like to complain about the noise.", "zh": "她想反映噪音的问题。", "slotValues": { "problem": "the noise" }, "tag": "换人称" },
+        { "dimension": "person", "en": "He would like to complain about the late delivery.", "zh": "他想反映送货太晚。", "slotValues": { "problem": "the late delivery" }, "tag": "换人称" },
+        { "dimension": "person", "en": "The guests would like to complain about the cold food.", "zh": "客人们想反映饭菜是凉的。", "slotValues": { "problem": "the cold food" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "Excuse me, I would like to complain about the noise in my room.", "zh": "不好意思，我想反映我房间的噪音问题。", "slotValues": { "problem": "the noise in my room" }, "tag": "换场景（说清在哪）" },
+        { "dimension": "scene", "en": "I would like to complain about the late delivery. I have waited for three hours.", "zh": "我想反映送货太晚，我已经等了三个小时。", "slotValues": { "problem": "the late delivery" }, "tag": "换场景（补事实）" },
+        { "dimension": "scene", "en": "Could I speak to the manager? I would like to complain about the bill.", "zh": "我能和经理谈谈吗？我对账单有异议。", "slotValues": { "problem": "the bill" }, "tag": "换场景（找经理）" }
+      ]
+    },
+    {
+      "id": "st8-04", "stageId": "st8", "seq": 4, "source": "authored",
+      "en": "I'd like to make an appointment with {who}.", "zh": "我想预约{who}。",
+      "scene": "预约 · 看医生 / 见经理",
+      "tip": "make an appointment with + 人，是「和某人约时间」。要加时间就说 this Friday / tomorrow afternoon。",
+      "chunkNote": "I'd like to|verb=我想 · make|verb=做 · an appointment|obj=预约 · with|prep=和 · {who}|obj=见谁",
+      "slots": [{ "key": "who", "type": "person", "zh": "见谁", "enLabel": "who", "example": "the dentist", "alternatives": "the dentist,the doctor,the manager,Mr Chen,the bank", "note": "with 后面接人或机构；人名用拼音，姓在后" }],
+      "variants": [
+        { "dimension": "slot", "en": "I'd like to make an appointment with the dentist.", "zh": "我想预约牙医。", "slotValues": { "who": "the dentist" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I'd like to make an appointment with the doctor.", "zh": "我想预约医生。", "slotValues": { "who": "the doctor" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I'd like to make an appointment with the manager.", "zh": "我想预约经理。", "slotValues": { "who": "the manager" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I'd like to make an appointment with Mr Chen.", "zh": "我想预约陈先生。", "slotValues": { "who": "Mr Chen" }, "tag": "换填词" },
+        { "dimension": "person", "en": "She'd like to make an appointment with the dentist.", "zh": "她想预约牙医。", "slotValues": { "who": "the dentist" }, "tag": "换人称" },
+        { "dimension": "person", "en": "He'd like to make an appointment with the doctor.", "zh": "他想预约医生。", "slotValues": { "who": "the doctor" }, "tag": "换人称" },
+        { "dimension": "person", "en": "We'd like to make an appointment with the manager.", "zh": "我们想预约经理。", "slotValues": { "who": "the manager" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "Hello, I'd like to make an appointment with the dentist this Friday.", "zh": "你好，我想预约这周五看牙医。", "slotValues": { "who": "the dentist" }, "tag": "换场景（加时间）" },
+        { "dimension": "scene", "en": "I'd like to make an appointment with Mr Chen as soon as possible.", "zh": "我想尽快约见陈先生。", "slotValues": { "who": "Mr Chen" }, "tag": "换场景（加急）" },
+        { "dimension": "scene", "en": "Could I make an appointment with the manager for tomorrow afternoon?", "zh": "我能约经理明天下午见面吗？", "slotValues": { "who": "the manager" }, "tag": "换场景（更客气）" }
+      ]
+    },
+    {
+      "id": "st9-01", "stageId": "st9", "seq": 1, "source": "authored",
+      "en": "From my point of view, {opinion}.", "zh": "在我看来，{opinion}。",
+      "scene": "谈观点 · 开个头",
+      "tip": "From my point of view 是「在我看来」，后面直接跟一句完整的看法，不用加 that。想更短就说 In my view。",
+      "chunkNote": "From my point of view|adv=在我看来 · {opinion}|obj=看法（一句完整的话）",
+      "slots": [{ "key": "opinion", "type": "opinion", "zh": "看法", "enLabel": "opinion", "example": "this plan is worth trying", "alternatives": "this plan is worth trying,online learning is a good choice,reading is more important than ever,we should save water,hard work pays off", "note": "后面接一句完整的话：主语 + 动词" }],
+      "variants": [
+        { "dimension": "slot", "en": "From my point of view, this plan is worth trying.", "zh": "在我看来，这个方案值得一试。", "slotValues": { "opinion": "this plan is worth trying" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "From my point of view, online learning is a good choice.", "zh": "在我看来，线上学习是个好选择。", "slotValues": { "opinion": "online learning is a good choice" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "From my point of view, reading is more important than ever.", "zh": "在我看来，阅读比以往更重要。", "slotValues": { "opinion": "reading is more important than ever" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "From my point of view, hard work pays off.", "zh": "在我看来，努力是有回报的。", "slotValues": { "opinion": "hard work pays off" }, "tag": "换填词" },
+        { "dimension": "person", "en": "From her point of view, this plan is worth trying.", "zh": "在她看来，这个方案值得一试。", "slotValues": { "opinion": "this plan is worth trying" }, "tag": "换人称（her）" },
+        { "dimension": "person", "en": "From our point of view, we should save water.", "zh": "在我们看来，我们应该节约用水。", "slotValues": { "opinion": "we should save water" }, "tag": "换人称（our）" },
+        { "dimension": "person", "en": "From the teacher's point of view, reading is more important than ever.", "zh": "在老师看来，阅读比以往更重要。", "slotValues": { "opinion": "reading is more important than ever" }, "tag": "换人称（所有格）" },
+        { "dimension": "scene", "en": "From my point of view, this plan is worth trying, although it is not perfect.", "zh": "在我看来，这个方案值得一试，尽管它并不完美。", "slotValues": { "opinion": "this plan is worth trying" }, "tag": "换场景（让一步）" },
+        { "dimension": "scene", "en": "From my point of view, hard work pays off in the long run.", "zh": "在我看来，努力从长远看是有回报的。", "slotValues": { "opinion": "hard work pays off in the long run" }, "tag": "换场景（加范围）" },
+        { "dimension": "scene", "en": "From my point of view, online learning is a good choice for busy people.", "zh": "在我看来，对忙碌的人来说线上学习是个好选择。", "slotValues": { "opinion": "online learning is a good choice for busy people" }, "tag": "换场景（限定人群）" }
+      ]
+    },
+    {
+      "id": "st9-02", "stageId": "st9", "seq": 2, "source": "authored",
+      "en": "I agree that {point}, but we still need a plan.", "zh": "我同意{point}，但我们仍然需要一个计划。",
+      "scene": "讨论 · 先同意再保留",
+      "tip": "先说 I agree that… 让对方放下戒心，再用 but 说出你的保留。that 后面接完整的话。",
+      "chunkNote": "I|subj=我 · agree|verb=同意 · that|conj=引出同意的事 · {point}|obj=一句话 · but|conj=但是 · we still need a plan|main=仍然需要计划",
+      "slots": [{ "key": "point", "type": "clause", "zh": "一句话", "enLabel": "point", "example": "the idea is good", "alternatives": "the idea is good,time is limited,we need change,this method works,we need more time", "note": "that 后面接完整句子" }],
+      "variants": [
+        { "dimension": "slot", "en": "I agree that the idea is good, but we still need a plan.", "zh": "我同意这个主意不错，但我们仍然需要一个计划。", "slotValues": { "point": "the idea is good" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I agree that time is limited, but we still need a plan.", "zh": "我同意时间有限，但我们仍然需要一个计划。", "slotValues": { "point": "time is limited" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I agree that we need change, but we still need a plan.", "zh": "我同意我们需要改变，但我们仍然需要一个计划。", "slotValues": { "point": "we need change" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "I agree that this method works, but we still need a plan.", "zh": "我同意这个办法有效，但我们仍然需要一个计划。", "slotValues": { "point": "this method works" }, "tag": "换填词" },
+        { "dimension": "person", "en": "She agrees that the idea is good, but she still needs a plan.", "zh": "她同意这个主意不错，但她仍然需要一个计划。", "slotValues": { "point": "the idea is good" }, "tag": "换人称（agrees）" },
+        { "dimension": "person", "en": "They agree that time is limited, but they still need a plan.", "zh": "他们同意时间有限，但他们仍然需要一个计划。", "slotValues": { "point": "time is limited" }, "tag": "换人称" },
+        { "dimension": "person", "en": "My boss agrees that this method works, but he still needs a plan.", "zh": "我老板同意这个办法有效，但他仍然需要一个计划。", "slotValues": { "point": "this method works" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "I agree that the idea is good, but we still need a plan before we start.", "zh": "我同意这个主意不错，但在开始之前我们仍然需要一个计划。", "slotValues": { "point": "the idea is good" }, "tag": "换场景（加时间）" },
+        { "dimension": "scene", "en": "I agree that time is limited, but we still need a plan to use it well.", "zh": "我同意时间有限，但我们仍然需要一个计划来用好它。", "slotValues": { "point": "time is limited" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "I agree that this method works, but it may cost more.", "zh": "我同意这个办法有效，但它可能花费更多。", "slotValues": { "point": "this method works" }, "tag": "换场景（换保留内容）" }
+      ]
+    },
+    {
+      "id": "st9-03", "stageId": "st9", "seq": 3, "source": "authored",
+      "en": "It seems that {guess}.", "zh": "看起来{guess}。",
+      "scene": "推测 · 说得有分寸",
+      "tip": "It seems that + 完整句子，表示「看起来、似乎」。比 I think 更留余地，说错也不尴尬。",
+      "chunkNote": "It|subj=这 · seems|verb=看起来 · that|conj=引导从句 · {guess}|obj=推测内容",
+      "slots": [{ "key": "guess", "type": "clause", "zh": "一句话", "enLabel": "guess", "example": "he is right", "alternatives": "he is right,they have left,the weather will change,she knows the answer,the plan is working", "note": "that 后面接完整句子：主语 + 动词" }],
+      "variants": [
+        { "dimension": "slot", "en": "It seems that he is right.", "zh": "看起来他是对的。", "slotValues": { "guess": "he is right" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "It seems that they have left.", "zh": "看起来他们已经走了。", "slotValues": { "guess": "they have left" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "It seems that the weather will change.", "zh": "看起来天气要变。", "slotValues": { "guess": "the weather will change" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "It seems that the plan is working.", "zh": "看起来这个计划正在起作用。", "slotValues": { "guess": "the plan is working" }, "tag": "换填词" },
+        { "dimension": "person", "en": "It seems that she knows the answer.", "zh": "看起来她知道答案。", "slotValues": { "guess": "she knows the answer" }, "tag": "换主语" },
+        { "dimension": "person", "en": "It seems that our team will win.", "zh": "看起来我们队会赢。", "slotValues": { "guess": "our team will win" }, "tag": "换主语" },
+        { "dimension": "person", "en": "It seems that everyone agrees with you.", "zh": "看起来大家都同意你。", "slotValues": { "guess": "everyone agrees with you" }, "tag": "换主语" },
+        { "dimension": "scene", "en": "It seems that he is right, but I am not sure.", "zh": "看起来他是对的，但我不太确定。", "slotValues": { "guess": "he is right" }, "tag": "换场景（留余地）" },
+        { "dimension": "scene", "en": "It seems that the weather will change soon.", "zh": "看起来天气很快要变。", "slotValues": { "guess": "the weather will change soon" }, "tag": "换场景" },
+        { "dimension": "scene", "en": "From the data, it seems that the plan is working.", "zh": "从数据来看，这个计划正在起作用。", "slotValues": { "guess": "the plan is working" }, "tag": "换场景（给依据）" }
+      ]
+    },
+    {
+      "id": "st9-04", "stageId": "st9", "seq": 4, "source": "authored",
+      "en": "In the long run, {thing} matters more than money.", "zh": "从长远看，{thing}比金钱更重要。",
+      "scene": "谈价值 · 往后看",
+      "tip": "In the long run 是「从长远看」，常用来收住一段议论。matters 在这里是动词「要紧」，不要写成 is important。",
+      "chunkNote": "In the long run|adv=从长远看 · {thing}|subj=要紧的东西 · matters|verb=要紧 · more than money|adv=比金钱更",
+      "slots": [{ "key": "thing", "type": "thing", "zh": "东西", "enLabel": "thing", "example": "health", "alternatives": "health,honesty,patience,friendship,effort", "note": "放一个抽象名词或不可数名词，动词用 matters" }],
+      "variants": [
+        { "dimension": "slot", "en": "In the long run, health matters more than money.", "zh": "从长远看，健康比金钱更重要。", "slotValues": { "thing": "health" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "In the long run, honesty matters more than money.", "zh": "从长远看，诚信比金钱更重要。", "slotValues": { "thing": "honesty" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "In the long run, patience matters more than money.", "zh": "从长远看，耐心比金钱更重要。", "slotValues": { "thing": "patience" }, "tag": "换填词" },
+        { "dimension": "slot", "en": "In the long run, friendship matters more than money.", "zh": "从长远看，友谊比金钱更重要。", "slotValues": { "thing": "friendship" }, "tag": "换填词" },
+        { "dimension": "person", "en": "He believes that in the long run, health matters more than money.", "zh": "他相信从长远看，健康比金钱更重要。", "slotValues": { "thing": "health" }, "tag": "换人称（套进 He believes）" },
+        { "dimension": "person", "en": "They believe that in the long run, friendship matters more than money.", "zh": "他们相信从长远看，友谊比金钱更重要。", "slotValues": { "thing": "friendship" }, "tag": "换人称" },
+        { "dimension": "person", "en": "My parents believe that in the long run, honesty matters more than money.", "zh": "我父母相信从长远看，诚信比金钱更重要。", "slotValues": { "thing": "honesty" }, "tag": "换人称" },
+        { "dimension": "scene", "en": "In the long run, patience matters more than money when you learn a language.", "zh": "从长远看，学一门语言时耐心比金钱更重要。", "slotValues": { "thing": "patience" }, "tag": "换场景（加情境）" },
+        { "dimension": "scene", "en": "In the long run, health matters more than money, so I exercise every day.", "zh": "从长远看，健康比金钱更重要，所以我每天锻炼。", "slotValues": { "thing": "health" }, "tag": "换场景（加结果）" },
+        { "dimension": "scene", "en": "Some people think that in the long run, effort matters more than money.", "zh": "有些人认为从长远看，努力比金钱更重要。", "slotValues": { "thing": "effort" }, "tag": "换场景（转述别人）" }
+      ]
+    }
+  ]
+}
