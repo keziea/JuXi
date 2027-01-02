@@ -27,6 +27,19 @@ contextBridge.exposeInMainWorld('juxi', {
     save: (json) => ipcRenderer.invoke('state:save', json),
     saveSync: (json) => ipcRenderer.sendSync('state:saveSync', json)
   },
+  // v3.0.0 框架化架构：SQLite
+  db: {
+    info: () => ipcRenderer.invoke('db:info'),
+    all: (sql, params) => ipcRenderer.invoke('db:all', sql, params),
+    one: (sql, params) => ipcRenderer.invoke('db:one', sql, params),
+    run: (sql, params) => ipcRenderer.invoke('db:run', sql, params),
+    tx: (ops) => ipcRenderer.invoke('db:tx', ops),
+    save: () => ipcRenderer.invoke('db:save'),
+    backup: (reason) => ipcRenderer.invoke('db:backup', reason),
+    reseed: (force) => ipcRenderer.invoke('db:reseed', force),
+    migrateLegacy: (force) => ipcRenderer.invoke('db:migrate-legacy', force),
+    report: () => ipcRenderer.invoke('db:report')
+  },
   onWinState: (cb) => {
     const handler = (_e, s) => cb(s);
     ipcRenderer.on('win:state', handler);
