@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
+const dbm = require('./db.cjs');
 
 const isDev = process.argv.includes('--dev');
 let win = null;
@@ -583,7 +584,7 @@ ipcMain.handle('open:external', (_e, url) => {
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) shell.openExternal(url);
 });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   // 让 Chromium 跟随显示器刷新率（60/120/144/165Hz 均由 rAF 对齐），并启用 GPU 光栅化
   app.commandLine.appendSwitch('enable-gpu-rasterization');
   app.commandLine.appendSwitch('enable-zero-copy');
@@ -592,6 +593,15 @@ app.whenReady().then(() => {
     try { app.setAppUserModelId('com.luming.study'); } catch {}
   }
   migrateLegacyUserData();
+  // v3.0.0：先起数据库（建表 + 内容种子 + 旧数据迁移），失败也照常开窗，由页面提示
+  try {
+    dbm.registerIpc(ipcMain, app);
+    const r = await dbm.init(app);
+    if (!r || !r.ok) console.error('[db] init failed:', r && r.error);
+    else console.log('[db] ready', r.path, JSON.stringify(r.counts));
+  } catch (e) {
+    console.error('[db] init error:', e && e.message);
+  }
   createWindow();
 
   app.on('activate', () => {
